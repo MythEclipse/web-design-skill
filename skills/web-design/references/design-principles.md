@@ -95,3 +95,25 @@ Five or more hits → visitors read it as generic before they read a word.
 7. Reduced motion on + reload: all text is there and readable.
 8. Send a test through each form and confirm it arrives.
 9. Show the first screen to someone for ten seconds; ask what you do and where. If they can't say, fix the screen.
+
+## Review pass with numbers (from third-party skills)
+
+When the page is built, run this before shipping. Sources: `third-party/jakubkrehel-skills/better-*`, `third-party/vercel-agent-skills/web-design-guidelines`, `third-party/emilkowalski-skill/review-animations`, `third-party/mengto-web-design/ui/no-ai-design-slop`.
+
+**Exact values (not preferences)**
+- Outer radius = inner radius + padding + border; past 24px padding treat layers as separate surfaces.
+- Content image outline: `1px` inset `1px` in `oklch(0 0 0 / 0.1)` (light) / `oklch(1 0 0 / 0.1)` (dark) — never a tinted neutral.
+- Icon stroke follows text weight: 1.5px at 400 → 2.5px at 700; one icon library per surface; icons use `currentColor`; outline default, fill = active.
+- Hit area: WCAG 2.5.8 AA 24×24; aim 44×44 touch, 40×40 desktop. Extend with a pseudo-element, never overlapping.
+- Focus ring: `:focus-visible`, 2px, ≥3:1 against adjacent colours; never fully hidden behind sticky headers.
+- Body text ≥400 weight below 18px; weights 100-300 only at 28px+; line-height display 1.1, headings 1.2-1.3, body 1.5-1.6; unitless; measure 60-75ch.
+- Hover-only styles inside `@media (hover: hover)`; scrollable overlays get `overscroll-behavior: contain`.
+- `font-variant-numeric: tabular-nums` on changing numbers; `text-wrap: balance` headings, `text-pretty` body; `…` not `...`; curly quotes.
+- iOS inputs ≥16px to avoid zoom; form labels always visible (placeholder is never a label); inline errors next to fields; focus the first error on submit.
+- Buttons: `:active` scale 0.96-0.97; never `scale(0)` — start at 0.95 + opacity 0; `transform-origin` from the trigger for popovers, centred for modals.
+- Easing: ease-out on enter (ease-in only on exit); transitions not keyframes for reversible state; duration by size: tooltip 150ms, dropdown/menu 250ms, modal/drawer 350-450ms.
+- Never animate keyboard-initiated actions; an animation that is the only feedback fails (pair with colour/icon/label).
+- Three-size body discipline (gemini-frontend-design): at most 3 body sizes, ≤2 font families, no text <13px above the fold, sentence case labels.
+- Hero-or-not: news, blogs, dashboards, docs, search and tools open straight into content, not behind a 100vh banner.
+- Accessibility review cites WCAG 2.2 A/AA criteria by number; a finding needs a concrete location (component, line, copy), not a tendency.
+- Slop gate: a choice is suspect when it could be pasted into an unrelated product unchanged, repeats a known generated pattern, conflicts with the local system, or carries no information. Judge the visible result; do not guess who made it.
