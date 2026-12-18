@@ -125,7 +125,7 @@ light hex + dark hex).
 ## Related
 
   layout.tsx drops inline theme script, top-nav client-side apply).
-- `nix-deployment` → the separate `nix-deployment` skill (`references/nix-flake-path-source-leaks.md` there) — if the themed
+- Nix deployments → the `nix-deployment` skill (`references/nix-flake-path-source-leaks.md` there) — if the themed
   frontend is built via Nix, filter build artifacts from `path:` sources so old
   chunks/UI stop being served.
 

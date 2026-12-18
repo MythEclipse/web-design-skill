@@ -27,13 +27,6 @@ react-view-transitions/
     └── css-recipes.md            # Copy-paste CSS animations
 ```
 
-## Installation
-
-Install via [skills.sh](https://skills.sh):
-
-```bash
-npx skills add https://github.com/vercel-labs/agent-skills --skill vercel-react-view-transitions
-```
 
 ## Resources
 

@@ -22,23 +22,10 @@ Review files for compliance with Web Interface Guidelines.
 
 The rules are bundled with this skill in the [references/command.md](references/command.md) file. Read that file before each review. Do not fetch rules from the network.
 
-The snapshot is pinned to a specific upstream commit:
-
-Source: https://github.com/vercel-labs/web-interface-guidelines/blob/434b7f91364665f2f733b310ec54809bf8f37937/command.md
-
-SHA-256: `d246b026f4f29b5823a9cc857f9edf3d2507002e055e32040cadeaf3b38e0234`
+The snapshot is pinned to a specific upstream commit (vercel-labs/web-interface-guidelines @ 434b7f9, sha256 d246b026…). It is bundled; nothing is fetched at runtime.
 
 The file contains all the rules and output format instructions.
 Where it says `$ARGUMENTS`, use the files or pattern the user asked to review.
-
-## Updating the Guidelines
-
-To update the snapshot to a newer upstream version:
-
-1. Get the latest commit SHA: `gh api repos/vercel-labs/web-interface-guidelines/commits/main --jq .sha`
-2. Download it: `curl -fsSL https://raw.githubusercontent.com/vercel-labs/web-interface-guidelines/<SHA>/command.md -o references/command.md`
-3. Review the changes, then update the Source URL and SHA-256 above (`shasum -a 256 references/command.md`)
-4. Regenerate `skills/web-design-guidelines.zip` so it matches the updated folder
 
 ## Usage
 

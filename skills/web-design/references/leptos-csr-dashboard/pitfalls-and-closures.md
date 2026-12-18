@@ -55,7 +55,7 @@ Implementation pattern in `src/provider/mimo_free.rs`:
 ## Related
 
 - `skill_view('web-design', 'references/claude-design.md')` — for creating one-off HTML/CSS mockups
-- `skill_view('architecture-diagram')` (separate skill) — for SVG architecture diagrams
+- for SVG architecture diagrams use the `architecture-diagram` skill (not part of web-design)
 ## Callback Ownership in Components (`Box<dyn Fn>` vs `Rc<dyn Fn>`)
 
 When a component receives `Box<dyn Fn(...)>` callbacks as props and needs to use them in nested closures inside `view!`, you hit a fundamental Rust limitation: **`Box<dyn Fn>` does not implement `Clone`**.

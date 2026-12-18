@@ -10,8 +10,8 @@
 > ```html
 > <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 > ```
-> Use `write_file` to create HTML, serve via `generative-widgets` skill (cloudflared tunnel).
-> Verify visual accuracy with `browser_vision` after generating.
+> Use `write_file` to create HTML, then serve it locally with `python3 -m http.server 8080` and open `http://localhost:8080/<file>.html` to check it.
+> Verify the result visually (screenshot at desktop and phone widths) after generating.
 
 ## 1. Visual Theme & Atmosphere
 

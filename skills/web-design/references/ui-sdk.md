@@ -16,9 +16,9 @@ The docs for the installed version ship in each package, as Markdown:
 - An interface built from our components doesn't need `docs/core.md`. Only path 2 below does, and even then you search it by heading: it's over 300 KB. `docs/rendering.md` sits next to it in the same `docs/` folder.
 - Don't read compiled JavaScript in `dist/*.js`, even to debug. The docs and the `.d.ts` types are the API; when they don't answer, write a small test that tries it.
 
-The same docs are online at https://ui-sdk.dev/docs. Prefer the installed copy: it matches the version in the project.
+The same docs are bundled in this skill under `references/ui-sdk/` (`web.md`, `web.css`, `web-components.md`, `build-interface.md`, `styles.md`, …); prefer the installed copy when a project has one: it matches the version in the project.
 
-A page with no build step, like an Artifact, installs nothing: it loads `https://ui-sdk.dev/web.js` and `web.css` with two tags. Read https://ui-sdk.dev/web.md instead of `llms.txt`. It's the web components docs in one file, for that page, and [references/ui-sdk/web-components.md](references/ui-sdk/web-components.md#without-a-bundler) has the rest.
+A page with no build step, like an Artifact, installs nothing: it loads `https://ui-sdk.dev/web.js` and `web.css` with two tags. Read `references/ui-sdk/web.md` instead of `llms.txt` — the bundled copy of the web components docs in one file, for that page, and [references/ui-sdk/web-components.md](references/ui-sdk/web-components.md#without-a-bundler) has the rest.
 
 Otherwise, if no `@ui-sdk` package is installed yet, install `@ui-sdk/core` and the framework's package with the project's package manager. In a Nuxt 4 or newer app using `@ui-sdk/vue`, also add `"@ui-sdk/vue"` to `modules` in `nuxt.config.ts`.
 
@@ -157,7 +157,7 @@ An artifact, a single HTML file, a static demo — no install, two tags:
 <link rel="stylesheet" href="https://ui-sdk.dev/web.css" />
 ```
 
-Read `https://ui-sdk.dev/web.md` (one file, the whole web-components API) and
+Read `references/ui-sdk/web.md` (one file, the whole web-components API) and
 `references/ui-sdk/web-components.md`. Tag names are the component name in kebab case, so
 `<ui-dialog>`, `<ui-select>`, `<ui-tabs>`.
 
