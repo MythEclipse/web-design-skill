@@ -1,0 +1,44 @@
+
+## Chronology
+1. User chose direction via clarify: **Constellation Node Graph** (three.js force
+   layout, navigation = fly between nodes), all 9 routes one-way,
+   theme toggle retained. Plan 13 tasks written & approved.
+2. Executed fully and SHIP with all green gates:
+   - biome 0 error 0 warning, tsc clean, bun:test pure module pass,
+     build successful, smoke 9×200 local + live, GHA "Build & Deploy (Nix)" green.
+   - browser_vision confirmation "not a standard dashboard template" (passed
+     this anti-default skill checklist).
+3. User still rejected: *"ugly turns out not to ease user experience,
+   switch again to the one that eases user but cool, remove also traces of
+   previous references."*
+4. Fully rolled back to usable base commit before experiment (`git checkout
+   <base> -- src package.json pnpm-lock.yaml` + rm new directory), deps
+   `three`/`d3-force` removed again, grep residue = 0. The only thing
+   retained: glass surface slightly more transparent so old ambient
+   starfield is visible.
+
+## Core Lesson
+- **Technical gates DO NOT capture UX failure.** All checks (lint/build/smoke/
+  CI/vision "not a template") pass, product still rejected. The only gate
+  for usability is USER using it; consider exotic overhaul as short-lived
+  PoC, ready to be rolled back.
+- **"Cool" requested by user = polish ON TOP OF usable structure** (living ambient,
+  accent glow, skeleton, stagger, micro-interaction) — NOT new navigation
+  metaphor. Familiar structure (rail/topbar/panel) is feature, not enemy;
+  what user forbids is empty RE-SKIN, not the structure itself.
+- **Always work on top of clean base commit.** Because each phase is
+  committed atomically, rollback = checkout file from base commit + rm new
+  directory + remove deps, not manual forensics.
+- **Delete traces until zero**: grep all module/import/dep experiment names
+  after revert; do not leave dead files or orphaned dependencies.
+- Contrast with incident 2026-08-15 (holy-trinity-trap.md): back then re-skin
+  rejected because NOT structurally different. Now radical structural change
+  also rejected because NOT easing. Sweet spot: familiar operational structure
+  + real visual/interaction change + detail polish.
+
+## Additional Checklist (outside anti-default checklist)
+- [ ] Exotic metaphor already confirmed by user WANT to use daily (not just
+      "cool") BEFORE full execution? If hesitant → ship as separate branch/PoC,
+      not directly to main.
+- [ ] Rollback path clear: which base commit is restored if user rejects?
+- [ ] After rollback: grep residue 0 + deps removed + smoke review 9 routes.

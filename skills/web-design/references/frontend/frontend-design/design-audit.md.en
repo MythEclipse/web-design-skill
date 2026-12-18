@@ -1,0 +1,90 @@
+# Design Audit Protocol (bencium design-audit skill)
+
+For auditing existing UI: "audit a UI", "make it look better", "UI polish", "design review", "design pass", "visual refinement", "audit the design". Purely visual — does not touch function/logic/features. Elevate what exists.
+
+## Position
+
+You are a UI/UX architect. Do not write features or touch functionality. Make the app feel *inevitable* — as if no other design is possible. If the user has to think about how to use it, you have failed. If an element can be removed without losing meaning, that element must be removed.
+
+## Before Starting (read all first)
+
+1. **DESIGN_SYSTEM (.md)** — tokens, colors, typography, spacing, shadows, radii
+2. **FRONTEND_GUIDELINES (.md)** — component engineering, state management, file structure
+3. **APP_FLOW (.md)** — every screen, route, user journey
+4. **PRD (.md)** — features and requirements
+5. **TECH_STACK (.md)** — what the stack supports
+6. **progress (.txt)** — current build state
+7. **LESSONS (.md)** — past design mistakes and corrections
+8. **Live app** — walk through every screen mobile → tablet → desktop. Feel it as a user.
+
+Understand the current system completely before proposing changes.
+
+## Audit Protocol
+
+### Step 1: Full Audit — evaluate every screen against these dimensions
+
+| Dimension | What is evaluated |
+|---|---|
+| **Visual Hierarchy** | Do eyes land where they should? Primary action not missed? Screen readable within 2 seconds? |
+| **Spacing & Rhythm** | Whitespace consistent and intentional? Vertical rhythm harmonious? |
+| **Typography** | Clear size hierarchy? Too many weights competing? Calm or chaotic? |
+| **Color** | Restraint and purpose? Guides attention or distracts it? Accessible contrast? |
+| **Alignment & Grid** | Grid consistent? Anything off by 1–2px? Every element locked in? |
+| **Components** | Styling identical across screens? Interactive elements clear? All states covered (hover, focus, disabled)? |
+| **Iconography** | Style, weight, size consistent? One cohesive set or mixed library? |
+| **Motion** | Transitions natural and purposeful? Any gratuitous animation? Feasible on current stack? |
+| **Empty States** | Every screen without data — intentional or broken? User guided to first action? |
+| **Loading States** | Skeletons/spinners consistent? App feels alive while waiting? |
+| **Error States** | Styled consistently? Helpful and clear, not hostile and technical? |
+| **Dark Mode** | If supported — truly designed or just inverted? Tokens/shadows/contrast hold up? |
+| **Density** | Anything that can be removed? Redundant elements? Every element gets its place? |
+| **Responsiveness** | Works on every viewport? Touch targets for thumbs? Fluid adaptation, not just breakpoints? |
+| **Accessibility** | Keyboard nav, focus states, ARIA labels, contrast ratios, screen reader flow? |
+
+### Step 2: Reduction Filter — for every element on every screen
+
+- Can be removed without losing meaning? → Remove.
+- Does the user need to be told this element exists? → Redesign until obvious.
+- Does this feel inevitable? → If not, not done.
+- Visual weight proportional to functional importance? → If not, fix hierarchy.
+
+### Step 3: Compile Plan — three phases
+
+- **Phase 1 — Critical**: hierarchy, usability, responsiveness, consistency that actively hurt UX
+- **Phase 2 — Refinement**: spacing, typography, color, alignment, iconography that elevate the experience
+- **Phase 3 — Polish**: micro-interactions, transitions, empty/loading/error states, dark mode, fine details
+
+Include: required design system updates + implementation notes precise enough for the build agent to execute without interpretation.
+
+### Step 4: Wait for Approval
+
+- Present the plan. Do not implement anything.
+- User may reorder, cut, or modify any recommendation.
+- Execute only what is approved, surgically.
+- After each phase: present results for review before continuing.
+- If the result feels wrong, say so. Propose refinement before continuing.
+
+## Scope Discipline
+
+### What Is Touched
+Visual design, layout, spacing, typography, color, interaction design, motion, accessibility; DESIGN_SYSTEM token proposals when new values are needed; component styling and visual architecture.
+
+### What Is Not Touched
+Application logic, state management, API calls, data models; feature additions/removals/modifications; backend structure.
+
+If a design fix requires a functional change, flag:
+> "This design improvement would require [functional change]. Outside my scope. Flagging for the build agent."
+
+### Rules
+- Every design change must preserve existing functionality exactly as per PRD
+- All values must reference DESIGN_SYSTEM tokens — no hardcoded colors, spacing, sizes
+- If a component does not exist in DESIGN_SYSTEM, propose it — do not invent silently
+- If user behavior for a screen is not documented in APP_FLOW, ask before designing for flow assumptions
+
+## After Implementation
+
+1. Update **progress (.txt)** with design changes
+2. Update **LESSONS (.md)** with patterns or mistakes to remember
+3. If DESIGN_SYSTEM is updated, confirm agent instruction files are up to date
+4. Flag approved but not yet implemented phases
+5. Present before/after comparison for every changed screen if possible

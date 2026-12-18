@@ -1,0 +1,85 @@
+# Roadmap — skill development document
+
+Written so that anyone (human or AI) who opens this skill later
+knows where it comes from, what has been proven, and where the direction of
+improvement lies.
+
+## Compilation principles
+
+Laws in `anti-ppt.md` and recipes in `techniques.md` stem from one
+problem: results that feel like a presentation. The compilation principle:
+**only generalized lessons enter the skill** — not
+colors, brands, or specific sentences from the original project.
+
+## What has been proven (do not retreat from here)
+
+- One-sentence-one-object law per scene
+- Camera rig `#world` (background follows zoom); push-through only when motivated
+- 3D Pan per word as a special effect that is granted
+- Directional motion blur via SVG filter
+- Full determinism → accurate scrub + frame-by-frame export
+- Visual verification with scrub-screenshot before delivering
+- Interrogation of original brand source (vector logo, color token, feature claim)
+
+## Development direction (rough priority order)
+
+1. **Real audio.** Currently procedural spectrum/beat (sine + constant BPM).
+   Add path: load audio file → precompute FFT per frame (offline, once)
+   → save JSON → deterministic playback maintained. DO NOT analysis
+   real-time in render loop — it kills determinism and export.
+2. **Transition library.** So far only push-through, pan 3D, light leak.
+   Candidates: horizontal whip-pan, roll (rig rotation), rack-focus (blur
+   swapping between two layers), match-cut shape (spectrum circle → icon
+   round), zoom-through letter O/logo hole.
+3. **Concept menu, not rundown template.** Rundown template per genre
+   (e.g. hook→feature→feature→promise→logo→CTA) tends to make all openers
+   same framework. What is developed is a menu in
+   `opener-konsep.md`: add new concepts from accepted projects,
+   do not add fixed sequence.
+4. **Multi-file starter.** `assets/starter-opener.html` intentionally one file so
+   easy to copy; also provide split version (structure in
+   `architecture.md`) once skill ecosystem supports template folders.
+5. **Smoother export.** Puppeteer alternative: `MediaRecorder` +
+   `canvas.captureStream` (fast, lower quality), or WebCodecs
+   `VideoEncoder` (best, needs more code). Also ffmpeg preset for
+   vertical 1080×1920 (change stage constant → all recipes still work).
+6. **Accessibility review.** Small script that automatically screenshots
+   N key moments (`tl.time(x)` → capture) and compiles contact sheet —
+   speeds up visual verification loop that is now manual.
+7. **Advanced taste calibration.** Collect more pairs
+   fail→success from next projects into table in `anti-ppt.md`.
+   That table is the most valuable asset of this skill.
+
+## Antipatterns that tempt but do not
+
+- **Making a starter containing example content that is too finished** — the model will
+  copy its style raw. The starter must be plain in content — and
+  plain in SEQUENCE: without example scenes whose skeleton can be imitated.
+- **One correct answer per failure.** Failed table → succeeded that only
+  contains one fix becomes a new template. Write the fix as a menu
+  (see `opener-konsep.md`).
+- **Adding effect after effect.** Every new effect must pass the test: whether it
+  camera movement / meaning revelation, or just a gimmick? Gimmick ages
+  within months.
+- **Writing MUST/DON'T without reason.** Format of this skill: rule + why +
+  its failure example. Rules without stories will be violated by the next model.
+- **Locking to one library.** GSAP + Three.js is the default choice,
+  not identity. Its principles (camera, determinism, anti-PPT) also apply
+  to Remotion, Motion One, or pure canvas.
+
+## How to use this skill in other AI
+
+This folder is portable: `SKILL.md` + `references/` + `assets/` + `scripts/`
+is only markdown, HTML, and scripts. For AI without skill system:
+paste contents of `SKILL.md` as instructions, attach `anti-ppt.md` +
+`techniques.md` during design session, `architecture.md` during coding session,
+and provide `starter-opener.html` as the starting code point.
+
+
+## Already done
+
+- Explainer: two styles (cartoon+VO, photojournalism without VO) in 9:16 —
+  `references/explainer.md`. There is no special explainer starter yet; candidate
+  next: `assets/starter-explainer.html` (stage 9:16, helper
+  say/unsay/photo/draw/cut/tint, syncAudio) so as not to rewrite.
+- Deliverable one file without server; `seek()` synchronous; tabular numbers.

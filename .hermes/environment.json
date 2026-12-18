@@ -1,0 +1,18 @@
+{
+  "name": "web-design skill",
+  "kind": "docs",
+  "bootstrap": [],
+  "build": [
+    "bash -n scripts/verify.sh",
+    "jq -e . skills/web-design/metadata.json > /dev/null"
+  ],
+  "test": [
+    "bash scripts/verify.sh"
+  ],
+  "start": null,
+  "port": null,
+  "readinessPath": null,
+  "evidence": [
+    "No compiler: this repo ships Markdown, JSON, HTML templates and shell/Python scripts"
+  ]
+}

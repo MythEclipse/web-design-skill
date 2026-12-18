@@ -1,0 +1,51 @@
+# Changelog
+
+## 1.19.0 — 2026-09-15
+
+**Shot size — camera to element**
+- "Zoom in-out" is formulated as shot size switching (wide ↔ medium close-up ↔ close-up) to
+  the element currently telling the story, not a camera breath of a few percent that is nearly invisible.
+- Guide to selecting target and timing, two movement tempos, camera rig with scale from element size
+  and world edge clamp, label on screen layer (`references/techniques.md` §3b).
+
+## 1.18.0 — 2026-09-15
+
+**Video as footage layer**
+- All starters bring helper `clip(el, {at, in, out, rate, hold})`: video clip follows timeline
+  clock — synced when playing, exact when scrubbing — and can be cut, slowed, held,
+  masked, and animated together with other elements.
+- `scripts/snap.mjs` and `scripts/export-frames.mjs` wait for clip frame ready, so MP4 export
+  remains frame-precise.
+- Usage guide, clip sources (own file, generate via MCP, licensed stock), format, and
+  layout patterns in `references/techniques.md` §9b.
+- Deliverable remains `index.html` (+ `assets/` when using clip or audio), no launcher file.
+
+## 1.17.0 — 2026-09-14
+
+**Opener and promo**
+- Framework is chosen, not inherited: three concept candidates from a menu of 19 concepts, structure fingerprint
+  compared with previous project, at most two canonical components,
+  and starter opener without example scene sequence (`references/opener-konsep.md`,
+  `assets/starter-opener.html`).
+- Example sequence per concept is principle, not script: opening/closing and signature moments
+  are not copied; palette, shape, and properties are derived from brand, each color cites
+  its source.
+- UI animation guide for app/SaaS, camera that follows important clicks, and photo in
+  opener (user photo, generate via MCP, or licensed stock).
+
+**Typography, background, render**
+- Optional word highlight; titles and claims without automatic period.
+- Background is never static; background color can change whenever needed with visible
+  trigger. Grainy gradient with encode safeguard. Object render style menu.
+
+**Explainer**
+- Six styles: continuous action, collage cartoon, visual journalism, white catalog, vintage sketch,
+  and stage cartoon (`references/explainer.md`, `references/kartun-panggung.md`).
+
+**After Effects**
+- Built directly via bridge/MCP Higgsfield (`references/ae-bridge-higgsfield.md`,
+  `scripts/ae/bridge/`).
+
+**Tools**
+- Visual verification per keyframe (`scripts/snap.mjs`), MP4 export
+  (`scripts/export-frames.mjs`), VO pause cutter (`scripts/vo-pauses.html`).

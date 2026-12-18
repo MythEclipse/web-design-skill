@@ -1,0 +1,160 @@
+# After Effects via Higgsfield bridge — building stage cartoon directly in AE
+
+Read when user has already opened After Effects project and Higgsfield bridge (MCP `ae_*`)
+connected, then requests explainer built **directly in AE**. Reference numbers from one
+stage cartoon explainer build (103 sec VO, 10 stages, 20 floating characters, 96 PNG
+assets): ±67 minutes from master comp to last contact sheet, ±100 AE tool calls,
+0 Higgsfield credits. Style rules remain from `kartun-panggung.md`; this document is only
+about HOW to build it via the bridge.
+
+## What the bridge can and cannot do
+
+| Can | Cannot (and the workaround) |
+|---|---|
+| `ae_build_scene_from_lottie` creates comp + precomp + simple shape layer all at once | Large Lottie (>~60 KB) — split: Lottie only for **framework**, fill via atomic ops |
+| `ae_batch` runs dozens of ops (`add_shape_layer`, `add_null_layer`, `import_image`, `modify_layer`, `set_keyframes`, `set_expression`) in a single call | `apply_gradient`, `get_layer_info`, `export_frame` inside batch → entire batch errors; call standalone |
+| `add_shape_layer` rectangle (with `roundness`) and ellipse, color `{r,g,b}` 0–1 | Path/polygon/star, stroke, gradient on shape → draw as SVG outside, render to PNG, import |
+| `ae_import_image` PNG/JPG/WAV (WAV gives harmless "hidden property" warning) | SVG ("invalid file type"); files in agent app temp/virtual folders often not visible to AE → copy assets first to a normal folder (e.g. `C:/aset-ae/`) |
+| `ae_apply_gradient` Gradient Ramp 2 stop / 4-Color on static shape (sky) | Gradient on keyframed layer; gradient inside batch |
+| `set_expression` on Position/Scale/Rotation/Opacity/Anchor | Expression on effect property or path; `ae_reorder_layers` always "layer not found" → **stack order = creation order**, create from back to front |
+| `ae_export_contact_sheet` (5–8 minutes) and `ae_export_frame` → r2.dev URL | Viewing r2.dev URL from Indonesia (blocked) → relay: `media_import_url(url)` in MCP Higgsfield → `curl https://d2ol7oe51mr4n9.cloudfront.net/<user>/<media_id>.png` → Read. Relay sometimes fails ("Something went wrong"); re-export, new URL usually works |
+| `ae_get_layer_info`, `ae_list_layers`, `ae_list_compositions` to verify numbers | Saving project, rendering, deleting comp. User must **Ctrl+S**; MP4 via Render Queue or `aerender.exe` |
+
+Most common bridge traps:
+
+1. **New null born at (960,540).** `add_null_layer` then immediately parented →
+   all children not yet keyframed jump −960,−540. Immediately `modify_layer`
+   anchorPoint `[0,0]` + position `[0,0]` on that null BEFORE any parenting.
+2. **Parenting to CAM that already has keyframes** bakes CAM transform into child: position
+   also shifts, scale also shrinks. After parent, reset child position/scale
+   explicitly (or parent first, animate CAM later).
+3. **Keyframe on parented layer uses parent space.** Eye inside head is not
+   [932,472] (comp) but [-28,-2] (relative to head center). Wrong space = face part
+   of face thrown out of frame.
+4. **Partial batch.** If one op fails with `stopOnError:false`, other ops still
+   applied; read `results[i].ok` one by one, do not repeat the entire batch.
+5. **Lottie: child position written in comp space**, not relative to parent; converter also
+   creates duplicate comp if name same and discards gradient/image/mask/expression.
+   `ip/op/st` on precomp layer translated correctly — use that for master timing.
+6. **Contact sheet inside precomp zoomed by master looks blurry** → camera is not on
+   master precomp layer, but null `CAM` inside each stage.
+
+## Proven architecture
+
+```
+# <judul>                     comp master 1920×1080 30fps, durasi = VO
+├─ VO (wav)                   detik 0
+└─ > P01 … > P10              layer precomp, ip/op dari jeda VO, st = ip (lokal mulai 0)
+     ### P01 <nama panggung>  precomp, durasi = segmen + 0,6 dtk (P04 +8 dtk bila dipakai ulang sebagai penutup)
+     ├─ langit                rect seukuran comp dari Lottie → ae_apply_gradient
+     ├─ CAM                   null, anchor [0,0] pos [0,0]; SEMUA layer dunia di-parent ke sini
+     ├─ bukit, tanah, …       PNG 2× dari SVG, scale 50, anchor dari manifest, pos = pivot comp
+     ├─ <tokoh> ROOT + 29 bagian   shape asli AE (lihat rig)
+     └─ lapisan gelap/pagi/api  PNG/rect overlay, dibuat TERAKHIR (paling atas), opacity berkeyframe
+```
+
+**Camera = null CAM.** To view point (x,y) at zoom z:
+`CAM.Position = [960 − x·z, 540 − y·z]`, `CAM.Scale = [100z, 100z]`. Keyframe with
+`influence` 50–75 for ease. Zoom never < 1,08 (Law 1 stage cartoon).
+
+**Component reused as another stage** (cover using campfire stage):
+second precomp layer in master with `st` = ip − waktu_lokal_mulai; animation part
+The closer is placed at that local time (example: 13 dtk), separated from the first scene with
+double keyframe hold (12,93 → 12,967) so that there is no interpolation between scenes.
+
+**Shift accent 96 px** (once, era change): keyframe Position layer precomp at
+master — P08 960→864 (0,3 dtk, influence 70→10), P09 1056→960 (0,4 dtk, influence 10→80);
+add Scale 100→111 and 111→100 at the same time so that the comp edge does not open.
+
+## Workflow
+
+0. Rundown per stage locked to VO pauses (`vo-pauses.html` or `ffmpeg silencedetect`),
+plus camera list per stage `(t, x, y, z)`. Style brief stage cartoon remains mandatory.
+1. **Framework via one small Lottie**: comp master + each precomp contains only layer
+`langit`, layer precomp in master with `ip/op/st`. Import WAV VO to master.
+2. **Code illustration asset** (`scripts/ae/bridge/aset-svg.py`): each asset = one
+drawing function (rect/ellipse/smooth path) in local coordinates with pivot that
+specified; the script writes SVG + `manifest.json` containing `png, pos, anchor(px 2×),`
+scale 50`. Render all with `node scripts/ae/bridge/svg2png.cjs <folder>`
+(puppeteer, transparent PNG same size as SVG 2×). Image according to camera zone: that which
+outside zoom ≥1,08 does not need to be drawn.
+3. **Per stage, one `ae_batch`** order back → front:
+`add_null_layer CAM` → `modify_layer` CAM anchor/pos 0 → `import_image` + `modify_layer`
+(anchor, position, scale 50, initial opacity) per asset → `modify_layer parentLayerName:"CAM"`
+for all → `set_keyframes` camera & assets → `set_expression` idle motion.
+`ae_apply_gradient` sky is called separately BEFORE batch.
+4. **Character**: `python scripts/ae/bridge/rig-tokoh.py "<comp>" <prefix> <x> <gy> <skala> [varian]`
+print ±90 op; add `modify_layer <prefix> ROOT parentLayerName CAM` and set
+repeat ROOT position/scale (trap 2). Send as one `ae_batch` per character
+(±15 KB). After the rig is done, the second batch contains pose/action + expression idle.
+5. **Verify each stage** with `ae_export_contact_sheet` 5–8 key times → relay
+→ look. Check: rig intact (joints not detached), background does not shift (trap 1–2),
+overlay above, ≥10 moving objects. Last contact sheet **master** at one time
+per stage + transition time.
+6. **Handover**: ask user Ctrl+S (bridge cannot save), delete test comp,
+render via Render Queue or
+"C:/Program Files/Adobe/Adobe After Effects 2026/Support Files/aerender.exe" -project … -comp "# …" -output ….mp4
+List the remaining trade-offs (e.g.: layer order that cannot be rearranged).
+
+## Native character rig (`rig-tokoh.py`)
+
+Proven pattern: **create shape at comp position → `modify_layer` anchor = joint point**
+(coordinate layer, relative center shape) + position = point joint (comp) → parent**.
+Parenting "melompat" maintains appearance, and Rotation rotates exactly at the joint.
+
+```
+<p> ROOT (null, pelvis = gy − 214s, anchor [50,50])
+├─ paha-L/R (anchor [0,−52s], sendi pinggul ±24s) → betis (lutut gy−112s) → kaki (mata kaki gy−16s)
+└─ torso (anchor [0,76s], sendi pelvis)
+   ├─ lengan-L/R (bahu ±52s, gy−340s) → lenganbawah (siku gy−262s) → tangan (pergelangan gy−190s)
+   ├─ tunik-rumbai, leher
+   └─ kepala (anchor [0,72s], leher gy−398s)
+      └─ telinga, rambut-1..5, janggut (varian utama/anggota3), mata-L/R, alis-L/R, hidung, mulut
+```
+
+Build order = stack order: rear leg (R) → rear arm (R) → torso →
+head + face → front arm (L). Scale 0,75 (far), 0,85–0,9 (normal stage), 1,15–1,4
+(close-up). Skin/tunic/hair variants in `VAR`; do not add variants with names
+real brand/figure.
+
+Number expression/action used (all deterministic from `time`):
+
+| Motion | Expression / keyframe |
+|---|---|
+| Breath | torso Scale `[value[0], value[1]*(1+Math.sin(time*2.4)*0.015)]` (phase difference per character) |
+| Blink | eye Scale `var c=(time+0.4)%3.3; c<0.12?[value[0],value[1]*0.1]:value` |
+| Walk (digate) | thigh `value ± sin((time−t0)*11)*24`, calf `max(0, ±sin(…−1))*20`, opposite arm `*18`, ROOT y `−abs(sin)*6` — only within `t0<time<t1` |
+| Jump | ROOT Position 3× (0,25 s up-down 55 px), thigh `−abs(sin(π·2t))*25`, calf `+35` |
+| Curved throw | arm Rotation 0 → −20 (wind-up) → 110 (release, influence 30) → 0; object: 3 keyframe Position (hand → peak → receiving hand) + Rotation 540–720 |
+| Waving | arm Rotation −150 ↔ −120 every 0,3 dtk |
+| Hug/Anxious | arm-R −35, forearm-R −60, arm-L −70, forearm-L −40; eyebrow ±15; mouth Scale `[70,60]` |
+| Surprised/happy | mouth Scale `[130,260]` in 0,03 dtk; eyes Position shifts ±10 in head space |
+| Sleep | ROOT Rotation −90 (cut, hold double), eye Scale `[110,12]`, breath 1,6 Hz amplitude 0,03 |
+| Fire | flame Scale `1+sin(time*13..21)*0.07..0.18`, Rotation `sin(time*8..10)*4..5`; firelight PNG opacity 30, Scale breathing 3 % |
+| fly/star/bush | Position `sin/cos` amplitude 30–80 px; star Opacity `value*(0.85+sin(time*2.3)*0.15)`; bush Rotation `sin(time*1.7)*2` |
+
+## What is compromised in this build (tell the user at the beginning)
+
+- Layer order follows creation order; objects that must pass IN FRONT OF character
+must be created after the figure, or remade.
+- Illustration assets are PNG raster; changing color/shape = edit SVG script, render
+repeat, replace footage. Character remains vector and can be fully edited in AE.
+- Without motion blur, without effects other than Gradient Ramp; blur/glow added by user in AE.
+- Each character = ±15 KB command text that must be written in full (bridge does not read
+file op); 20 characters ≈ 300 KB. This is the largest time contributor, not bridge latency
+(average `ae_batch` 6,5 detail, contact sheet 12 detail, relay 7 detail).
+
+## Checklist bridge
+
+- [ ] CAM: anchor `[0,0]`, position `[0,0]` before there is a child; camera only in CAM,
+layer precomp master diam (except accent shift 96 px)
+- [ ] All world layers are parented to CAM; after parenting, asset position/scale checked
+via `ae_get_layer_info` (ground must be `[0,0]`, scale `[50,50]`)
+- [ ] Creation order: sky → distant background → land → property → character → object that
+thrown → overlay light/night
+- [ ] Keyframe body part in parent space; double hold (Δ1 frame) for cut inside
+reused stage
+- [ ] Contact sheet each stage visually inspected (via relay if r2 blocked), then
+contact sheet master one time per stage
+- [ ] `apply_gradient` / `get_layer_info` / `export_*` never in `ae_batch`
+- [ ] Closing message: Ctrl+S, delete test comp, command `aerender`, tradeoff list

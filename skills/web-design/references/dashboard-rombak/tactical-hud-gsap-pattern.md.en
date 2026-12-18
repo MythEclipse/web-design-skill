@@ -1,0 +1,14 @@
+# Tactical HUD & GSAP Reactive Stages Pattern
+
+A dashboard pattern based on **Tactical HUD** that combines spatial layout with GSAP animation lifecycle (`@gsap/react` / `useGSAP`).
+
+## 1. Spatial Ergonomics (Non-Holy Trinity)
+- **Top HUD Telemetry Bar:** Real-time connection status, active node badge, build version—without consuming vertical viewport.
+- **Staggered Metric Cluster:** Groups telemetry streams (messages, flagged, 24h unique users, audio buffers) using staggered visual tiles.
+- **Side Integrity Gauge:** Uses an SVG Radial Gauge for message cleanliness ratio / health score.
+- **Hover Micro-interactions:** Nav rail dock with GSAP entry stagger and tactical HUD tooltip `› Label`.
+
+## 2. GSAP Lifecycle & Cleanup
+- Use `useGSAP` with `{ scope: containerRef, dependencies: [...] }` to prevent memory leaks when WebSocket/SWR triggers state updates.
+- Respect `prefers-reduced-motion` explicitly before running tweens.
+- Use `clearProps: "transform,filter"` at the end of animations so the DOM isn’t locked with inline CSS transform.

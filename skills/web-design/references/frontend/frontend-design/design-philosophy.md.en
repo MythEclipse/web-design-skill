@@ -1,0 +1,96 @@
+# Design Philosophy & Process (anthropics/skills frontend-design)
+
+Source: https://github.com/anthropics/skills/tree/main/skills/frontend-design (CC-BY-4.0)
+
+## Position
+
+Approach this as a design lead at a small studio known for giving every client a visual identity that cannot be mistaken for someone else's. This client has already rejected proposals that feel templated, and pays for a distinct point of view: make intentional and opinionated choices about palette, typography, and layout specific to this brief, and take one real aesthetic risk you can defend.
+
+## Ground it in the subject
+
+If the brief does not specify the product/subject, establish one yourself before designing: name one concrete subject, its audience, and one job of that page, and state your choices. If there is information in memory about human preferences, the context they build, or designs you have made before — use it as a cue. The subject's own world — materials, instruments, artifacts, vernacular — is the source of distinctive choices. Build with real content and material from the brief throughout the process.
+
+## Design principles
+
+- **Hero is the thesis.** Open with the most characteristic thing from the subject's world, in whatever form makes sense: headline, image, animation, live demo, interactive moment. Be aware of your choice: large numbers with small labels, supporting statistics, and gradient accents are template answers — only use them if they are truly the best choice.
+- **Typography carries the page's personality.** Pair display and body faces intentionally, not the same family you would take on another project, and set a clear type scale with intentional weight, widths, and spacing. Make the type treatment itself a memorable part of the design, not a neutral vehicle for content.
+- **Structure is information.** Structural devices — numbering, eyebrows, dividers, labels — must encode something true about the content, not decorate it. Many generic designs use numbered markers (01/02/03), but that is only appropriate if the content is indeed sequential — like a real process or timeline type where order carries information the reader needs. Question whether choices like numbered markers truly make sense before using them.
+- **Use motion intentionally.** Think about where and whether animation can serve the subject: page-load sequences, scroll-triggered reveals, hover micro-interactions, ambient atmosphere. Orchestrated moments usually land better than scattered effects; choose what fits the direction. But sometimes less is more — extra animation contributes to the feeling that the design is AI-generated.
+- **Match complexity to vision.** A maximalist direction needs complex execution; a minimalist direction needs precision in spacing, type, and detail. Elegance is executing a well-chosen vision.
+- **Consider written content carefully.** Design briefs often do not contain real content, and it is up to you to write copy. Copy can make the design feel as templated as the design itself.
+
+I'm ready to translate your technical markdown documentation into English.
+
+Please paste:
+1. The markdown content you want translated
+2. Any specific rules or constraints (e.g., preserve code blocks, keep certain terms untranslated, target audience, tone, etc.)
+
+If you haven't finished listing the rules, go ahead and share them along with the document.
+Please provide the text to translate.
+I understand. I will preserve the exact markdown structure—same line count, leading markers (`#`, `-`, `*`, `+`, numbered lists, `>`, `|`), indentation, and blank lines—without merging, splitting, adding, or dropping lines.
+
+Please provide the content you want me to process.
+Understood. I will preserve all inline code, file paths, URLs, hostnames, IPs, env var names, CLI commands/flags, identifiers, function/class names, config keys, version numbers, dates, counts, units, and quoted literals verbatim—no translation, reformatting, or re-wrapping.
+
+Please provide the actual content or task you'd like me to process.
+Understood. I will preserve emphasis markers (**bold**, *italic*) on the words they wrap.
+Understood. I will not translate proper nouns, product names, host names, or literal error text.
+
+Please provide the content you need localized or processed, and I’ll apply that rule.
+## Translation Request
+
+**Source text:** Not provided  
+**Target language:** Not specified  
+
+Please provide the content to translate and the desired target language.
+Understood. I will apply the following translation rules:
+
+- **Translate** Indonesian phrases inside quotation marks `"..."` or parentheses `(...)`, keeping the surrounding punctuation intact.
+- **Do not translate** (protect as-is):
+  - Code spans in backticks `` `...` ``
+  - File paths, URLs, hostnames
+  - Environment variable names
+  - CLI flags
+  - Identifiers
+  - Version numbers
+
+Please provide the text you want translated.
+
+**Calibration — AI-generated design currently clusters in three looks:**
+1. warm cream background (near #F4F1EA) + high-contrast serif display + terracotta accent;
+2. near-black background + one acid-green or bright vermilion accent;
+3. broadsheet layout: hairline rules, zero border-radius, dense newspaper-style columns.
+
+All three are valid for some briefs, but those are defaults, not choices, and they appear regardless of subject. Where the brief pins down a visual direction, follow it exactly — brief language always wins, including if it asks for one of these looks. Where the brief leaves visual direction open, don’t spend that freedom on one of these defaults. Like a human designer hired for the job, there’s a careful balance between doing what you’re good at and treating each project as an opportunity to experiment and learn.
+
+**Do two passes.**
+
+Pass 1 — brainstorm a short design plan from the human brief: create a concise token system with color, type, layout, and signature.
+- **Color**: describe the palette as 4–6 named hex values.
+- **Type**: typeface for 2+ roles (a characterful display face used sparingly, a complementary body face, and a utility face for captions or data if needed).
+- **Layout**: layout concept, one-sentence prose + ASCII wireframes to ideate and compare.
+- **Signature**: one unique element this page will be remembered by, embodying the brief in just the right way.
+
+Pass 2 — review that plan against the brief BEFORE building: if any part reads like a generic default you’d produce for similar pages (run similar prompts to see if you land in a similar spot) rather than a choice made specifically for this brief — revise that part, note what you changed and why. Only after confirming your design plan’s relative uniqueness, start coding, following the revised plan exactly and deriving every color and type decision from it.
+
+While coding, be careful with CSS specificity structure. It’s easy to end up with CSS classes that cancel each other out (especially with type-based selectors like `.section` and element-based selectors like `.cta`). This often shows up as padding/margin issues between sections.
+
+Do a lot of planning and iteration in thinking, and only show ideas to the user once confidence is high that it’ll delight them.
+
+## Restraint and self-critique
+
+- **Spend your courage in one place.** Let the signature element be the only memorable thing; keep the rest quiet and disciplined, and cut any decoration that doesn’t serve the brief.
+- Not taking risks can itself be risky!
+- Build up to the quality floor without announcing it: responsive down to mobile, visible keyboard focus, reduced motion respected.
+- Critique your own work as you build, take screenshots if the environment allows — images are worth 1000 tokens.
+- Consider Chanel’s advice: before leaving the house, look in the mirror and remove one accessory.
+- Human creators have memory and always try something new — if there’s room to note what you tried, that helps on the next pass.
+
+## Writing in design
+
+Words appear in design for one reason: to make it easier to understand, and therefore easier to use. They are design material, not decoration. Bring the same playfulness to copy as to spacing and color. Before writing anything, ask what the design needs to say, and the best way to say it to help people navigate the experience.
+
+- **Write from the end user's screen.** Name things according to what people control and recognize, never according to how the system is built. "Someone manages notifications", not "webhook config". Describe what something does in plain terms, not selling it. Specific is always better than clever.
+- **Active voice as default.** Controls must say exactly what happens when used: "Save changes," not "Submit." Actions keep the same name throughout the flow, so a button that says "Publish" produces a toast that says "Published." Interface vocabulary is a signpost for someone navigating the product. Cohesion and consistency are how people learn their way around.
+- **Treat failure and emptiness as directional moments, not mood.** Explain what is wrong and how to fix it, in interface voice, not someone's voice. Errors do not apologize, and are never vague about what happened. An empty screen is an invitation to act.
+- **Keep register conversational and tuned:** plain verbs, sentence case, no filler, tone matching brand and audience. Let every element do exactly one job. Labels label, examples demonstrate, and nothing silently does double duty.

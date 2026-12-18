@@ -1,0 +1,188 @@
+# Architecture — project structure and rationale
+
+Every decision here was wrong before it was right. The "why" part
+is more important than the code.
+
+## File structure
+
+```
+proyek/
+├── index.html          markup semua adegan + filter SVG motion blur
+├── css/app.css         token warna, layout adegan, state awal tersembunyi
+├── js/three-scene.js   dunia WebGL ber-state (latar, partikel, ornamen, bloom)
+├── js/timeline.js      SATU-SATUNYA tempat waktu ditulis (GSAP master timeline)
+├── js/util.js          splitChars + blurTween (motion blur berarah)
+├── js/main.js          perekat: fit stage, loop render, panel kontrol
+└── tools/
+    ├── serve.py        dev server Cache-Control: no-store
+    └── export-frames.mjs  render frame-by-frame (puppeteer)
+```
+
+Can be consolidated into a single file (see `assets/starter-opener.html`) for
+prototyping; split into the structure above once scenes > 3.
+
+## Stage: 1920×1080 locked, then scaled
+
+```css
+#stage{position:fixed;left:50%;top:50%;width:1920px;height:1080px;
+  transform:translate(-50%,-50%) scale(var(--fit));overflow:hidden}
+```
+```js
+const s = Math.min(innerWidth/1920, innerHeight/1080);
+```
+
+**Why:** composition must not change because of window size. Position that
+agreed on 27" monitor must be identical when recorded. Window size only
+changes zoom, not layout.
+
+## Camera rig `#world`
+
+```
+#stage
+└── #world            ← rig kamera: DI-SCALE/TRANSLATE oleh timeline
+    ├── <canvas>      ← WebGL (latar 3D)
+    ├── .bgfx         ← gradient overlay (blend screen)
+    └── #dom          ← semua adegan teks/UI
+├── .leak             ← light leak: DI LUAR world, lapisan paling atas
+├── .vignette, .grain
+```
+
+**Why world wraps canvas too:** when camera zooms, what also gets bigger
+must text AND its background.
+Zooming text layer only feels fake; zooming the whole world feels like a camera.
+Light leak precisely MUST be outside world: it is light in front of the lens, not
+part of the world.
+
+## State-driven WebGL
+
+Scene Three.js doesn't know anything about time. It exposes one object:
+
+```js
+const state = {
+  grid: 0, dust: .5, nebula: .6, stars: 0, tunnel: 0, flow: 0,
+  camX: 0, camY: 0, camZ: 16, camRoll: 0, bloom: .85, shake: 0,
+  heroO: 0, heroS: 1, heroX: 0, heroY: 0, heroZ: 6,   // ornamen utama
+};
+```
+
+and timeline GSAP tweens those numbers. Function `render(t)` receives
+`t = tl.time()`.
+
+**Why:** one source of truth for time. Scrub, pause, and automatic export
+are correct because WebGL has no clock of its own.
+
+**Rule `flow`:** objects that "flow" (tunnel, particle rain) are stored
+as DISTANCE that is tweened (`flow: '+=300'`), position of each particle =
+`(seed + flow*speed) % span`. DO NOT `pos += speed*dt` — it is accumulation that
+makes scrub and export not reproducible.
+
+## Timeline: absolute seconds
+
+```js
+tl.fromTo(chars, {...}, {...}, 8.10);   // ← angka absolut, bukan "+=0.3"
+```
+
+**Why:** scene rundown contains second numbers; writing the same numbers in
+code makes the sequence readable at a glance, and shifting one scene does not
+spread to another scene. Provide the `DURATION` constant in one place.
+
+## Initial state in CSS, not in GSAP
+
+```css
+.hero, .line, .obj, .ornament { opacity: 0 }
+```
+```js
+tl.fromTo(el, {opacity:0,y:60}, {opacity:1,y:0, immediateRender:false}, 8.1);
+```
+
+**Why:** with `immediateRender:false`, CSS is what holds the state
+before the tween starts — without it all elements flicker on the first frame.
+
+**TRAP that has occurred:** initial state selector loses specificity.
+`.card.ghost{opacity:.85}` beats `.card{opacity:0}` so the element
+appears ahead of its animation. Never write `opacity` in a selector
+more specific than the initial state selector; let GSAP provide
+the final value.
+
+## Determinism — list of prohibitions
+
+| Prohibition | Instead |
+|---|---|
+| `Math.random()` in render loop | high-frequency sine: `Math.sin(t*137.2)` |
+| `Date.now()` / `performance.now()` | `tl.time()` passed as parameter |
+| `setInterval` for scrolling/typing text | tween `{i:0→n}` + `onUpdate` slice |
+| accumulation `pos += v*dt` | position = function(seed, state.flow) |
+| `Math.random()` during SETUP allowed | seed created once at load, not per frame |
+
+## Dev server mandatory no-cache
+
+`python -m http.server` lets the browser hold onto old JS modules via
+heuristic caching — edits "don't take effect", and you'll be chasing ghosts.
+Always use a server that sends `Cache-Control: no-store`
+(`scripts/serve.py`). ES modules don't work via `file://`, so the server
+is indeed mandatory.
+
+## Verification vs export — two different things
+
+- **Verification** (every batch of changes): `scripts/snap.mjs` takes snapshots of
+  6–20 key seconds via `OPENER.seek(t)`; the result is viewed, not
+  saved. Without Node: `?debug=1` + manual screenshot.
+- **Export** (only if user requests MP4): render all frames. Don't
+  mix them up — rendering fully to "test" throws away thousands of images and
+  provides no evaluation at all.
+
+## Export to video
+
+Don't record the screen for final results (frame drops). Since everything
+is deterministic: set `tl.time(frame/fps)` → wait 2× rAF (one for GSAP
+to write styles, one for render loop to draw) → screenshot → repeat.
+`scripts/export-frames.mjs` does this via puppeteer; combine with:
+
+```
+ffmpeg -framerate 60 -i frames/f%05d.png -c:v libx264 -pix_fmt yuv420p -crf 16 out.mp4
+```
+
+Expose `window.OPENER = { tl, DURATION }` so export scripts (and console debugging
+) can control the timeline.
+
+## Developer control panel — hidden
+
+Don't show the player in the deliverable. Default: autoplay on open, loop
+when finished, R to repeat, Space to pause. Panel (play/pause, slider scrub, clock
+`t.toFixed(2)`) only appears with `?debug=1`; `?clean=1` = no panel and
+no autoplay for export scripts. Scrub remains the user's main review tool —
+they think in "second X" — but via debug URL, not in the output.
+
+## Visual verification (not optional)
+
+After each batch of changes: open in browser, `tl.pause(); tl.time(X)` in
+console for each key second, screenshot, values with heuristics in
+`anti-ppt.md`. Code that runs ≠ correct scene; almost all user revisions
+come from SEEING, not from errors.
+
+
+## Deliverable form: single file, no server
+
+During development multi-file (css/, js/) + no-cache server is allowed. But what
+is DELIVERED is a single `index.html` that can be double-clicked:
+
+- `<style>` and `<script type="module">` are written inline. The reason is technical:
+  Chrome rejects `<script type="module" src="js/app.js">` from `file://`
+  (origin `null` → CORS), whereas inline modules can `import` from
+  CDN https without issue.
+- Import map + GSAP/Three from CDN are still used (needs internet, doesn't need
+  server). Google Fonts too.
+- Local assets (icons, images) just need relative paths — `<img src="icon.png">`
+  is safe on `file://`.
+- Avoid `fetch()`/XHR to local files — it is blocked on `file://`.
+- Node/puppeteer only for MP4 rendering; don't let the user think the opener
+  needs `node_modules`. Explain that in the README. Without Node: screen recording
+  (with note that frames may drop). Without Python: nothing is lost —
+  server is only needed when using local modules, and the single-file deliverable
+  doesn't use it.
+- Render/snap scripts use default `pathToFileURL(process.cwd())` so they
+  work without a server; http URLs can still be passed via env `URL`.
+
+Safe inline process: read css & js, replace `<link>`/`<script src>`
+with their contents, ensure JS does not contain `</script>`, then delete the folder
+source so there aren't two sources of truth.

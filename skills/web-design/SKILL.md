@@ -1,0 +1,126 @@
+---
+name: web-design
+description: Use when designing, building or auditing web UI.
+version: 3.0.0
+author: asepharyana, Hermes Agent
+license: MIT
+platforms: [linux, macos, windows]
+metadata:
+  hermes:
+    tags: [web-design, frontend, html, css, animation, scroll-driven, typography, colour, layout, copy, accessibility, react, nextjs, vue, tailwind, gsap, p5js, browser-testing]
+    related_skills: []
+---
+
+# Web Design
+
+One umbrella for designing and building web pages and interfaces. It combines:
+
+1. **A design method** distilled from 106 one-page sites at https://8b.com/templates/ (MIT, source-readable): decide type, colour, layout, one motion idea, section order and facts *before* writing code.
+2. **The web-dev skills that used to live separately** in this Hermes (design process, design tokens, quality gates, platform guidance, frameworks, motion/creative code). Each is now `references/<name>.md`; its bundled files are under `references/<name>/`, `scripts/<name>/`, `templates/<name>/`, `assets/<name>/`.
+
+Load `references/<name>.md` with `skill_view("web-design", "references/<name>.md")`.
+
+## When to Use
+
+- Design or redesign a landing page, one-pager, portfolio, business site
+- Build UI in React / Next.js / Vue / Nuxt / Angular / Vite / Leptos / Astro / Tailwind
+- Critique, polish, or de-slop an existing interface; write DESIGN.md tokens
+- Audit accessibility, metadata, click paths, or test the page in a browser
+- Add scroll / GSAP / p5.js / Three.js motion
+- Don't use for: backend APIs, project-specific frontends (GMW, MCPedia, Hermes desktop have their own skills)
+
+## Design method (start here for any new page)
+
+1. **Write the six decisions**: business + first action, typefaces by role, 3-5 colours with jobs, one motion idea in one sentence, section order + counts, facts to ask the owner. No hex/typeface/motion sentence yet → not ready to build. Details: `references/design-principles.md`.
+2. **Study 2-3 sources** with a matching structure from `references/examples.md` (106 templates: slug | trade | design idea | typefaces). Full DESIGN.md study per slug in `references/examples/<slug>.md`; source via `scripts/fetch_example.py <slug> <dir>`. Take the mechanism, not the demo copy.
+3. **Build static first** — tokens in `:root`, sections, mobile + desktop. Structure: `references/architecture.md`.
+4. **Add the one motion idea** with CSS scroll-driven animation (`animation-timeline: view()`, `view-timeline`, `animation-range`), gated by `@supports` + `prefers-reduced-motion`. Recipes: `references/motion-patterns.md`.
+5. **Write copy from facts** — a number, a place, a house rule; no words-in-threes, no unverifiable claims. Rules, brief/DESIGN.md/AGENTS.md/prompt templates: `references/copy-and-prompting.md`.
+6. **Verify**: 375 and 1440 px, console clean, reduced-motion shows the full page, Tab reaches every control, forms wired, no demo facts left. Checklist in `references/design-principles.md`.
+
+## Routing table — merged skills
+
+### Design process, taste, critique
+| skill | use when | load |
+|---|---|---|
+| claude-design | design a one-off HTML artifact (landing, deck, prototype), process + variants | `references/claude-design.md` |
+| impeccable | design, critique, polish frontend interfaces; commands audit/polish/live/typeset; launcher `scripts/impeccable/impeccable` | `references/impeccable.md` |
+| sketch | throwaway HTML mockups: 2-3 variants to compare | `references/sketch.md` |
+| improve-ui | improve an existing UI design | `references/improve-ui.md` |
+| anti-template-ui-composition | UI looks templated or card-heavy; reshape composition | `references/anti-template-ui-composition.md` |
+| baseline-ui | opinionated UI baseline to prevent AI slop | `references/baseline-ui.md` |
+| dashboard-rombak | rebuild a dashboard layout ground-up (Indonesian briefs) | `references/dashboard-rombak.md` |
+| popular-web-designs | 54 real design systems (Stripe, Linear, Vercel…) as tokens; templates in `templates/popular-web-designs/` | `references/popular-web-designs.md` |
+| ui-skills-root | routing layer for UI skill categories via `npx ui-skills` | `references/ui-skills-root.md` |
+
+### Tokens, design systems, theming
+| skill | use when | load |
+|---|---|---|
+| design-md | author/validate/export Google DESIGN.md token specs | `references/design-md.md` |
+| create-design-md | write a DESIGN.md in repository or URL mode | `references/create-design-md.md` |
+| design-system | author, migrate or audit a design system; visual audit | `references/design-system.md` |
+| tailwind-v4-theming | light/dark mode in a Tailwind v4 app | `references/tailwind-v4-theming.md` |
+
+### Quality gates: a11y, metadata, motion perf, click paths, browser tests
+| skill | use when | load |
+|---|---|---|
+| fixing-accessibility | fix UI accessibility issues | `references/fixing-accessibility.md` |
+| fixing-metadata | fix title/meta/OG/SEO tags | `references/fixing-metadata.md` |
+| fixing-motion-performance | fix janky or heavy motion | `references/fixing-motion-performance.md` |
+| a11y-audit | audit web apps for WCAG/ARIA; scanner + contrast checker in `scripts/a11y-audit/` | `references/a11y-audit.md` |
+| accessibility | build or audit accessible products | `references/accessibility.md` |
+| click-path-audit | trace every user-facing button to its handler | `references/click-path-audit.md` |
+| browser-qa | automate visual testing and UI QA | `references/browser-qa.md` |
+| webapp-testing | test a web app of any stack (Playwright, decision tree) | `references/webapp-testing.md` |
+| playwright-skill | create and run Playwright browser tests | `references/playwright-skill.md` |
+
+### Platform guidance and extensions
+| skill | use when | load |
+|---|---|---|
+| modern-web-guidance | modern HTML/CSS/JS best practices; `npx modern-web-guidance` CLI; offline guides in `references/modern-web-guidance/guides/` | `references/modern-web-guidance.md` |
+| chrome-extensions | build/debug/publish Chrome MV3 extensions | `references/chrome-extensions.md` |
+
+### Frameworks and stacks
+| skill | use when | load |
+|---|---|---|
+| frontend | frontend visual direction, React/Next patterns, SWR fetching, rebuild anti-patterns (umbrella) | `references/frontend.md` |
+| nextjs | Next.js scaffold, CI, Turbopack, SSR live state, component vendoring | `references/nextjs.md` |
+| react | React performance, testing, RN patterns, dashboard theming | `references/react.md` |
+| vue-patterns | Vue 3 components and composition API | `references/vue-patterns.md` |
+| nuxt4-patterns | Nuxt 4 routing, data, SSR | `references/nuxt4-patterns.md` |
+| vite-patterns | Vite config, plugins, dev server, build, env/security | `references/vite-patterns.md` |
+| angular-developer | Angular components, signals, forms, DI, routes | `references/angular-developer.md` |
+| leptos-csr-dashboard | Leptos 0.6 CSR + Trunk + Tailwind dashboards | `references/leptos-csr-dashboard.md` |
+| migrate-react-to-astro | migrate a React app to Astro islands | `references/migrate-react-to-astro.md` |
+| ui-sdk | accessible React/Vue/Svelte/Solid interfaces with ui-sdk | `references/ui-sdk.md` |
+
+### Motion and creative browser code
+| skill | use when | load |
+|---|---|---|
+| gsap | GSAP tweens, timelines, ScrollTrigger, plugins, React/Vue | `references/gsap.md` |
+| bang-motion | cinematic web motion graphics: explainer, opener, GSAP scenes | `references/bang-motion.md` |
+| p5js | p5.js sketches: generative art, shaders, interactive, 3D | `references/p5js.md` |
+| pretext | DOM-free text-layout browser demos | `references/pretext.md` |
+| img2threejs | rebuild an image as a procedural Three.js model | `references/img2threejs.md` |
+
+### Study corpus (8B)
+| file | contents |
+|---|---|
+| `references/design-principles.md` | six decisions in depth, type/colour/layout rules, 16 AI-slop tells, pre-launch checklist |
+| `references/motion-patterns.md` | ~25 scroll-motion CSS recipes, easing, the gate, inline kit |
+| `references/architecture.md` | single-file structure: layers, tokens, `data-*` contract, measurement script, GSAP/Next variants |
+| `references/copy-and-prompting.md` | copy rules, brief / DESIGN.md / AGENTS.md / prompt templates |
+| `references/examples.md` | 106-template catalog + how to read the studies |
+| `references/examples/<slug>.md` | full DESIGN.md per template (tokens, layout, motion per section) |
+| `scripts/fetch_example.py <slug> <dir>` | download one template's source + docs |
+
+## Pitfalls
+
+- **Merged members are now references here, not standalone skills.** `skill_view("web-design", "references/<name>.md")` is how you load them; `skill_view("modern-web-guidance")` etc. will fail.
+- **Adjectives are not decisions.** "Modern, clean, premium" → replace each with the fact behind it or cut it.
+- **One motion idea, held.** Fade-up on everything is tell #11. Scroll motion must be optional: gate on `@supports` + `prefers-reduced-motion`; the finished layout must read without it.
+- **Don't invent facts** (prices, hours, reviews, staff). Leave a TODO and ask.
+- **Forms send nothing** until wired; links to `#` or the demo's business are unfinished.
+- **Merged references use prefixed paths** (`references/<name>/…`, `scripts/<name>/…`) — resolve relative to this skill root. Impeccable's launcher lives at `scripts/impeccable/impeccable` (binary in `scripts/impeccable/bin/linux-x64/`).
+- **modern-web-guidance offline guides** are in `references/modern-web-guidance/guides/` — prefer the CLI when network is available.
+- **Project-specific frontend skills stay separate**: `gmw-frontend-polish`, `gmw-frontend-design-system`, `mcpedia-frontend-patterns`, `dogfood`, `reticle` are not merged.
