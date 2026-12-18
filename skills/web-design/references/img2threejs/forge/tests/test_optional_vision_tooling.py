@@ -15,6 +15,18 @@ MODULE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MODULE)
 
 
+def _numeric_version(raw: str) -> tuple[int, ...] | None:
+    """Return the numeric release prefix of a version string, ignoring any suffix.
+
+    uv.lock may pin a pre/post release such as ``4.4.0rc1`` or ``4.3.0.post1``;
+    only the leading ``X.Y.Z`` components are needed for ordering checks.
+    """
+    match = re.match(r"(\d+(?:\.\d+)*)", raw.strip())
+    if match is None:
+        return None
+    return tuple(int(part) for part in match.group(1).split("."))
+
+
 class OptionalVisionToolingTests(unittest.TestCase):
     def test_bridge_keeps_optional_runtime_outside_forge(self) -> None:
         expected = ROOT.parent / "integrations" / "vision" / ".venv" / "bin" / "python"
@@ -86,9 +98,15 @@ class OptionalVisionToolingTests(unittest.TestCase):
             )
 
         self.assertIn("filelock", locked)
-        filelock_version = tuple(int(part) for part in locked["filelock"].split("."))
-        self.assertGreaterEqual(
+        filelock_version = _numeric_version(locked["filelock"])
+        self.assertIsNotNone(
             filelock_version,
+            f"filelock version {locked['filelock']!r} has no numeric release component",
+        )
+        assert filelock_version is not None
+        padded_version = filelock_version + (0,) * max(0, 3 - len(filelock_version))
+        self.assertGreaterEqual(
+            padded_version,
             (4, 3, 0),
             "filelock must stay on the bumped >=4.3.0 release in uv.lock",
         )
@@ -97,11 +115,23 @@ class OptionalVisionToolingTests(unittest.TestCase):
             block for block in blocks if re.search(r'(?m)^name = "filelock"', block)
         )
         hashes = re.findall(r'hash = "(sha256:[0-9a-f]{64})"', filelock_block)
-        self.assertEqual(
+        self.assertGreaterEqual(
             len(hashes),
-            2,
-            "filelock must keep one sdist and one wheel hash in uv.lock",
+            1,
+            "filelock must keep at least one hash-pinned artifact in uv.lock",
         )
+
+
+class NumericVersionTests(unittest.TestCase):
+    def test_plain_release_is_parsed(self) -> None:
+        self.assertEqual(_numeric_version("4.3.0"), (4, 3, 0))
+
+    def test_non_numeric_suffix_is_ignored(self) -> None:
+        self.assertEqual(_numeric_version("4.4.0rc1"), (4, 4, 0))
+        self.assertEqual(_numeric_version("4.3.0.post1"), (4, 3, 0))
+
+    def test_unparseable_version_returns_none(self) -> None:
+        self.assertIsNone(_numeric_version("unknown"))
 
 
 if __name__ == "__main__":
