@@ -144,6 +144,41 @@ class VisionLockfilePinTests(unittest.TestCase):
             errors,
         )
 
+    def test_pillow_guard_reads_a_multiline_specifier_entry(self) -> None:
+        """A uv entry split across lines must still be parsed, not silently missed."""
+        guard = _load_pillow_guard()
+        text = _with_pillow_spec_entries(
+            LOCKFILE.read_text(encoding="utf-8"),
+            '{\n    name = "pillow",\n    specifier = ">=11,<14"\n}',
+        )
+        errors = guard.check(text)
+        self.assertTrue(
+            any("does not exclude <13.0.0" in error for error in errors),
+            errors,
+        )
+
+    def test_pillow_guard_ignores_a_specifier_lookalike_field(self) -> None:
+        """Only the entry's own `specifier` key counts; a suffixed field does not."""
+        guard = _load_pillow_guard()
+        text = _with_pillow_spec_entries(
+            LOCKFILE.read_text(encoding="utf-8"),
+            '{ name = "pillow", requires_specifier = ">=11,<14", specifier = ">=13,<14" }',
+        )
+        self.assertEqual(guard.check(text), [])
+
+    def test_pillow_guard_reports_a_missing_specifier_with_a_lookalike_field(self) -> None:
+        """A lookalike key alone must not satisfy the guard's specifier check."""
+        guard = _load_pillow_guard()
+        text = _with_pillow_spec_entries(
+            LOCKFILE.read_text(encoding="utf-8"),
+            '{ name = "pillow", requires_specifier = ">=13,<14" }',
+        )
+        errors = guard.check(text)
+        self.assertTrue(
+            any("requires-dist specifier missing" in error for error in errors),
+            errors,
+        )
+
     def test_pillow_guard_checks_every_marker_branch(self) -> None:
         """A rolled-back branch must fail even when another branch is still >=13."""
         guard = _load_pillow_guard()

@@ -18,14 +18,16 @@ MIN_PILLOW = (13, 0, 0)
 
 _PACKAGE_RE = re.compile(r'\[\[package\]\]\nname = "([^"]+)"\nversion = "([^"]+)"')
 # A uv.lock entry can carry extra fields (for example `marker = "..."`) between
-# the name and the specifier, so match the whole entry and pull the specifier
-# out of it rather than assuming the two are adjacent.
-_PILLOW_ENTRY_RE = re.compile(r'\{ name = "pillow"(?:, [^{}\n]*)? \}')
-_SPECIFIER_RE = re.compile(r'specifier = "([^"]+)"')
+# the name and the specifier, and uv may split one entry across lines, so match
+# the whole entry (newlines included) and pull the specifier out of it rather
+# than assuming the two are adjacent.
+_PILLOW_ENTRY_RE = re.compile(r'\{\s*name = "pillow"[^{}]*\}')
+# Anchor to the entry's own top-level `specifier` key: a comma or the opening
+# brace must precede it, so a similarly suffixed field (or one nested inside
+# another value) is not mistaken for the specifier.
+_SPECIFIER_RE = re.compile(r'[{,]\s*specifier = "([^"]+)"')
 _LOWER_RE = re.compile(r">=?\s*(\d+(?:\.\d+)*)")
 _UPPER_RE = re.compile(r"<(=?)\s*(\d+(?:\.\d+)*)")
-
-MIN_PILLOW = (13, 0, 0)
 
 
 def release(version: str) -> tuple[int, int, int]:
