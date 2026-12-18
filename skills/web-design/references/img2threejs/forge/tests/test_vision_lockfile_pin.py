@@ -107,10 +107,14 @@ class VisionLockfilePinTests(unittest.TestCase):
         assert match is not None
         release = tuple(int(part) for part in match.group(1).split("."))
         padded = release + (0,) * max(0, 3 - len(release))
+        # Drive the expected floor from the guard's single MIN_PILLOW constant so
+        # a future bump cannot leave this test pinning a stale release.
+        guard = _load_pillow_guard()
+        minimum = tuple(guard.MIN_PILLOW)
         self.assertGreaterEqual(
             padded,
-            (13, 0, 0),
-            "pillow must stay on the security-bumped >=13.0.0 release in uv.lock",
+            minimum,
+            f"pillow must stay on the security-bumped >={'.'.join(map(str, minimum))} release in uv.lock",
         )
 
         pillow_block = next(
@@ -272,6 +276,54 @@ class VisionLockfilePinTests(unittest.TestCase):
             any("does not exclude <13.0.0" in error for error in errors),
             errors,
         )
+
+    def test_pillow_guard_reads_an_entry_with_a_nested_source_object(self) -> None:
+        """A nested `source = {...}` before `specifier` must not truncate the entry."""
+        guard = _load_pillow_guard()
+        text = _with_pillow_spec_entries(
+            LOCKFILE.read_text(encoding="utf-8"),
+            '{ name = "pillow", specifier = ">=13,<14" }',
+            '{ name = "pillow", source = { registry = "https://pypi.org/simple" }, specifier = ">=11,<14" }',
+        )
+        self.assertIn('source = { registry = "https://pypi.org/simple" }', text)
+        errors = guard.check(text)
+        self.assertTrue(
+            any("does not exclude <13.0.0" in error for error in errors),
+            errors,
+        )
+
+    def test_pillow_guard_accepts_an_entry_with_a_nested_source_object(self) -> None:
+        guard = _load_pillow_guard()
+        text = _with_pillow_spec_entries(
+            LOCKFILE.read_text(encoding="utf-8"),
+            '{ name = "pillow", source = { registry = "https://pypi.org/simple" }, specifier = ">=13,<14" }',
+        )
+        self.assertEqual(guard.pillow_specifiers(text), [">=13,<14"])
+        self.assertEqual(guard.check(text), [])
+
+    def test_pillow_guard_accepts_a_stricter_lower_bound_above_the_minimum(self) -> None:
+        """A floor above 13.0.0 admits only fixed releases; it must not be rejected."""
+        guard = _load_pillow_guard()
+        for specifier in (
+            ">13.0.0",
+            ">=13.0.0,>13.0.0",
+            ">=13.0.1",
+            ">=13.0.0,<14,>13.0.0",
+            ">=13.0.0.post1",
+        ):
+            with self.subTest(specifier=specifier):
+                text = _with_pillow_specifier(LOCKFILE.read_text(encoding="utf-8"), specifier)
+                self.assertEqual(guard.check(text), [])
+
+    def test_pillow_guard_scans_a_nested_source_object_entry(self) -> None:
+        """Entries nested inside a brace-balanced object are still inspected."""
+        guard = _load_pillow_guard()
+        text = (
+            '{ name = "pillow", specifier = ">=13,<14" },\n'
+            '{ name = "pillow", source = { registry = "https://pypi.org/simple" }, '
+            'specifier = ">=13,<14" }'
+        )
+        self.assertEqual(guard.pillow_specifiers(text), [">=13,<14", ">=13,<14"])
 
     def test_pillow_guard_ignores_a_specifier_lookalike_field(self) -> None:
         """Only the entry's own `specifier` key counts; a suffixed field does not."""

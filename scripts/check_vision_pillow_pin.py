@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import re
 import sys
+from collections.abc import Iterator
 from pathlib import Path
 
 MIN_PILLOW = (13, 0, 0)
@@ -39,9 +40,12 @@ _PACKAGE_NAME_RE = re.compile(r'(?m)^name = "([^"]+)"')
 _PACKAGE_VERSION_RE = re.compile(r'(?m)^version = "([^"]+)"')
 # A uv.lock entry can carry extra fields (for example `marker = "..."`) between
 # the name and the specifier, and uv may split one entry across lines, so match
-# the whole entry (newlines included) and pull the specifier out of it rather
-# than assuming the two are adjacent.
-_PILLOW_ENTRY_RE = re.compile(r'\{\s*name = "pillow"[^{}]*\}')
+# the whole balanced `{...}` object (newlines and nested objects included) and
+# pull the specifier out of it rather than assuming the two are adjacent. A
+# regex that forbids braces inside an entry stops at the first nested object
+# (`source = { registry = "..." }`), truncating the entry before its specifier
+# and silently dropping that branch, so braces are matched by a scan instead.
+_PILLOW_ENTRY_HEAD_RE = re.compile(r'\{\s*name = "pillow"\s*[,}]')
 # Anchor to the entry's own top-level `specifier` key: a comma or the opening
 # brace must precede it, so a similarly suffixed field (or one nested inside
 # another value) is not mistaken for the specifier.
@@ -128,11 +132,23 @@ def locked_pillow(text: str) -> str | None:
     return min(versions, key=_release_key)
 
 
+def _braced_objects(text: str) -> Iterator[str]:
+    """Yield every brace-balanced `{...}` object in `text`, nested ones included."""
+    stack: list[int] = []
+    for index, char in enumerate(text):
+        if char == "{":
+            stack.append(index)
+        elif char == "}" and stack:
+            yield text[stack.pop() : index + 1]
+
+
 def pillow_specifiers(text: str) -> list[str]:
     """Every pillow requires-dist specifier in the lock (one per marker branch)."""
     specifiers: list[str] = []
-    for entry in _PILLOW_ENTRY_RE.finditer(text):
-        match = _SPECIFIER_RE.search(entry.group(0))
+    for entry in _braced_objects(text):
+        if not _PILLOW_ENTRY_HEAD_RE.match(entry):
+            continue
+        match = _SPECIFIER_RE.search(entry)
         if match:
             specifiers.append(match.group(1))
     return specifiers
