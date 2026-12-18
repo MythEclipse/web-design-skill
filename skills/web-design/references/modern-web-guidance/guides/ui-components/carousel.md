@@ -22,10 +22,10 @@ Build a carousel for a finite set of related items. Use native scrolling and CSS
 
 ## Related patterns
 
-- For styling the active slide itself, see `carousel-snap-highlights` (via `npx -y modern-web-guidance@latest retrieve "carousel-snap-highlights"`).
-- For a continuous progress indicator instead of discrete markers, see `scroll-progress-indicator` (via `npx -y modern-web-guidance@latest retrieve "scroll-progress-indicator"`).
-- For scroll-driven slide effects, see `carousel-slide-effects` (via `npx -y modern-web-guidance@latest retrieve "carousel-slide-effects"`).
-- For synchronizing other UI with snap events, see `scroll-snap-state-sync` (via `npx -y modern-web-guidance@latest retrieve "scroll-snap-state-sync"`).
+- For styling the active slide itself, see `carousel-snap-highlights` (see [carousel-snap-highlights](../ui-behaviors/carousel-snap-highlights.md)).
+- For a continuous progress indicator instead of discrete markers, see `scroll-progress-indicator` (see [scroll-progress-indicator](../ui-atoms/scroll-progress-indicator.md)).
+- For scroll-driven slide effects, see `carousel-slide-effects` (see [carousel-slide-effects](../ui-atoms/carousel-slide-effects.md)).
+- For synchronizing other UI with snap events, see `scroll-snap-state-sync` (see [scroll-snap-state-sync](../ui-behaviors/scroll-snap-state-sync.md)).
 
 ## Example: horizontal carousel
 

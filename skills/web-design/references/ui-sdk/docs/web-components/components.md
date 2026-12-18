@@ -1,0 +1,62 @@
+# Components
+
+Unstyled Web Components, with behavior guides and examples you can build on.
+
+To learn how to use and style the components, see the [guides](../web-components).
+
+- [Accordion](../web-components/components/accordion): Show and hide sections of content from their headings.
+- [Alert Dialog](../web-components/components/alert-dialog): Ask someone to confirm an action before you continue.
+- [Autocomplete](../web-components/components/autocomplete): Suggest text while someone types, without limiting what they can enter.
+- [Avatar](../web-components/components/avatar): Show an image with a fallback while it loads or if it fails.
+- [Button](../web-components/components/button): Run an action, show that it's working, and keep it reachable when disabled.
+- [Calendar](../web-components/components/calendar): Choose one date, several dates, or a range from a month grid.
+- [Carousel](../web-components/components/carousel): Page through slides with native scrolling, keyboard controls, and optional rotation.
+- [Checkbox](../web-components/components/checkbox): Choose one or more options, individually or as a group.
+- [Collapsible](../web-components/components/collapsible): Show and hide a panel, preserve its contents, and animate its height.
+- [Color Picker](../web-components/components/color-picker): Choose a color by dragging across an area and along sliders, typing any CSS color, or picking a preset.
+- [Combobox](../web-components/components/combobox): Search a list of options and choose one or several values.
+- [Command](../web-components/components/command): Search commands, run actions, and open pages of more choices.
+- [Date Input](../web-components/components/date-input): Type a date one part at a time, in the order your user's language writes it.
+- [Date Picker](../web-components/components/date-picker): Type a date or choose one from a calendar, with support for ranges and forms.
+- [Dialog](../web-components/components/dialog): Open a focused task over the page.
+- [Drawer](../web-components/components/drawer): A sheet you can open, drag, and resize from an edge of the screen.
+- [Field](../web-components/components/field): Connect a form control to its label, description, and validation errors.
+- [File Input](../web-components/components/file-input): Choose, drop, or paste files, validate them, and submit them with a form.
+- [Hover Card](../web-components/components/hover-card): Preview a link on hover or keyboard focus while keeping its normal navigation.
+- [Image Cropper](../web-components/components/image-cropper): Choose the part of an image to keep by moving and resizing a selection, or by panning and zooming the image under it.
+- [Input](../web-components/components/input): Enter text, add a clear button, and connect the value to your form or state.
+- [Label](../web-components/components/label): Name any control with a label, and let a press on the label reach it.
+- [Listbox](../web-components/components/listbox): Choose one or several options from an always-visible list.
+- [Menu](../web-components/components/menu): Choose actions and settings from a button or a context menu.
+- [Menubar](../web-components/components/menubar): Move between an application’s menus with one tab stop.
+- [Meter](../web-components/components/meter): Show a measurement within a known range, such as storage used or an account quota.
+- [Navigation Menu](../web-components/components/navigation-menu): Groups site links into panels that open from a row of triggers.
+- [Number Input](../web-components/components/number-input): Enter numbers, step through values, and format them for a locale.
+- [OTP Input](../web-components/components/otp-input): Enter a one-time code with support for pasting, autofill, and native form validation.
+- [Pagination](../web-components/components/pagination): Navigate pages with buttons, links, or your router.
+- [Password Input](../web-components/components/password-input): Enter a password, show or hide it, and use it in a native form.
+- [Popover](../web-components/components/popover): Edit or explore something beside its trigger.
+- [Preferences](../web-components/components/preferences): Apply user preferences to data attributes so your styles can follow them.
+- [Progress](../web-components/components/progress): Show a task’s progress, or an indeterminate state while its progress is unknown.
+- [Radio](../web-components/components/radio): Choose one option, move the selection with arrow keys, and submit it with a form.
+- [Rating](../web-components/components/rating): Pick a score from a row of stars, whole or half, with a preview as the pointer moves over them.
+- [Resizable](../web-components/components/resizable): Resize, collapse, and save panel layouts with pointer and keyboard controls.
+- [Scroll Area](../web-components/components/scroll-area): Add styled scrollbars, edge indicators, and follow-to-end behavior to native scrolling.
+- [Segmented Control](../web-components/components/segmented-control): Pick one of a few options from a row of buttons, with an indicator that slides to the choice.
+- [Select](../web-components/components/select): Choose one value or several from a popup list.
+- [Separator](../web-components/components/separator): Divide groups of content with a horizontal or vertical line.
+- [Slider](../web-components/components/slider): Adjust a number or a range with draggable thumbs and keyboard controls.
+- [Stepper](../web-components/components/stepper): Lead people through a task in steps, like a checkout or an onboarding, with each step a button and the arrow keys between them.
+- [Switch](../web-components/components/switch): Turn a setting on or off.
+- [Tabs](../web-components/components/tabs): Switch between related panels with one tab selected at a time.
+- [Textarea](../web-components/components/textarea): Enter multiple lines of text, grow the field as you type, and connect it to a form.
+- [Time Input](../web-components/components/time-input): Type a time one part at a time, on the clock your user's language uses.
+- [Timeline](../web-components/components/timeline): Show dated events in order, like an activity feed, a changelog or an order's progress, with arrow keys between them.
+- [Toast](../web-components/components/toast): Show notifications with actions, timed dismissal, and screen reader announcements.
+- [Toggle](../web-components/components/toggle): Keep a button pressed, or group toggles with a shared value and arrow-key navigation.
+- [Token Input](../web-components/components/token-input): Mix editable text with tokens for files, people, tags, and other references.
+- [Toolbar](../web-components/components/toolbar): Give buttons, toggles, menus and fields one tab stop with arrow-key navigation.
+- [Tooltip](../web-components/components/tooltip): Name a control or add a short hint on hover and keyboard focus.
+- [Tree](../web-components/components/tree): Browse a hierarchy of files, pages, or choices with expandable branches.
+- [Trigger Menu](../web-components/components/trigger-menu): "Opens suggestions at the caret when you type a trigger such as @, /, or #."
+- [Waterfall](../web-components/components/waterfall): Show a trace or a page's requests as bars on a shared time axis, with spans that expand to show what they started.

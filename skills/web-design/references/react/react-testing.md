@@ -349,7 +349,7 @@ CI=true vitest run --coverage
 ## Related
 
 - Rules: the react-testing rules (see above)
-- Skills: `references/frontend/frontend-patterns.md`, `references/accessibility.md`, `references/playwright-skill.md`, and the separate `tdd-workflow` skill
+- Skills: `references/frontend/frontend-patterns.md`, `references/accessibility.md`, `references/playwright-skill.md`, and the `tdd-workflow` skill (outside web-design)
 - Agents: `react-reviewer` (reviews test quality during code review), `tdd-guide` (enforces TDD process)
 - Commands: `/react-test`, `/react-review`
 
