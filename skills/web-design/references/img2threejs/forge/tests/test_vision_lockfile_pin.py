@@ -2,6 +2,9 @@ from __future__ import annotations
 
 import importlib.util
 import re
+import subprocess
+import sys
+import tempfile
 import tomllib
 import unittest
 from pathlib import Path
@@ -237,6 +240,52 @@ class VisionLockfilePinTests(unittest.TestCase):
         text = _with_pillow_specifier(LOCKFILE.read_text(encoding="utf-8"), ">=13.0.0rc1")
         errors = guard.check(text)
         self.assertTrue(any("does not exclude <13.0.0" in error for error in errors), errors)
+
+    def test_pillow_guard_accepts_a_strange_post_release_floor(self) -> None:
+        """A floor naming a post-release of the fix stays above it; it must pass.
+
+        `>=13.0.0.post0` excludes every release below 13.0.0 (the floor sits on
+        the fixed release, its post-release stage only tightens it), so the
+        pre-release rejection below must not spill over onto post-releases.
+        """
+        guard = _load_pillow_guard()
+        for specifier in (">=13.0.0.post0", ">=13.0.0.post1", ">13.0.0.post1"):
+            with self.subTest(specifier=specifier):
+                text = _with_pillow_specifier(LOCKFILE.read_text(encoding="utf-8"), specifier)
+                self.assertEqual(guard.check(text), [])
+
+    def test_pillow_guard_rejects_a_pre_release_floor_at_every_stage(self) -> None:
+        """Every pre-release floor of 13.0.0 admits a pre-release below it.
+
+        `>13.0.0rc1` sits a stage below `MIN_KEY` just like `>=13.0.0a1`, so the
+        exclusive and inclusive operators must agree and both fail the guard.
+        """
+        guard = _load_pillow_guard()
+        for specifier in (
+            ">=13.0.0a1",
+            ">=13.0.0b1",
+            ">=13.0.0rc1",
+            ">=13.0.0.dev0",
+            ">13.0.0b1",
+            ">13.0.0rc1",
+        ):
+            with self.subTest(specifier=specifier):
+                text = _with_pillow_specifier(LOCKFILE.read_text(encoding="utf-8"), specifier)
+                errors = guard.check(text)
+                self.assertTrue(
+                    any("does not exclude <13.0.0" in error for error in errors), errors
+                )
+
+    def test_pillow_guard_rejects_an_upper_bound_pre_release_below_the_fix(self) -> None:
+        """`<=13.0.0rc1` caps below the fix, so 13.0.0 is never admitted."""
+        guard = _load_pillow_guard()
+        for specifier in (">=13,<=13.0.0rc1", ">=13,<13.0.0rc1"):
+            with self.subTest(specifier=specifier):
+                text = _with_pillow_specifier(LOCKFILE.read_text(encoding="utf-8"), specifier)
+                errors = guard.check(text)
+                self.assertTrue(
+                    any("does not admit 13.0.0" in error for error in errors), errors
+                )
 
     def test_pillow_guard_accepts_an_open_upper_bound(self) -> None:
         """A bare lower bound such as `>=13` is a valid pin and must be accepted."""
@@ -519,6 +568,62 @@ class VisionLockfilePinTests(unittest.TestCase):
         guard = _load_pillow_guard()
         text = _with_pillow_specifier(LOCKFILE.read_text(encoding="utf-8"), ">=13,!=12.0.0")
         self.assertEqual(guard.check(text), [])
+
+
+_CERTIFI_GUARD_SNIPPET_RE = re.compile(
+    r"python3 - \"\$vision_lock\" <<'PY' [^\n]*\n(.*?)\nPY\n", re.DOTALL
+)
+
+
+def _certifi_guard_snippet() -> str:
+    """The certifi lockfile guard verify.sh embeds, so it can be exercised directly."""
+    verify = PILLOW_GUARD.with_name("verify.sh")
+    match = _CERTIFI_GUARD_SNIPPET_RE.search(verify.read_text(encoding="utf-8"))
+    if match is None:
+        raise AssertionError("scripts/verify.sh must carry the certifi lockfile guard")
+    return match.group(1)
+
+
+def _run_certifi_guard(lock_text: str) -> subprocess.CompletedProcess[str]:
+    with tempfile.TemporaryDirectory() as tmp:
+        lock = Path(tmp) / "uv.lock"
+        lock.write_text(lock_text, encoding="utf-8")
+        return subprocess.run(
+            [sys.executable, "-c", _certifi_guard_snippet(), str(lock)],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
+
+class VisionCertifiLockfilePinTests(unittest.TestCase):
+    def test_certifi_guard_skips_a_versionless_certifi_block(self) -> None:
+        """A certifi `[[package]]` block without `version` must not shadow the pin.
+
+        The block scan keeps looking when a matching-name block carries no
+        top-level `version` key, so a re-serialized lock that emits such an
+        entry first still resolves the pinned release from a later block.
+        """
+        result = _run_certifi_guard(
+            'version = 1\n'
+            '[[package]]\nname = "certifi"\n\n'
+            '[[package]]\nname = "certifi"\nversion = "2026.10.18"\n'
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_certifi_guard_reads_a_reordered_certifi_block(self) -> None:
+        """`version` before `name` inside the block must still be read."""
+        result = _run_certifi_guard(
+            '[[package]]\nversion = "2026.10.18"\nname = "certifi"\n'
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_certifi_guard_rejects_a_stale_certifi_pin(self) -> None:
+        result = _run_certifi_guard(
+            '[[package]]\nname = "certifi"\nversion = "2025.11.12"\n'
+        )
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("2026.10.18", result.stderr)
 
 
 if __name__ == "__main__":
