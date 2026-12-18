@@ -109,6 +109,27 @@ if grep -rnE 'skill_view\((["'"'"'])(nextjs|gsap|react|p5js|modern-web-guidance|
   bad "stale skill_view target (merged member loaded by old name)"
 fi
 
+# 10. The vision integration lockfile stays consistent with its manifest, and
+#     the Dependabot certifi bump is locked in (guard against lockfile drift
+#     or a future bump rolling the pinned CA-bundle version away).
+vision_lock="$skill/references/img2threejs/integrations/vision/uv.lock"
+[ -f "$vision_lock" ] || bad "vision uv.lock is missing"
+if command -v uv > /dev/null 2>&1; then
+  uv lock --check --project "$(cd "$(dirname "$vision_lock")" && pwd)" > /dev/null || bad "vision uv.lock is inconsistent with its pyproject.toml"
+fi
+python3 - "$vision_lock" <<'PY' || bad "vision uv.lock certifi is not pinned to 2026.10.18"
+import re, sys
+text = open(sys.argv[1]).read()
+certifi = None
+for m in re.finditer(r'\[\[package\]\]\nname = "([^"]+)"\nversion = "([^"]+)"', text):
+    if m.group(1) == "certifi":
+        certifi = m.group(2)
+        break
+if certifi != "2026.10.18":
+    print(f"certifi locked at {certifi!r}, expected 2026.10.18", file=sys.stderr)
+    sys.exit(1)
+PY
+
 if [ "$fail" -eq 0 ]; then
   note "all checks passed"
 fi
