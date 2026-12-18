@@ -125,7 +125,7 @@ updates:
       actions:
         dependency-type: "production"
 
-  # Derived from 70 open Dependabot alerts on
+  # Derived from 43 open Dependabot alerts on
   # /skills/web-design/references/img2threejs/integrations/vision — without this lane Dependabot never sees the manifest, so
   # the advisory can never become a PR. Re-derived on every sync; do not edit.
   - package-ecosystem: "pip"
