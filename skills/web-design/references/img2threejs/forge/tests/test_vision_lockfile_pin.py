@@ -277,6 +277,24 @@ class VisionLockfilePinTests(unittest.TestCase):
             errors,
         )
 
+    def test_pillow_guard_reads_a_multiline_entry_with_a_nested_object(self) -> None:
+        """Newlines after `{`, a marker and a nested object must not hide the specifier."""
+        guard = _load_pillow_guard()
+        text = _with_pillow_spec_entries(
+            LOCKFILE.read_text(encoding="utf-8"),
+            '{\n    name = "pillow",\n'
+            '    marker = "sys_platform == \'win32\'",\n'
+            '    source = { registry = "https://pypi.org/simple" },\n'
+            '    specifier = ">=11,<14"\n}',
+        )
+        self.assertIn("    specifier = \">=11,<14\"", text)
+        self.assertEqual(guard.pillow_specifiers(text), [">=11,<14"])
+        errors = guard.check(text)
+        self.assertTrue(
+            any("does not exclude <13.0.0" in error for error in errors),
+            errors,
+        )
+
     def test_pillow_guard_reads_an_entry_with_a_nested_source_object(self) -> None:
         """A nested `source = {...}` before `specifier` must not truncate the entry."""
         guard = _load_pillow_guard()
