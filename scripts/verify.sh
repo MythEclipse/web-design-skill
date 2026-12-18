@@ -131,33 +131,10 @@ if certifi != "2026.10.18":
 PY
 # The pillow security bump (GHSA-p4wg-p73j-c528 and friends) must stay locked
 # at a >=13.0.0 release, and the lock's own requires-dist specifier must still
-# admit it — a future lower-bound rollback in pyproject.toml would otherwise
-# re-resolve onto a vulnerable pillow while the pin check silently passed.
-python3 - "$vision_lock" <<'PY' || bad "vision uv.lock pillow is not pinned to >=13.0.0"
-import re, sys
-text = open(sys.argv[1]).read()
-pillow = None
-for m in re.finditer(r'\[\[package\]\]\nname = "([^"]+)"\nversion = "([^"]+)"', text):
-    if m.group(1) == "pillow":
-        pillow = m.group(2)
-        break
-if pillow is None:
-    print("pillow missing from vision uv.lock", file=sys.stderr)
-    sys.exit(1)
-release = tuple(int(p) for p in re.match(r'(\d+(?:\.\d+)*)', pillow).group(1).split('.'))
-release += (0,) * max(0, 3 - len(release))
-if release < (13, 0, 0):
-    print(f"pillow locked at {pillow!r}, expected >=13.0.0", file=sys.stderr)
-    sys.exit(1)
-spec = re.search(r'\{ name = "pillow", specifier = "([^"]+)" \}', text)
-if spec is None:
-    print("pillow requires-dist specifier missing from vision uv.lock", file=sys.stderr)
-    sys.exit(1)
-upper = re.search(r'<\s*(\d+)', spec.group(1))
-if upper is None or int(upper.group(1)) <= 13:
-    print(f"pillow specifier {spec.group(1)!r} does not admit >=13.0.0", file=sys.stderr)
-    sys.exit(1)
-PY
+# exclude every release below 13.0.0 — a future lower-bound rollback in
+# pyproject.toml would otherwise re-resolve onto a vulnerable pillow while the
+# pin check silently passed. The upper bound may stay open or sit above 13.0.0.
+python3 scripts/check_vision_pillow_pin.py "$vision_lock" || bad "vision uv.lock pillow is not pinned to >=13.0.0"
 
 if [ "$fail" -eq 0 ]; then
   note "all checks passed"

@@ -1,12 +1,24 @@
 from __future__ import annotations
 
+import importlib.util
 import re
 import tomllib
 import unittest
 from pathlib import Path
+from types import ModuleType
 
 ROOT = Path(__file__).resolve().parents[1]
 LOCKFILE = ROOT.parent / "integrations" / "vision" / "uv.lock"
+REPO = ROOT.parents[4]
+PILLOW_GUARD = REPO / "scripts" / "check_vision_pillow_pin.py"
+
+
+def _load_pillow_guard() -> ModuleType:
+    spec = importlib.util.spec_from_file_location("check_vision_pillow_pin", PILLOW_GUARD)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 class VisionLockfilePinTests(unittest.TestCase):
@@ -58,6 +70,54 @@ class VisionLockfilePinTests(unittest.TestCase):
             1,
             "pillow must keep at least one hash-pinned artifact in uv.lock",
         )
+
+    def test_pillow_guard_accepts_the_checked_in_lock(self) -> None:
+        guard = _load_pillow_guard()
+        self.assertEqual(guard.check(LOCKFILE.read_text(encoding="utf-8")), [])
+
+    def test_pillow_guard_rejects_a_lower_bound_rollback(self) -> None:
+        """`>=11,<14` still resolves down to a vulnerable pillow; the guard must catch it."""
+        guard = _load_pillow_guard()
+        text = LOCKFILE.read_text(encoding="utf-8").replace(
+            '{ name = "pillow", specifier = ">=13,<14" }',
+            '{ name = "pillow", specifier = ">=11,<14" }',
+        )
+        self.assertIn(
+            'specifier = ">=11,<14"',
+            text,
+            "fixture lock must carry a rolled-back pillow specifier",
+        )
+        errors = guard.check(text)
+        self.assertTrue(errors, "lower-bound rollback must fail the pillow guard")
+        self.assertIn("does not exclude <13.0.0", " ".join(errors))
+
+    def test_pillow_guard_rejects_a_locked_downgrade(self) -> None:
+        guard = _load_pillow_guard()
+        text = re.sub(
+            r'(name = "pillow"\nversion = )"13\.0\.0"',
+            r'\1"12.3.0"',
+            LOCKFILE.read_text(encoding="utf-8"),
+        )
+        errors = guard.check(text)
+        self.assertTrue(any("pillow locked at" in error for error in errors), errors)
+
+    def test_pillow_guard_accepts_an_open_upper_bound(self) -> None:
+        """A bare lower bound such as `>=13` is a valid pin and must be accepted."""
+        guard = _load_pillow_guard()
+        text = LOCKFILE.read_text(encoding="utf-8").replace(
+            '{ name = "pillow", specifier = ">=13,<14" }',
+            '{ name = "pillow", specifier = ">=13" }',
+        )
+        self.assertEqual(guard.check(text), [])
+
+    def test_pillow_guard_rejects_an_upper_bound_that_excludes_13(self) -> None:
+        guard = _load_pillow_guard()
+        text = LOCKFILE.read_text(encoding="utf-8").replace(
+            '{ name = "pillow", specifier = ">=13,<14" }',
+            '{ name = "pillow", specifier = ">=13,<13" }',
+        )
+        errors = guard.check(text)
+        self.assertTrue(any("does not admit 13.0.0" in error for error in errors), errors)
 
 
 if __name__ == "__main__":
