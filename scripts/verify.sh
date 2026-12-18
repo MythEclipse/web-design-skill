@@ -135,6 +135,11 @@ PY
 # pyproject.toml would otherwise re-resolve onto a vulnerable pillow while the
 # pin check silently passed. The upper bound may stay open or sit above 13.0.0.
 python3 scripts/check_vision_pillow_pin.py "$vision_lock" || bad "vision uv.lock pillow is not pinned to >=13.0.0"
+# Run the guard's own regression tests here too: the lockfile-version test in
+# forge/tests is the only other place the pin is asserted, and nothing else in
+# this repo's verify path executes it. Without this the guard could regress
+# (or a rollback pass) with only the version pin still checked.
+python3 -m unittest discover -s "$skill/references/img2threejs/forge/tests" -p 'test_vision_lockfile_pin.py' > /dev/null || bad "vision pillow lockfile guard tests failed"
 
 if [ "$fail" -eq 0 ]; then
   note "all checks passed"

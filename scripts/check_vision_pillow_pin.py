@@ -26,8 +26,13 @@ _PILLOW_ENTRY_RE = re.compile(r'\{\s*name = "pillow"[^{}]*\}')
 # brace must precede it, so a similarly suffixed field (or one nested inside
 # another value) is not mistaken for the specifier.
 _SPECIFIER_RE = re.compile(r'[{,]\s*specifier = "([^"]+)"')
-_LOWER_RE = re.compile(r">=?\s*(\d+(?:\.\d+)*)")
-_UPPER_RE = re.compile(r"<(=?)\s*(\d+(?:\.\d+)*)")
+# A specifier is a comma-separated list of PEP 440 clauses. Parse every clause
+# as an operator/version pair instead of matching bare numbers, so operators
+# that read differently still classify correctly: `==13.0.0`, `==13.*` and
+# `~=13.0` all exclude <13.0.0, while their <13 counterparts must not slip
+# through, and `!=12.0.0` is an exclusion rather than a lower bound.
+_CLAUSE_RE = re.compile(r"(===|==|!=|~=|<=|>=|<|>)\s*([^\s,]+)")
+_WILDCARD_SUFFIX = ".*"
 
 
 def release(version: str) -> tuple[int, int, int]:
@@ -71,19 +76,44 @@ def pillow_specifiers(text: str) -> list[str]:
     return specifiers
 
 
+def _clause_key(version: str) -> tuple[int, ...] | None:
+    """Comparable release tuple for a clause version, or None if it has none."""
+    match = re.match(r"\d+(?:\.\d+)*", version)
+    if match is None:
+        return None
+    return _release_key(match.group(0))
+
+
 def _specifier_errors(specifier: str) -> list[str]:
     errors: list[str] = []
-    lowers = [match.group(1) for match in _LOWER_RE.finditer(specifier)]
-    uppers = list(_UPPER_RE.finditer(specifier))
-    if not lowers or any(_release_key(lower) < MIN_KEY for lower in lowers):
+    lowers: list[tuple[int, ...]] = []
+    for operator, version in _CLAUSE_RE.findall(specifier):
+        if operator == "!=":
+            # Excluding one release never raises the floor above it.
+            continue
+        if operator in (">=", ">", "~="):
+            # `>=X`/`>X` floor the range at X; `~=X.Y` means `>=X.Y, ==X.*`, so
+            # its floor is X.Y too.
+            key = _clause_key(version)
+            if key is not None:
+                lowers.append(key)
+        elif operator in ("==", "==="):
+            # `==X` or `==X.*` pins to X, which excludes everything below X.
+            raw = version[: -len(_WILDCARD_SUFFIX)] if version.endswith(_WILDCARD_SUFFIX) else version
+            key = _clause_key(raw)
+            if key is not None:
+                lowers.append(key)
+        elif operator in ("<", "<="):
+            key = _clause_key(version)
+            if key is None:
+                continue
+            inclusive = operator == "<="
+            # An exclusive upper bound must sit strictly above 13.0.0 to admit it;
+            # an inclusive one (`<=13.0.0`) admits 13.0.0 as long as it is not lower.
+            if key < MIN_KEY or (key == MIN_KEY and not inclusive):
+                errors.append(f"pillow specifier {specifier!r} does not admit 13.0.0")
+    if not lowers or any(lower < MIN_KEY for lower in lowers):
         errors.append(f"pillow specifier {specifier!r} does not exclude <13.0.0")
-    for upper in uppers:
-        inclusive = upper.group(1) == "="
-        bound = _release_key(upper.group(2))
-        # An exclusive upper bound must sit strictly above 13.0.0 to admit it;
-        # an inclusive one (`<=13.0.0`) admits 13.0.0 as long as it is not lower.
-        if bound < MIN_KEY or (bound == MIN_KEY and not inclusive):
-            errors.append(f"pillow specifier {specifier!r} does not admit 13.0.0")
     return errors
 
 

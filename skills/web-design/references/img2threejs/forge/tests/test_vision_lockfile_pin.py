@@ -218,6 +218,61 @@ class VisionLockfilePinTests(unittest.TestCase):
         text = _with_pillow_specifier(LOCKFILE.read_text(encoding="utf-8"), ">=13,<=13.0.0")
         self.assertEqual(guard.check(text), [])
 
+    def test_pillow_guard_accepts_an_exact_pin_at_the_minimum(self) -> None:
+        """`==13.0.0` excludes every release below 13.0.0; it must pass."""
+        guard = _load_pillow_guard()
+        text = _with_pillow_specifier(LOCKFILE.read_text(encoding="utf-8"), "==13.0.0")
+        self.assertEqual(guard.check(text), [])
+
+    def test_pillow_guard_rejects_an_exact_pin_below_the_minimum(self) -> None:
+        guard = _load_pillow_guard()
+        text = _with_pillow_specifier(LOCKFILE.read_text(encoding="utf-8"), "==12.0.0")
+        errors = guard.check(text)
+        self.assertTrue(any("does not exclude <13.0.0" in error for error in errors), errors)
+
+    def test_pillow_guard_accepts_an_exact_pin_wildcard_on_the_fixed_line(self) -> None:
+        """`==13.*` caps at 14 and floors at 13; it must pass."""
+        guard = _load_pillow_guard()
+        text = _with_pillow_specifier(LOCKFILE.read_text(encoding="utf-8"), "==13.*")
+        self.assertEqual(guard.check(text), [])
+
+    def test_pillow_guard_rejects_an_exact_pin_wildcard_below_the_minimum(self) -> None:
+        guard = _load_pillow_guard()
+        text = _with_pillow_specifier(LOCKFILE.read_text(encoding="utf-8"), "==12.*")
+        errors = guard.check(text)
+        self.assertTrue(any("does not exclude <13.0.0" in error for error in errors), errors)
+
+    def test_pillow_guard_accepts_a_compatible_release_at_the_minimum(self) -> None:
+        """`~=13.0` is `>=13.0,<14`; it must pass."""
+        guard = _load_pillow_guard()
+        text = _with_pillow_specifier(LOCKFILE.read_text(encoding="utf-8"), "~=13.0")
+        self.assertEqual(guard.check(text), [])
+
+    def test_pillow_guard_rejects_a_compatible_release_below_the_minimum(self) -> None:
+        guard = _load_pillow_guard()
+        text = _with_pillow_specifier(LOCKFILE.read_text(encoding="utf-8"), "~=12.0")
+        errors = guard.check(text)
+        self.assertTrue(any("does not exclude <13.0.0" in error for error in errors), errors)
+
+    def test_pillow_guard_rejects_a_compatible_release_beside_a_valid_lower_bound(self) -> None:
+        """`>=13,~=12.0` leaves no version; the `~=12.0` floor must still be checked."""
+        guard = _load_pillow_guard()
+        text = _with_pillow_specifier(LOCKFILE.read_text(encoding="utf-8"), ">=13,~=12.0")
+        errors = guard.check(text)
+        self.assertTrue(any("does not exclude <13.0.0" in error for error in errors), errors)
+
+    def test_pillow_guard_rejects_a_bare_exclusion(self) -> None:
+        """`!=12.0.0` is not a lower bound and must not satisfy the guard."""
+        guard = _load_pillow_guard()
+        text = _with_pillow_specifier(LOCKFILE.read_text(encoding="utf-8"), "!=12.0.0")
+        errors = guard.check(text)
+        self.assertTrue(any("does not exclude <13.0.0" in error for error in errors), errors)
+
+    def test_pillow_guard_accepts_an_exclusion_beside_a_valid_lower_bound(self) -> None:
+        guard = _load_pillow_guard()
+        text = _with_pillow_specifier(LOCKFILE.read_text(encoding="utf-8"), ">=13,!=12.0.0")
+        self.assertEqual(guard.check(text), [])
+
 
 if __name__ == "__main__":
     unittest.main()
