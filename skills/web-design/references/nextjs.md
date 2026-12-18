@@ -10,8 +10,8 @@ Next.js toolkit: production app scaffold, CI build setup, Turbopack development,
 This umbrella merges 5 former `nextjs-*` skills. The old SKILL.md of each is now
 `references/<skill>.md`; any bundled files of that skill live under
 `references/<skill>/`, `scripts/<skill>/`, `templates/<skill>/`, `assets/<skill>/`.
-Load the member doc with `skill_view("nextjs", "references/<slug>.md")`; paths inside
-member docs are relative to this umbrella root.
+Load a member with `skill_view("web-design", "references/nextjs/<slug>.md")`; paths inside
+member docs are relative to this skill root (`references/nextjs/...`).
 
 ## Routing table
 

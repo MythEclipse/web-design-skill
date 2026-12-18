@@ -14,7 +14,7 @@ Lessons from a full shadcn/ui → custom-primitives + Next.js SSR rebuild of a D
 **Related references:**
 - [references/frontend/frontend-rebuild-anti-patterns/ssr-snapshot-staleness.md](references/frontend/frontend-rebuild-anti-patterns/ssr-snapshot-staleness.md) — full repro + fix recipe for anti-pattern #1
 - [references/frontend/frontend-rebuild-anti-patterns/live-event-feed-ssr-seed.md](references/frontend/frontend-rebuild-anti-patterns/live-event-feed-ssr-seed.md) — synthetic-seed bridge pattern for anti-pattern #8 (live event feeds)
-- [references/frontend-rebuild-anti-patterns/nextjs-slug-link-doubling+frontmatter.md](references/frontend-rebuild-anti-patterns/nextjs-slug-link-doubling+frontmatter.md) — doubled section prefix in hrefs (404) + frontmatter leaking into rendered markdown (raw YAML visible)
+- [references/frontend-rebuild-anti-patterns/nextjs-slug-link-doubling+frontmatter.md](references/frontend/frontend-rebuild-anti-patterns/nextjs-slug-link-doubling+frontmatter.md) — doubled section prefix in hrefs (404) + frontmatter leaking into rendered markdown (raw YAML visible)
 
 ## 1. SSR snapshot vs live client state (UI freeze)
 

@@ -112,7 +112,7 @@ glosarium inline, tanpa endpoint baru).
 8. **Pitfall navigasi sidebar (Next standalone).** Kalau user bilang "nav gak
    jalan / gak pindah", jangan asumsi CSS/overlay. Di build `output:"standalone"`
    + `trailingSlash:true`, `router.push`/`next/link` bisa jadi **no-op** (lihat
-   `nextjs-ssr-live-state` → `references/navigation-push-noop.md`). Fix: pakai plain
+   `nextjs-ssr-live-state` → `references/nextjs/nextjs-ssr-live-state/navigation-push-noop.md`). Fix: pakai plain
    `<a href>` untuk nav rail + command palette. Verifikasi dengan klik browser
    (bukan cuma baca kode).
 

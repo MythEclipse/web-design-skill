@@ -1,11 +1,12 @@
 {
   "name": "web-design",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "date": "2026-12-18",
   "author": "Hermes Agent",
   "abstract": "Umbrella web-design skill: design method from 106 8B templates, plus merged web-dev skills (frontend, frameworks, a11y, tokens, motion, browser testing).",
   "skill": "web-design",
-  "members": 39,
+  "members": 40,
+  "patterns": "references/patterns.md",
   "studies": 106,
   "sources": {
     "templates": "https://8b.com/templates/",

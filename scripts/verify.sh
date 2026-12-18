@@ -58,8 +58,56 @@ bash -n "$skill/scripts/impeccable/impeccable" || bad "impeccable launcher synta
 for sh in "$skill"/scripts/p5js/*.sh; do bash -n "$sh" || bad "$(basename "$sh") syntax"; done
 
 # 7. The impeccable engine binary is present and executable.
-eng="$skill/scripts/impeccable/bin/linux-x64/impeccable"
+eng="$skill/scripts/impeccable/impeccable"
 [ -x "$eng" ] || bad "missing executable $eng"
+
+# 8. patterns.md exists, is linked from SKILL.md, and its example slugs are real.
+[ -f "$skill/references/patterns.md" ] || bad "missing references/patterns.md"
+grep -q 'references/patterns.md' "$skill/SKILL.md" || bad "SKILL.md does not link references/patterns.md"
+python3 - "$skill" <<'PY' || bad "patterns.md example slugs / links"
+import os, re, sys
+skill = sys.argv[1]
+slugs = {f[:-3] for f in os.listdir(os.path.join(skill, 'references/examples')) if f.endswith('.md')}
+text = open(os.path.join(skill, 'references/patterns.md')).read()
+# every slug list in a table whose last header is "examples" must be real study slugs
+tables, cur = [], []
+for line in text.splitlines():
+    if line.startswith('|'):
+        cur.append(line)
+    elif cur:
+        tables.append(cur); cur = []
+if cur: tables.append(cur)
+for tbl in tables:
+    header = [c.strip() for c in tbl[0].strip('|').split('|')]
+    if not header or header[-1] != 'examples':
+        continue
+    for row in tbl[2:]:
+        cols = [c.strip() for c in row.strip('|').split('|')]
+        last = cols[-1]
+        if not re.match(r'^[a-z][a-z0-9-]+(?:, [a-z][a-z0-9-]+)*$', last):
+            print(f"patterns.md: bad examples cell: {last}", file=sys.stderr); sys.exit(1)
+        for tok in last.split(', '):
+            if tok not in slugs:
+                print(f"patterns.md: unknown slug `{tok}`", file=sys.stderr)
+                sys.exit(1)
+# every markdown link target in SKILL.md and the top-level member docs must resolve
+bad = 0
+for root, _, files in os.walk(os.path.join(skill, 'references')):
+    for f in files:
+        if not f.endswith('.md'): continue
+        fp = os.path.join(root, f)
+        for target in re.findall(r'\]\(([^)#]+\.(?:md|py|sh|js|html))\)', open(fp, errors='replace').read()):
+            if target.startswith('http'): continue
+            cand = os.path.normpath(os.path.join(skill, target))
+            if not os.path.exists(cand) and not os.path.exists(os.path.normpath(os.path.join(root, target))):
+                print(f"broken link in {fp}: {target}", file=sys.stderr); bad += 1
+if bad: sys.exit(1)
+PY
+
+# 9. No references to standalone skills that no longer exist.
+if grep -rnE 'skill_view\((["'"'"'])(nextjs|gsap|react|p5js|modern-web-guidance|impeccable|popular-web-designs|claude-design|design-md|a11y-audit)\1' "$skill" --include='*.md' >/dev/null; then
+  bad "stale skill_view target (merged member loaded by old name)"
+fi
 
 if [ "$fail" -eq 0 ]; then
   note "all checks passed"

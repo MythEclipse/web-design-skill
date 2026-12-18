@@ -10,8 +10,8 @@ React toolkit: performance optimization, component testing, React Native pattern
 This umbrella merges 4 former `react-*` skills. The old SKILL.md of each is now
 `references/<skill>.md`; any bundled files of that skill live under
 `references/<skill>/`, `scripts/<skill>/`, `templates/<skill>/`, `assets/<skill>/`.
-Load the member doc with `skill_view("react", "references/<slug>.md")`; paths inside
-member docs are relative to this umbrella root.
+Load a member with `skill_view("web-design", "references/react/<slug>.md")`; paths inside
+member docs are relative to this skill root (`references/react/...`).
 
 ## Routing table
 

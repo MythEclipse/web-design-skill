@@ -24,7 +24,7 @@ untuk sidebar dan isinya juga keren, pastikan ringan di mobile."
    `/dashboard/` (trailingSlash:true) so strict `isActivePath` never matched;
    nav active state was silently dead in prod. Normalize trailing slash.
 
-`references/frontend-mono-gamemenu-mobile.md`.
+See the GMW frontend skill (`gmw-frontend-design-system`) for the mobile-lightness gate details.
 
 ## Why this matters for future redesigns
 - "Keren" from this user = decisive THEME + characterful ANIMATION +

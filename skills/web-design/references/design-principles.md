@@ -2,6 +2,8 @@
 
 Distilled from 8b.com/templates/not-ai-generated/ (16 tells) and the 106-site corpus. A page reads generic when nobody made its decisions; the model fills each gap with the most-seen option. Fix the decisions and the page becomes specific.
 
+What the corpus actually does for each decision — layout, type, colour, shape, component and motion frequencies with example slugs — is in `references/patterns.md`. Read it before choosing.
+
 ## The six decisions
 
 | Decision | What "decided" looks like | What "left open" looks like |

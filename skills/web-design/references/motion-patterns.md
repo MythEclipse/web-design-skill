@@ -2,6 +2,8 @@
 
 Every animated page in the 8B corpus runs its scroll scenes on native CSS scroll-driven animations, plus one small inline script for what CSS cannot know (measured distances, enter triggers, splitting text, smooth wheel). This file is the recipe book.
 
+Which motion pattern is idiomatic, how many of the 106 sites use it and which example to open: `references/patterns.md` (motion table). Pick one idea, then copy its recipe from here.
+
 ## The gate (copy this into every page)
 
 ```css

@@ -52,7 +52,7 @@ The layout handles:
 - HTML boilerplate: DOCTYPE, lang, charset, viewport
 - Meta tags (OG, Twitter, theme-color)
 - Font preconnect + stylesheet
-- **Anti-FOUC inline script** (see references/anti-fouc-theme.md)
+- **Anti-FOUC inline script** (read localStorage, set `data-theme` before hydration; see the snippet below)
 - `<slot />` for the React island content
 
 ```astro

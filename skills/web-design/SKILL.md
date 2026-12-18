@@ -1,7 +1,7 @@
 ---
 name: web-design
-description: Use when designing, building or auditing web UI.
-version: 3.0.0
+description: Design, build or audit web UI using 8B patterns.
+version: 3.1.0
 author: asepharyana, Hermes Agent
 license: MIT
 platforms: [linux, macos, windows]
@@ -32,7 +32,7 @@ Load `references/<name>.md` with `skill_view("web-design", "references/<name>.md
 ## Design method (start here for any new page)
 
 1. **Write the six decisions**: business + first action, typefaces by role, 3-5 colours with jobs, one motion idea in one sentence, section order + counts, facts to ask the owner. No hex/typeface/motion sentence yet → not ready to build. Details: `references/design-principles.md`.
-2. **Study 2-3 sources** with a matching structure from `references/examples.md` (106 templates: slug | trade | design idea | typefaces). Full DESIGN.md study per slug in `references/examples/<slug>.md`; source via `scripts/fetch_example.py <slug> <dir>`. Take the mechanism, not the demo copy.
+2. **Study 2-3 sources** with a matching structure: `references/patterns.md` says which layout/motion pattern is idiomatic and lists example slugs; `references/examples.md` is the 106-template catalog (slug | trade | design idea | typefaces); full DESIGN.md study per slug in `references/examples/<slug>.md`; source via `scripts/fetch_example.py <slug> <dir>`. Take the mechanism, not the demo copy.
 3. **Build static first** — tokens in `:root`, sections, mobile + desktop. Structure: `references/architecture.md`.
 4. **Add the one motion idea** with CSS scroll-driven animation (`animation-timeline: view()`, `view-timeline`, `animation-range`), gated by `@supports` + `prefers-reduced-motion`. Recipes: `references/motion-patterns.md`.
 5. **Write copy from facts** — a number, a place, a house rule; no words-in-threes, no unverifiable claims. Rules, brief/DESIGN.md/AGENTS.md/prompt templates: `references/copy-and-prompting.md`.
@@ -107,6 +107,7 @@ Load `references/<name>.md` with `skill_view("web-design", "references/<name>.md
 | file | contents |
 |---|---|
 | `references/design-principles.md` | six decisions in depth, type/colour/layout rules, 16 AI-slop tells, pre-launch checklist |
+| `references/patterns.md` | **what the 106 sites actually do**: layout / section / type / colour / shape / component / motion patterns with counts and example slugs, plus anti-patterns |
 | `references/motion-patterns.md` | ~25 scroll-motion CSS recipes, easing, the gate, inline kit |
 | `references/architecture.md` | single-file structure: layers, tokens, `data-*` contract, measurement script, GSAP/Next variants |
 | `references/copy-and-prompting.md` | copy rules, brief / DESIGN.md / AGENTS.md / prompt templates |
@@ -114,9 +115,23 @@ Load `references/<name>.md` with `skill_view("web-design", "references/<name>.md
 | `references/examples/<slug>.md` | full DESIGN.md per template (tokens, layout, motion per section) |
 | `scripts/fetch_example.py <slug> <dir>` | download one template's source + docs |
 
+Before building: `references/patterns.md` tells you which pattern is idiomatic for the trade and which examples to open; `references/motion-patterns.md` has the CSS for the motion one.
+
+## Patterns at a glance (from the 106 studies; full tables in `references/patterns.md`)
+
+**Layout**: full-bleed ground bands with a side gutter (66) or one max-width container (46); two-column section head — title left, lead right (16); asymmetric photo/text split 5:7 or 7:5 (45); alternating menu-board rows (23); sticky photo column beside a list (17); breakpoints ~900px then ~760px (95); fluid spacing `clamp(20px, 4.6vw, 72px)` (57); 8-10 sections per page.
+
+**Type**: 2 faces is the default (60), 1 face 30, 3 faces 16; display ~65px median (up to 300-420px for one word) with line-height 0.9-1.0 and tracking −0.01 to −0.05em; body 17px; labels 13px caps only where informative; Inter is used 0 times. Top faces: Host Grotesk 26, TikTok Sans 15, Gabarito 13, Geist 12, Instrument Sans 9, Bricolage Grotesque 8.
+
+**Colour**: 90 light grounds, 16 dark; 8-10 tokens per page (`primary`, `secondary`, `surface`, `on-surface`, `neutral`, `tertiary`, `caption`, `hairline`, named `accent-*`); one saturated accent in small territory; 1px hairlines instead of cards.
+
+**Shapes / components**: pill buttons (85 sites, height 48-52px, padding `0 24px`) or square (54); hard shadow or none (soft shadow: 1 site); `button-primary` + `input-field` (underline, 44px) on every site; `nav-bar` 76px that hides on scroll down and returns on scroll up (59); cards only when the business's own shape is a card/cell/ticket.
+
+**Motion (one idea, held)**: opening load animation (100); highlight / mark / ink / strike (96); draw a line or hairline (68); image scale-settle 1.1-1.3→1 (59); header hide on scroll (59); pile → deal / fan out (53); split words or letters (51); sticky stage + sideways track (50); cards stack and shrink (49); wipe / clip-path reveal (45); giant word fills screen then shrinks (39); headline lines rise (37); quarter turn / flip (34); grid wave (27); count-up (22); sticky photo frame swapping per row (17); ground colour shift (10); marquee loop (71).
+
 ## Pitfalls
 
-- **Merged members are now references here, not standalone skills.** `skill_view("web-design", "references/<name>.md")` is how you load them; `skill_view("modern-web-guidance")` etc. will fail.
+- **Merged members are now references here, not standalone skills.** `skill_view("web-design", "references/<name>.md")` is how you load them; calling `skill_view` with an old member name (modern-web-guidance, nextjs, gsap, …) will fail.
 - **Adjectives are not decisions.** "Modern, clean, premium" → replace each with the fact behind it or cut it.
 - **One motion idea, held.** Fade-up on everything is tell #11. Scroll motion must be optional: gate on `@supports` + `prefers-reduced-motion`; the finished layout must read without it.
 - **Don't invent facts** (prices, hours, reviews, staff). Leave a TODO and ask.

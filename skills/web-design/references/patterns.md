@@ -1,0 +1,122 @@
+# Patterns in the corpus (what 106 sites actually do)
+
+Counts are from the 106 `DESIGN.md` studies in `references/examples/`. They come from keyword-matching each study's `## Motion` (motion table) and `## Layout` / `## Shapes` / YAML tokens (other tables) — treat them as approximate frequencies, not exact audits. Each pattern lists the example slugs that use it — open one with `references/examples/<slug>.md` (motion per section) or fetch the source with `scripts/fetch_example.py <slug> <dir>`. Recipes for the motion ones are in `references/motion-patterns.md`.
+
+## Page layout patterns
+
+| pattern | sites | use when | examples |
+|---|---|---|---|
+| Full-bleed sections, side gutter only | 66 | the page is a sequence of ground-colour bands; gutter 20-72px, section padding 88-180px | affina, dillys, evenkeel, chewsday, cut-short |
+| Max-width container + fluid gutter | 46 | one content column, calmer reading; container 1040-1320px | arcline, keylight, farlight, bankermark, burrow |
+| Two-column section head (title left, lead right) | 16 | every section opens the same way: heading + short paragraph | dillys, farlight, furrow, glim, haldane |
+| Asymmetric content split (5:7, 7:5, 6:5) | 45 | photo/text pairs that are never 50/50 | affina, aubade, bankermark, grist, haldane |
+| Alternating rows (menu board) | 23 | menus, price lists, specs: copy cell / photo cell swap sides row by row | dillys, affina, evenkeel, glaze, highkick |
+| Sticky photo column beside list | 17 | a list of 3-6 stories where one frame swaps photos as rows pass | grist, ashlar, binario-tre, burrow, dillys |
+| Sticky heading beside content | 4 | long FAQ or rules list with the title held on the left | dillys, kitfell, loud-kettle, melty |
+| Breakpoints: ~900px first, ~760px second | 95 | grids collapse to one column at 900/899/860px; opening and quotes change again at 767/760px | affina, dillys, keylight, grist |
+| Fluid spacing scale (clamp / vw) | 57 | gutter `clamp(20px, 4.6vw, 72px)`, section padding `clamp(96px, 12vw, 180px)` | affina, arcline, burrow, chewsday, elbowroom |
+| Section count: 8-10 per page (median 9) | 90 | one screen per section; 5-12 is the range | dillys, grist, keylight |
+
+## Section patterns (the order that fits the trade)
+
+The corpus reuses the same section *roles* under different names; pick the ones the customer asks for, in that order.
+
+| role | what it does | common names in the studies |
+|---|---|---|
+| Opening | one screen: what you do, where, one action | Opening, First screen, Cover, Hero |
+| Menu / price board | the offer with prices, alternating cells or a ruled table | Menu, Prices, Fees, Offer, Courses |
+| Method / process | 3-5 steps or moves, often a pinned horizontal track | Method, Process, Rules, Week, Path |
+| Proof | quotes, reviews, numbers, logos; staggered columns or a count-up | Quotes, Reviews, Stories, Clients, Numbers |
+| People | team, makers, coaches, hosts; portraits settle from a zoom | Team, Makers, Coaches, Hosts, Advisers |
+| Gallery / work | 4-6 photos dealt from a pile or stacked | Work, Gallery, Rooms, Looks, Shots |
+| FAQ | sticky heading left, `<details>` list right | FAQ, Questions |
+| Visit / contact | address, hours, map, form; two columns | Visit, Contact, Booking, Find us |
+| Footer | wordmark, links, credit; often a marquee strip | Footer |
+
+## Type patterns
+
+- **How many faces**: 1 face 30 sites, 2 faces 60, 3 faces 16. Two is the default (display + text); a third is an accent (script, mono, serif for prices/quotes).
+- **Faces in the corpus** (by sites): Host Grotesk 26, TikTok Sans 15, Gabarito 13, Geist 12, Google Sans 11, Instrument Sans 9, Bricolage Grotesque 8, Playpen Sans 8, Source Serif 4 7, Schibsted Grotesk 7, Onest 7, Pliant 7, Asta Sans 6, Rethink Sans 6, Playwrite US Trad 5, Reddit Sans 4, Kalnia 4, Radio Canada Big 4, Stack Sans Headline/Text 4, Funnel Display 4, Mozilla Headline 4, Roboto Serif 3. Serif is used by 19 sites (mostly as a second face for quotes, prices or headings). Inter: 0.
+- **Scale roles** (most frequent token names): `headline-display` 94, `headline-lg` 80, `headline-md` 81, `body-md` 102, `body-lg` 55, `label-md` 72, `wordmark` 34, `price` 12, `quote` 7.
+- **Display**: large (median ~65px, up to 300-420px for a single word), tight line-height 0.9-1.0, negative tracking −0.01 to −0.05em. Headline weights split between 400/500/800/700 — pick one voice (light 300-400, or heavy 700-800), not both.
+- **Body**: 17px median (15-20px), line-height 1.5-1.6, near-zero tracking. Labels: 13px, often uppercase with +0.1em tracking — only where they carry information.
+
+## Colour patterns
+
+- **Light or dark ground**: 90 light (white, #f3f3f3, cream), 16 dark (near-black, deep green/navy). Pick from the trade.
+- **Tokens per page**: 8-10 (median 9): `primary`, `secondary`, `surface`, `on-surface`, `neutral`, `tertiary`, then `caption`, `hairline`, `night`, and named accents (`accent-yellow` 14, `accent-orange` 10, `accent-pink` 6, `accent-blue` 6, `accent-red` 5).
+- **Accent discipline**: one saturated accent used in small territory (a sticker, a rule, a single button, a highlight mark) — 43 sites name an `accent-*` token; never a gradient field.
+- **Hairlines** as a colour token (`hairline` 18 sites): 1px rules divide rows instead of cards.
+- Contrast: body ≥ 4.5:1, large text ≥ 3:1; caption tokens (`caption`, `caption-on-dark`) exist because the muted grey still has to pass on its ground.
+
+## Shape and depth patterns
+
+- **Radius**: pill (`rounded.full` = 999px) on buttons in 85 sites; square (`none: 0px`) in 54; the rest use a small scale (sm/md/lg) shared by every component. Pick pill-and-square or one radius scale — not per-component radii.
+- **Depth**: hard offset shadow or none; soft drop shadows appear in 1 site. Depth comes from ground-colour bands, overlap, and sticky layers instead.
+- **Borders**: 1px hairline borders on inputs, cards and dividers in 48 sites.
+
+## Component patterns
+
+| component | what the corpus does | numbers |
+|---|---|---|
+| `button-primary` | pill (60) or square (20); solid ground with text on it, or transparent with 1px border filling on hover | height 48-52px (20+17 sites), padding `0 24px` / `0 26px` |
+| `button-primary-hover` | fill rises from the bottom (0.5s) or background flips; only on hover-capable pointers | 54 sites |
+| `button-secondary` / `button-outline` | outline or text link beside the primary | 47 / 15 |
+| `input-field` | underline-only or filled, 44px high, label above | 98 sites |
+| `nav-bar` / `nav-pill` | 76px bar, hides on scroll down, returns on scroll up (59 sites); pill nav 15 | 28 / 15 |
+| `nav-link` | 15px, 1px underline draws on hover | 28 |
+| `badge` / `badge-tag` | small caps chip, one accent fill | 12 / 4 |
+| `card-surface` / `card-dark` | used only when cards are the business's own shape (menu cells, tickets) | 11 / 4 |
+| `photo-frame` | photo with a fixed aspect, `object-position` per image, no shadow | 4 |
+
+## Motion patterns (counts of sites whose Motion section uses them)
+
+| pattern | sites | examples | recipe |
+|---|---|---|---|
+| Opening load animation (headline rise, photo settle, panel clip) | 100 | affina, dillys, undertone, overtone | motion-patterns.md §1-2 |
+| Highlight / mark / strike (ink fills a word, marker slides, selection pill) | 96 | overtone (reviews ink), undertone (marker), reflow | §3, §10 |
+| Draw a line (hairline fills, dashed SVG, progress line) | 68 | dillys (seam), arcline (progress), grist | §10 |
+| Image zoom / scale settle (1.1-1.3 → 1) | 59 | affina, dillys, undertone | §3 |
+| Fixed header hides on scroll down, returns on scroll up | 59 | dillys, affina, arcline, bankermark | architecture.md kit bar |
+| Pile → deal / fan out (cards start stacked or fanned, settle to grid) | 53 | overtone (programs), arcline (sports), undertone (shades), affina (club) | §6 |
+| Split words / letters (per-letter stagger, word ink) | 51 | undertone ("Louder" letters spread), overtone, arcline | §2 |
+| Sticky stage + sideways track (pinned horizontal scroll) | 50 | arcline (week), keylight (switch), grist, dillys | §4 |
+| Cards stack and shrink (each covers the previous) | 49 | farlight (ridges), evenkeel, chewsday | §5 |
+| Wipe / clip-path reveal (photo opens from a slit or edge) | 45 | grist, farlight (horizon slit), affina (cellar) | §7 |
+| Giant word fills screen then shrinks to its place | 39 | undertone ("Late"), farlight, evenkeel | §9 |
+| Headline lines rise out of masks | 37 | grist, affina, arcline | §2 |
+| Rotate / quarter turn / flip | 34 | affina (cellar frame turns 90° per step), quarter-turn (tiles) | §8 |
+| Grid / cell wave (diagonal flip, lighting up in sequence) | 27 | dillys (menu), inset (tile wave), quarter-turn | §8 |
+| Counter / number count-up | 22 | affina, aubade, fellgate, kickstand | §3 (scrub --p) |
+| Sticky photo frame with rows (photo swaps per row) | 17 | grist, ashlar, dillys, bankermark | §7 |
+| Background colour shift (ground changes over the run) | 10 | binario-tre, farlight (night), kilnfield, furrow | §4 (switch-ground) |
+| Marquee / endless loop (pauses off screen) | 71 | dillys, arcline (ring turns 26s), cut-short | §10, kit loops |
+
+How to use the counts: they tell you what is *idiomatic* for this kind of page and which example to open. They are not a shopping list — pick **one** idea (see `design-principles.md` §Motion), then use the table to find the closest example and the recipe.
+
+## Anti-patterns (seen when the pattern is dropped)
+
+- Hero → features (3 icon cards) → testimonials → pricing → FAQ in that order for every trade (tell #12)
+- Every block fades up on scroll (tell #11); fade-up is not in the corpus's top ideas — only 37 sites use a line rise, and it is for the headline, not every block
+- Cards with identical radius + soft shadow as the default container (tell #8); the corpus uses cards only when the business's own shape is a card/ticket/cell
+- More than 2 typefaces or Inter for everything (tell #3)
+- Accent used across large fields or as a gradient (tells #1, #2)
+- Motion with no gate: no `prefers-reduced-motion`, no `@supports`, content hidden until JS runs
+
+## Picking a pattern in one minute
+
+1. Name the trade and the first action (e.g. "book a table", "see the menu", "call a plumber").
+2. Take the section roles from the section table that answer the customer's questions, in that order (8-10 sections).
+3. Pick the layout row that matches the trade's shape: menu → alternating rows; portfolio → pile→deal or stacked cards; long list → sticky photo column; calm reading → container + two-column head.
+4. Pick **one** motion idea from the motion table whose example is the same trade; open `references/examples/<slug>.md` and read its `## Motion` bullets for the exact scene, then use the recipe in `motion-patterns.md`.
+5. Take type count (2 faces), display scale, colour count (8-10 tokens, one accent), radius (pill or square) and button height (48-52px) from the tables above instead of inventing them.
+6. Write the six decisions down (`copy-and-prompting.md` brief), then build static first.
+
+## Where each pattern is documented
+
+- Method and rules: `design-principles.md`
+- Motion recipes (CSS): `motion-patterns.md`
+- Single-file structure and the `data-*` contract: `architecture.md`
+- Copy and prompts: `copy-and-prompting.md`
+- Catalog of the 106 studies: `examples.md`; one file per slug: `examples/<slug>.md`
+- Merged web-dev skills (frameworks, a11y, tokens, QA): routing table in `SKILL.md`

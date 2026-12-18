@@ -10,8 +10,8 @@ GSAP toolkit: core tweens and easing, timelines, ScrollTrigger, plugins, framewo
 This umbrella merges 8 former `gsap-*` skills. The old SKILL.md of each is now
 `references/<skill>.md`; any bundled files of that skill live under
 `references/<skill>/`, `scripts/<skill>/`, `templates/<skill>/`, `assets/<skill>/`.
-Load the member doc with `skill_view("gsap", "references/<slug>.md")`; paths inside
-member docs are relative to this umbrella root.
+Load a member with `skill_view("web-design", "references/gsap/<slug>.md")`; paths inside
+member docs are relative to this skill root (`references/gsap/...`).
 
 ## Routing table
 
