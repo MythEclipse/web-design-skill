@@ -47,15 +47,25 @@ def locked_package_versions(lock_text: str, package: str) -> list[str]:
     return versions
 
 
-def version_tuple(version: str) -> tuple[int, ...]:
-    """Turn a dotted release string into an orderable tuple, ignoring any suffix."""
-    parts: list[int] = []
-    for chunk in version.split("."):
-        digits = re.match(r"\d+", chunk)
-        if digits is None:
-            break
-        parts.append(int(digits.group()))
-    return tuple(parts)
+RELEASE_AND_SUFFIX = re.compile(r"^(\d+(?:\.\d+)*)(.*)$")
+PRE_RELEASE_MARKERS = ("a", "b", "c", "rc", "alpha", "beta", "pre", "dev")
+
+
+def version_tuple(version: str) -> tuple[tuple[int, ...], int]:
+    """Turn a dotted release string into an orderable key, handling pre-releases.
+
+    The release numbers are nested with a finality marker so that a pre-release of
+    the floor version (e.g. ``2.8.0rc1`` or ``2.8.0.dev0``) sorts below ``2.8.0``,
+    while a pre-release of a newer version (e.g. ``2.8.1.dev0``) still sorts above.
+    """
+    match = RELEASE_AND_SUFFIX.match(version.strip())
+    if match is None:
+        return ((), 0)
+    release, suffix = match.groups()
+    parts = tuple(int(part) for part in release.split("."))
+    suffix = suffix.lstrip(".-_+").lower()
+    is_pre_release = suffix.startswith(PRE_RELEASE_MARKERS)
+    return (parts, 0 if is_pre_release else 1)
 
 
 class OptionalVisionToolingTests(unittest.TestCase):
@@ -92,7 +102,7 @@ class OptionalVisionToolingTests(unittest.TestCase):
     def test_lockfile_pins_urllib3_at_or_above_minimum_version(self) -> None:
         # Compare numerically so the next dependabot bump (2.9.0, 2.10.0, ...) passes
         # without editing this file, while a downgrade below the reviewed floor fails.
-        minimum = (2, 8, 0)
+        minimum = version_tuple("2.8.0")
         lock_path = ROOT.parent / "integrations" / "vision" / "uv.lock"
         pinned = locked_package_versions(lock_path.read_text(encoding="utf-8"), "urllib3")
         self.assertTrue(
@@ -107,11 +117,29 @@ class OptionalVisionToolingTests(unittest.TestCase):
             )
 
     def test_version_floor_comparison_accepts_newer_bumps_and_rejects_downgrades(self) -> None:
-        minimum = (2, 8, 0)
-        for accepted in ("2.8.0", "2.9.0", "2.10.0", "3.0.0", "2.8.1.dev0"):
+        minimum = version_tuple("2.8.0")
+        for accepted in ("2.8.0", "2.9.0", "2.10.0", "3.0.0", "2.8.1.dev0", "2.8.0.post1"):
             self.assertGreaterEqual(version_tuple(accepted), minimum, accepted)
-        for rejected in ("2.7.0", "2.7.18", "1.26.20", "2.8"):
+        for rejected in (
+            "2.7.0",
+            "2.7.18",
+            "1.26.20",
+            "2.8",
+            "2.8.0rc1",
+            "2.8.0.dev0",
+            "2.8.0a1",
+            "2.8.0b1",
+        ):
             self.assertLess(version_tuple(rejected), minimum, rejected)
+
+    def test_pre_release_of_minimum_does_not_satisfy_the_floor(self) -> None:
+        minimum = version_tuple("2.8.0")
+        for candidate in ("2.8.0rc1", "2.8.0.dev0", "2.8.0a1", "2.8.0b1", "2.8.0-rc1"):
+            self.assertLess(
+                version_tuple(candidate),
+                minimum,
+                f"{candidate} predates the 2.8.0 final release and must not satisfy the security floor",
+            )
 
     def test_lockfile_reader_ignores_other_packages_and_top_level_version(self) -> None:
         lock_text = "\n".join(
