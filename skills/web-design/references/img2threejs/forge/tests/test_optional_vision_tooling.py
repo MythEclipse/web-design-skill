@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import importlib.util
 import tempfile
+import tomllib
 import unittest
 from pathlib import Path
 
@@ -44,6 +45,21 @@ class OptionalVisionToolingTests(unittest.TestCase):
         project = (ROOT.parent / "integrations" / "vision" / "pyproject.toml").read_text(encoding="utf-8")
         for dependency in ("mediapipe", "torch", "transformers"):
             self.assertIn(f'"{dependency}', project)
+
+    def test_lockfile_pins_urllib3_to_expected_version(self) -> None:
+        lock_path = ROOT.parent / "integrations" / "vision" / "uv.lock"
+        with lock_path.open("rb") as handle:
+            lock = tomllib.load(handle)
+        pinned = [
+            package["version"]
+            for package in lock.get("package", [])
+            if package.get("name") == "urllib3"
+        ]
+        self.assertEqual(
+            pinned,
+            ["2.8.0"],
+            "uv.lock must keep urllib3 pinned to the version this integration resolves against",
+        )
 
 
 if __name__ == "__main__":
