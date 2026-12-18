@@ -49,10 +49,13 @@ done
 note "studies: $studies"
 
 # 6. Scripts parse.
-python3 -m py_compile "$skill/scripts/fetch_example.py" || bad "fetch_example.py syntax"
+python3 - "$skill"/scripts/fetch_example.py "$skill"/scripts/a11y-audit/*.py <<'PY' || bad "python syntax"
+import ast, sys
+for f in sys.argv[1:]:
+    ast.parse(open(f).read(), filename=f)
+PY
 bash -n "$skill/scripts/impeccable/impeccable" || bad "impeccable launcher syntax"
 for sh in "$skill"/scripts/p5js/*.sh; do bash -n "$sh" || bad "$(basename "$sh") syntax"; done
-python3 -m py_compile "$skill"/scripts/a11y-audit/*.py || bad "a11y-audit python syntax"
 
 # 7. The impeccable engine binary is present and executable.
 eng="$skill/scripts/impeccable/bin/linux-x64/impeccable"
