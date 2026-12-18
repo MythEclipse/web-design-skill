@@ -1,7 +1,7 @@
 ---
 name: web-design
 description: Design, build or audit web UI using 8B patterns.
-version: 3.2.0
+version: 3.3.0
 author: asepharyana, Hermes Agent
 license: MIT
 platforms: [linux, macos, windows]
@@ -114,6 +114,12 @@ Load `references/<name>.md` with `skill_view("web-design", "references/<name>.md
 | ui-ux-pro-max | searchable UI/UX data: 80 styles, 194 palettes, 74 font pairings, 141 UX guidelines, 105 icons, GSAP presets, chart types, stacks | `references/third-party/ui-ux-pro-max/SKILL.md` |
 | sleek-design-mobile-apps | mobile app screens via Sleek API (needs `SLEEK_API_KEY`) | `references/third-party/sleek-design-mobile-apps/SKILL.md` |
 | extract-design-system | extract tokens from a public website into starter files | `references/third-party/extract-design-system/SKILL.md` |
+| jakubkrehel-skills | 18 "better-*" review skills with exact values: better-typography, better-colors, better-motion, better-accessibility, better-layout, better-ui, better-interface, better-writing, interface-review, viewport-audit, build-design | `references/third-party/jakubkrehel-skills/` |
+| addyosmani-agent-skills | frontend-ui-engineering, accessibility-engineering (+ audit-a11y.sh), performance-optimization, browser-testing-with-devtools | `references/third-party/addyosmani-agent-skills/` |
+| gemini-demolab | Gemini frontend-design (3-size body, hero-or-not, colour beyond beige, verify visually) + nano-banana-parallax | `references/third-party/gemini-demolab/` |
+| ibelick-skills | UI Skills: extract-taste, refine-taste, improve-ui, create-design-md, device-frames, filming-software, photographing-software, component-canvas, session-reels | `references/third-party/ibelick-skills/` |
+| iart-motion-skills | motion craft for video/Remotion: animation-principles, motion-art-direction, color-motion, shot-composition, beat-sync-editing, logo-animation, remotion-video | `references/third-party/iart-motion-skills/` |
+| mengto-web-design | 117 technique cards (dither-background, gooey-blob-system, threejs scroll worlds, editorial layouts, build-awwwards-quality-sites) + 9 `ui/` skills (no-ai-design-slop, audit-ai-design-slop, liquid glass) | `references/third-party/mengto-web-design/` |
 
 ### Study corpus (8B)
 | file | contents |
