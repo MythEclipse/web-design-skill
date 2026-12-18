@@ -368,12 +368,28 @@ class VisionLockfilePinTests(unittest.TestCase):
         errors = guard.check(text)
         self.assertTrue(any("does not admit 13.0.0" in error for error in errors), errors)
 
-    def test_pillow_guard_rejects_a_second_lower_bound_below_the_minimum(self) -> None:
-        """`>=13,>=11` keeps a lower comparator below 13.0.0; the guard must check it."""
+    def test_pillow_guard_accepts_a_redundant_lower_bound_below_the_minimum(self) -> None:
+        """`>=11,>=13` conjuncts to `>=13`: it excludes every vulnerable release.
+
+        PEP 440 clauses in a specifier all apply, so the effective floor is the
+        strongest one; a redundant lax clause (either order) must not fail.
+        """
         guard = _load_pillow_guard()
-        text = _with_pillow_specifier(LOCKFILE.read_text(encoding="utf-8"), ">=13,>=11")
-        errors = guard.check(text)
-        self.assertTrue(any("does not exclude <13.0.0" in error for error in errors), errors)
+        for specifier in (">=13,>=11", ">=11,>=13", ">11,>=13"):
+            with self.subTest(specifier=specifier):
+                text = _with_pillow_specifier(LOCKFILE.read_text(encoding="utf-8"), specifier)
+                self.assertEqual(guard.check(text), [])
+
+    def test_pillow_guard_rejects_every_lower_bound_below_the_minimum(self) -> None:
+        """A specifier whose strongest lower comparator stays below 13.0.0 fails."""
+        guard = _load_pillow_guard()
+        for specifier in (">=11,<14", ">=11,>12", ">=12.3,<14"):
+            with self.subTest(specifier=specifier):
+                text = _with_pillow_specifier(LOCKFILE.read_text(encoding="utf-8"), specifier)
+                errors = guard.check(text)
+                self.assertTrue(
+                    any("does not exclude <13.0.0" in error for error in errors), errors
+                )
 
     def test_pillow_guard_accepts_a_four_part_upper_bound(self) -> None:
         """`<13.0.0.1` admits 13.0.0; truncating it to 13.0.0 would mis-flag it."""
@@ -468,11 +484,11 @@ class VisionLockfilePinTests(unittest.TestCase):
         self.assertTrue(any("does not exclude <13.0.0" in error for error in errors), errors)
 
     def test_pillow_guard_rejects_a_compatible_release_beside_a_valid_lower_bound(self) -> None:
-        """`>=13,~=12.0` leaves no version; the `~=12.0` floor must still be checked."""
+        """`>=13,~=12.0` leaves no version; the `~=12.0` ceiling must still be checked."""
         guard = _load_pillow_guard()
         text = _with_pillow_specifier(LOCKFILE.read_text(encoding="utf-8"), ">=13,~=12.0")
         errors = guard.check(text)
-        self.assertTrue(any("does not exclude <13.0.0" in error for error in errors), errors)
+        self.assertTrue(any("does not admit 13.0.0" in error for error in errors), errors)
 
     def test_pillow_guard_rejects_a_bare_exclusion(self) -> None:
         """`!=12.0.0` is not a lower bound and must not satisfy the guard."""

@@ -196,10 +196,11 @@ def _specifier_errors(specifier: str) -> list[str]:
     admits no version at all (`>=13,==12.*`).
     """
     errors: list[str] = []
-    # Per-clause lower comparators: `>=X`/`>X` floor the range at X and
-    # `~=X.Y` means `>=X.Y, ==X.*`, so a single lax lower comparator beside a
-    # strict one must still fail.
-    floors: list[_VersionKey] = []
+    # Comparators conjunct, so the specifier excludes <13.0.0 whenever the
+    # strongest lower comparator does: a lax clause beside a strict one
+    # (`>=11,>=13`) is redundant and still excludes every vulnerable release,
+    # while a strict clause beside a lax one (`>=13,>=11` is the same range)
+    # does too. Track the tightened bound rather than every clause.
     lower: tuple[_VersionKey, bool] | None = None
     upper: tuple[_VersionKey, bool] | None = None
     excluded: list[_VersionKey] = []
@@ -218,7 +219,6 @@ def _specifier_errors(specifier: str) -> list[str]:
         epoch, parts, stage = parsed
         key = _release_parts_key(epoch, parts, stage)
         if operator in (">=", ">", "~="):
-            floors.append(key)
             lower = _tighten_lower(lower, key, operator == ">")
             if operator == "~=" and len(parts) > 1:
                 upper = _tighten_upper(
@@ -247,11 +247,7 @@ def _specifier_errors(specifier: str) -> list[str]:
         upper is not None and (upper[0] < MIN_KEY or (upper[0] == MIN_KEY and upper[1]))
     ):
         errors.append(f"pillow specifier {specifier!r} does not admit 13.0.0")
-    if (
-        lower is None
-        or lower[0] < MIN_KEY
-        or any(floor < MIN_KEY for floor in floors)
-    ):
+    if lower is None or lower[0] < MIN_KEY:
         errors.append(f"pillow specifier {specifier!r} does not exclude <13.0.0")
     return errors
 
