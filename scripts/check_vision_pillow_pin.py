@@ -16,6 +16,20 @@ from pathlib import Path
 
 MIN_PILLOW = (13, 0, 0)
 
+# A PEP 440 version may carry an epoch (`1!13.0.0`) ahead of its release
+# segment and a pre/post-release suffix after it. Reading the bare digits would
+# see `1!13.0.0` as `1.0.0` (flagging a valid post-epoch pin) and `13.0.0rc1`
+# as `13.0.0` (accepting a pre-release below the fix), so parse both.
+_VERSION_RE = re.compile(r"(?:(\d+)!)?(\d+(?:\.\d+)*)")
+_POST_SUFFIX_RE = re.compile(r"[-_.]?(?:post|rev)\d*", re.IGNORECASE)
+_PRE_SUFFIX_RE = re.compile(
+    r"[-_.]?(?:a|b|c|rc|alpha|beta|pre|preview|dev)\d*", re.IGNORECASE
+)
+# Version comparison keys: `(epoch, release, stage)` where `stage` orders a
+# suffix against its own release (pre-release 0, final 1, post-release 2).
+_VersionKey = tuple[int, tuple[int, ...], int]
+_FINAL_STAGE = 1
+
 # uv writes `name` then `version` at the top of every `[[package]]` block, but a
 # re-serialized lockfile may order or pad those keys differently. Identify the
 # block by its own top-level keys instead of requiring the two lines adjacent
@@ -41,31 +55,60 @@ _CLAUSE_RE = re.compile(r"(===|==|!=|~=|<=|>=|<|>)\s*([^\s,]+)")
 _WILDCARD_SUFFIX = ".*"
 
 
-def release(version: str) -> tuple[int, int, int]:
-    """Return the numeric release of a version string, padded to three parts."""
-    match = re.match(r"(\d+(?:\.\d+)*)", version)
+def _version_stage(suffix: str) -> int:
+    """Order a version suffix against its release: pre 0, final 1, post 2."""
+    if _POST_SUFFIX_RE.match(suffix):
+        return 2
+    if _PRE_SUFFIX_RE.match(suffix):
+        return 0
+    return _FINAL_STAGE
+
+
+def _parse_version(version: str) -> tuple[int, list[int], int]:
+    """Return `(epoch, release_parts, stage)` for a PEP 440 version string."""
+    match = _VERSION_RE.match(version)
     if match is None:
         raise ValueError(f"no numeric release in {version!r}")
-    parts = tuple(int(part) for part in match.group(1).split("."))
-    return (parts + (0, 0, 0))[:3]
+    epoch = int(match.group(1)) if match.group(1) is not None else 0
+    parts = [int(part) for part in match.group(2).split(".")]
+    return epoch, parts, _version_stage(version[match.end() :])
 
 
-def _release_key(version: str) -> tuple[int, ...]:
-    """Comparable release tuple: trailing zero components are not significant.
+def release(version: str) -> tuple[int, int, int]:
+    """Return the numeric release of a version string, padded to three parts."""
+    _, parts, _stage = _parse_version(version)
+    padded = (tuple(parts) + (0, 0, 0))[:3]
+    return (padded[0], padded[1], padded[2])
+
+
+def _release_parts_key(epoch: int, parts: list[int], stage: int = _FINAL_STAGE) -> _VersionKey:
+    """Comparable key: trailing zero release components are not significant."""
+    trimmed = list(parts)
+    while len(trimmed) > 1 and trimmed[-1] == 0:
+        trimmed.pop()
+    return (epoch, tuple(trimmed), stage)
+
+
+def _release_key(version: str) -> _VersionKey:
+    """Comparable key for a whole version string.
 
     Unlike `release`, this keeps four-part versions intact so an upper bound
     such as `<13.0.0.1` is not truncated into `13.0.0` and mis-flagged.
     """
-    parts = [int(part) for part in version.split(".")]
-    while len(parts) > 1 and parts[-1] == 0:
-        parts.pop()
-    return tuple(parts)
+    epoch, parts, stage = _parse_version(version)
+    return _release_parts_key(epoch, parts, stage)
 
 
-MIN_KEY = _release_key(".".join(str(part) for part in MIN_PILLOW))
+MIN_KEY: _VersionKey = _release_key(".".join(str(part) for part in MIN_PILLOW))
 
 
-def locked_pillow(text: str) -> str | None:
+def locked_pillows(text: str) -> list[str]:
+    """Every locked pillow version in the lock.
+
+    uv can emit more than one `[[package]]` block for a name (a resolved marker
+    split), so collect all of them rather than trusting the first.
+    """
+    versions: list[str] = []
     for block in _PACKAGE_BLOCK_RE.finditer(text):
         body = block.group(1)
         name = _PACKAGE_NAME_RE.search(body)
@@ -73,8 +116,16 @@ def locked_pillow(text: str) -> str | None:
             continue
         version = _PACKAGE_VERSION_RE.search(body)
         if version is not None:
-            return version.group(1)
-    return None
+            versions.append(version.group(1))
+    return versions
+
+
+def locked_pillow(text: str) -> str | None:
+    """The lowest locked pillow version, or None when pillow is missing."""
+    versions = locked_pillows(text)
+    if not versions:
+        return None
+    return min(versions, key=_release_key)
 
 
 def pillow_specifiers(text: str) -> list[str]:
@@ -87,12 +138,14 @@ def pillow_specifiers(text: str) -> list[str]:
     return specifiers
 
 
-def _numeric_parts(version: str) -> list[int] | None:
-    """Raw numeric release components of a clause version, or None."""
-    match = re.match(r"\d+(?:\.\d+)*", version)
+def _clause_version(version: str) -> tuple[int, list[int], int] | None:
+    """Epoch, raw numeric release components and stage of a clause version, or None."""
+    match = _VERSION_RE.match(version)
     if match is None:
         return None
-    return [int(part) for part in match.group(0).split(".")]
+    epoch = int(match.group(1)) if match.group(1) is not None else 0
+    parts = [int(part) for part in match.group(2).split(".")]
+    return epoch, parts, _version_stage(version[match.end() :])
 
 
 def _bump_last(parts: list[int]) -> tuple[int, ...]:
@@ -101,8 +154,8 @@ def _bump_last(parts: list[int]) -> tuple[int, ...]:
 
 
 def _tighten_lower(
-    current: tuple[tuple[int, ...], bool] | None, key: tuple[int, ...], exclusive: bool
-) -> tuple[tuple[int, ...], bool]:
+    current: tuple[_VersionKey, bool] | None, key: _VersionKey, exclusive: bool
+) -> tuple[_VersionKey, bool]:
     """Keep the strongest lower bound; a `(key, exclusive)` pair with the flag set."""
     if current is None or key > current[0] or (key == current[0] and exclusive and not current[1]):
         return (key, exclusive)
@@ -110,8 +163,8 @@ def _tighten_lower(
 
 
 def _tighten_upper(
-    current: tuple[tuple[int, ...], bool] | None, key: tuple[int, ...], exclusive: bool
-) -> tuple[tuple[int, ...], bool]:
+    current: tuple[_VersionKey, bool] | None, key: _VersionKey, exclusive: bool
+) -> tuple[_VersionKey, bool]:
     """Keep the strongest upper bound (lowest key, exclusive winning a tie)."""
     if current is None or key < current[0] or (key == current[0] and exclusive and not current[1]):
         return (key, exclusive)
@@ -130,32 +183,37 @@ def _specifier_errors(specifier: str) -> list[str]:
     # Per-clause lower comparators: `>=X`/`>X` floor the range at X and
     # `~=X.Y` means `>=X.Y, ==X.*`, so a single lax lower comparator beside a
     # strict one must still fail.
-    floors: list[tuple[int, ...]] = []
-    lower: tuple[tuple[int, ...], bool] | None = None
-    upper: tuple[tuple[int, ...], bool] | None = None
-    excluded: list[tuple[int, ...]] = []
+    floors: list[_VersionKey] = []
+    lower: tuple[_VersionKey, bool] | None = None
+    upper: tuple[_VersionKey, bool] | None = None
+    excluded: list[_VersionKey] = []
     for operator, version in _CLAUSE_RE.findall(specifier):
         wildcard = version.endswith(_WILDCARD_SUFFIX)
         raw = version[: -len(_WILDCARD_SUFFIX)] if wildcard else version
-        parts = _numeric_parts(raw)
+        parsed = _clause_version(raw)
         if operator == "!=":
             # An exclusion never raises the floor, but excluding the one release
             # an exact pin admits empties the specifier.
-            if parts is not None and not wildcard:
-                excluded.append(_release_key(".".join(str(part) for part in parts)))
+            if parsed is not None and not wildcard:
+                excluded.append(_release_parts_key(*parsed))
             continue
-        if parts is None:
+        if parsed is None:
             continue
-        key = _release_key(".".join(str(part) for part in parts))
+        epoch, parts, stage = parsed
+        key = _release_parts_key(epoch, parts, stage)
         if operator in (">=", ">", "~="):
             floors.append(key)
             lower = _tighten_lower(lower, key, operator == ">")
             if operator == "~=" and len(parts) > 1:
-                upper = _tighten_upper(upper, _bump_last(parts[:-1]), True)
+                upper = _tighten_upper(
+                    upper, (epoch, _bump_last(parts[:-1]), _FINAL_STAGE), True
+                )
         elif operator in ("==", "==="):
             lower = _tighten_lower(lower, key, False)
             if wildcard:
-                upper = _tighten_upper(upper, _bump_last(parts), True)
+                upper = _tighten_upper(
+                    upper, (epoch, _bump_last(parts), _FINAL_STAGE), True
+                )
             else:
                 upper = _tighten_upper(upper, key, False)
         else:  # `<`, `<=`
@@ -185,11 +243,15 @@ def _specifier_errors(specifier: str) -> list[str]:
 def check(text: str) -> list[str]:
     """Return the reasons `text` fails the pillow guard (empty means it passes)."""
     errors: list[str] = []
-    pillow = locked_pillow(text)
-    if pillow is None:
+    versions = locked_pillows(text)
+    if not versions:
         return ["pillow missing from vision uv.lock"]
-    if release(pillow) < MIN_PILLOW:
-        errors.append(f"pillow locked at {pillow!r}, expected >=13.0.0")
+    # Every pillow block must be pinned at >=13.0.0: uv can emit more than one
+    # block for a name, so a downgraded second block must not hide behind a
+    # compliant first one.
+    for pillow in versions:
+        if _release_key(pillow) < MIN_KEY:
+            errors.append(f"pillow locked at {pillow!r}, expected >=13.0.0")
     specifiers = pillow_specifiers(text)
     if not specifiers:
         return errors + ["pillow requires-dist specifier missing from vision uv.lock"]

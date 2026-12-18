@@ -9,8 +9,24 @@ from types import ModuleType
 
 ROOT = Path(__file__).resolve().parents[1]
 LOCKFILE = ROOT.parent / "integrations" / "vision" / "uv.lock"
-REPO = ROOT.parents[4]
-PILLOW_GUARD = REPO / "scripts" / "check_vision_pillow_pin.py"
+
+
+def _guard_path() -> Path:
+    """Find the guard without assuming how deep this test sits in the repo."""
+    for parent in (ROOT, *ROOT.parents):
+        candidate = parent / "scripts" / "check_vision_pillow_pin.py"
+        if candidate.is_file():
+            return candidate
+    raise AssertionError("scripts/check_vision_pillow_pin.py not found above the tests")
+
+
+PILLOW_GUARD = _guard_path()
+
+
+def _locked_pillow_versions() -> list[str]:
+    """The pillow versions the checked-in lock actually pins."""
+    data = tomllib.loads(LOCKFILE.read_text(encoding="utf-8"))
+    return [str(pkg["version"]) for pkg in data.get("package", []) if pkg["name"] == "pillow"]
 
 
 def _load_pillow_guard() -> ModuleType:
@@ -116,25 +132,29 @@ class VisionLockfilePinTests(unittest.TestCase):
     def test_pillow_guard_reads_a_reordered_package_block(self) -> None:
         """A re-serialized lock may write `version` before `name`; still find pillow."""
         guard = _load_pillow_guard()
+        locked = _locked_pillow_versions()
+        self.assertEqual(len(locked), 1, "fixture lock must carry one pillow block")
         text = _with_reordered_pillow_block(LOCKFILE.read_text(encoding="utf-8"))
         self.assertIn(
-            'version = "13.0.0"\nname = "pillow"',
+            f'version = "{locked[0]}"\nname = "pillow"',
             text,
             "fixture must reorder the block",
         )
-        self.assertEqual(guard.locked_pillow(text), "13.0.0")
+        self.assertEqual(guard.locked_pillow(text), locked[0])
         self.assertEqual(guard.check(text), [])
 
     def test_pillow_guard_reads_a_padded_package_block(self) -> None:
         """An extra key between `name` and `version` must not hide the pillow pin."""
         guard = _load_pillow_guard()
+        locked = _locked_pillow_versions()
+        self.assertEqual(len(locked), 1, "fixture lock must carry one pillow block")
         text = re.sub(
             r'(?m)^(\[\[package\]\]\nname = "pillow"\n)(version = "[^"]+"\n)',
             r'\1source = { registry = "https://pypi.org/simple" }\n\2',
             LOCKFILE.read_text(encoding="utf-8"),
             count=1,
         )
-        self.assertEqual(guard.locked_pillow(text), "13.0.0")
+        self.assertEqual(guard.locked_pillow(text), locked[0])
         self.assertEqual(guard.check(text), [])
 
     def test_pillow_guard_rejects_a_lower_bound_rollback(self) -> None:
@@ -154,6 +174,65 @@ class VisionLockfilePinTests(unittest.TestCase):
         )
         errors = guard.check(text)
         self.assertTrue(any("pillow locked at" in error for error in errors), errors)
+
+    def test_pillow_guard_checks_every_pillow_package_block(self) -> None:
+        """A second, downgraded pillow block must fail even when the first is fine."""
+        guard = _load_pillow_guard()
+        text = (
+            LOCKFILE.read_text(encoding="utf-8")
+            + '\n[[package]]\nname = "pillow"\nversion = "12.3.0"\n'
+        )
+        errors = guard.check(text)
+        self.assertTrue(
+            any("pillow locked at" in error and "12.3.0" in error for error in errors),
+            errors,
+        )
+        self.assertEqual(guard.locked_pillow(text), "12.3.0")
+
+    def test_pillow_guard_accepts_a_post_epoch_locked_version(self) -> None:
+        """`1!13.0.0` sorts above 13.0.0; the epoch must not be read as the release."""
+        guard = _load_pillow_guard()
+        text = re.sub(
+            r'(name = "pillow"\nversion = )"[^"]*"',
+            r'\1"1!13.0.0"',
+            LOCKFILE.read_text(encoding="utf-8"),
+        )
+        self.assertEqual(guard.release("1!13.0.0"), (13, 0, 0))
+        self.assertEqual(guard.check(text), [])
+
+    def test_pillow_guard_accepts_a_post_release_of_the_fix(self) -> None:
+        """`13.0.0.post1` sits above 13.0.0 and still excludes every vulnerable release."""
+        guard = _load_pillow_guard()
+        text = re.sub(
+            r'(name = "pillow"\nversion = )"[^"]*"',
+            r'\1"13.0.0.post1"',
+            LOCKFILE.read_text(encoding="utf-8"),
+        )
+        self.assertEqual(guard.check(text), [])
+
+    def test_pillow_guard_rejects_a_pre_release_below_the_minimum(self) -> None:
+        """`13.0.0rc1` sorts below 13.0.0; it must not pass as the fix."""
+        guard = _load_pillow_guard()
+        text = re.sub(
+            r'(name = "pillow"\nversion = )"[^"]*"',
+            r'\1"13.0.0rc1"',
+            LOCKFILE.read_text(encoding="utf-8"),
+        )
+        errors = guard.check(text)
+        self.assertTrue(any("pillow locked at" in error for error in errors), errors)
+
+    def test_pillow_guard_accepts_a_post_epoch_lower_bound(self) -> None:
+        """`>=1!13` excludes every 0-epoch release below the fix; read the epoch."""
+        guard = _load_pillow_guard()
+        text = _with_pillow_specifier(LOCKFILE.read_text(encoding="utf-8"), ">=1!13")
+        self.assertEqual(guard.check(text), [])
+
+    def test_pillow_guard_rejects_a_pre_release_lower_bound(self) -> None:
+        """`>=13.0.0rc1` admits the pre-release below the fix; it must fail."""
+        guard = _load_pillow_guard()
+        text = _with_pillow_specifier(LOCKFILE.read_text(encoding="utf-8"), ">=13.0.0rc1")
+        errors = guard.check(text)
+        self.assertTrue(any("does not exclude <13.0.0" in error for error in errors), errors)
 
     def test_pillow_guard_accepts_an_open_upper_bound(self) -> None:
         """A bare lower bound such as `>=13` is a valid pin and must be accepted."""
