@@ -19,6 +19,8 @@ UIs. It has two layers:
 | `skills/web-design/SKILL.md` | design method + routing table for all merged skills |
 | `skills/web-design/references/design-principles.md` | the six decisions, type/colour/layout rules, 16 AI-slop tells, pre-launch check |
 | `skills/web-design/references/patterns.md` | what the 106 sites actually do: layout, section, type, colour, shape, component and motion patterns with counts and example slugs |
+| `skills/web-design/references/libraries.md` | curated web libraries by job: version, license, gzip size, stars (verified 2026-12-18) |
+| `skills/web-design/references/third-party/` | vendored third-party skills: Anthropic frontend-design, Vercel agent-skills, Emil Kowalski skills, taste-skill, ui-ux-pro-max, sleek-design-mobile-apps, extract-design-system |
 | `skills/web-design/references/motion-patterns.md` | CSS scroll-driven motion recipes (no library) |
 | `skills/web-design/references/architecture.md` | single-file page structure, `data-*` contract, inline kit |
 | `skills/web-design/references/copy-and-prompting.md` | copy rules, brief / DESIGN.md / AGENTS.md / prompt templates |

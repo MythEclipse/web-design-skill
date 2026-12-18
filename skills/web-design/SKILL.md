@@ -1,7 +1,7 @@
 ---
 name: web-design
 description: Design, build or audit web UI using 8B patterns.
-version: 3.1.0
+version: 3.2.0
 author: asepharyana, Hermes Agent
 license: MIT
 platforms: [linux, macos, windows]
@@ -102,6 +102,18 @@ Load `references/<name>.md` with `skill_view("web-design", "references/<name>.md
 | p5js | p5.js sketches: generative art, shaders, interactive, 3D | `references/p5js.md` |
 | pretext | DOM-free text-layout browser demos | `references/pretext.md` |
 | img2threejs | rebuild an image as a procedural Three.js model | `references/img2threejs.md` |
+
+### Libraries and third-party skills
+| skill | use when | load |
+|---|---|---|
+| libraries | what to reach for and when not to: motion, UI kits, icons, fonts, colour, charts, DnD, 3D, creative, state, testing — version/license/size/stars, verified 2026-12-18 | `references/libraries.md` |
+| anthropic-frontend-design | Anthropic's `frontend-design`: visual direction, typography, avoiding templated defaults, writing in design | `references/third-party/anthropic-frontend-design/SKILL.md` |
+| vercel-agent-skills | Vercel's `web-design-guidelines` (UI review rules), `react-best-practices` (70 rules), `composition-patterns`, `react-view-transitions`, `writing-guidelines` | `references/third-party/vercel-agent-skills/` |
+| emilkowalski-skill | Emil Kowalski's design engineering: `emil-design-eng`, `animate`, `animate-expo`, `review-animations`, `improve-animations`, `find-animation-opportunities`, `remove-animations`, `learn-taste`, `gestures`, `interrupt-ui`, `fix-layout-shift`, `pick-ui-library`, `apple-design`, `animation-vocabulary`, `animation-performance`, `choreograph`, `break-ui`, `ui-research`, `prototype`, `ask-emil`, `ask-sonner` | `references/third-party/emilkowalski-skill/` |
+| taste-skill | `design-taste-frontend` 2.6: brief-specific art direction, references, library of palettes/directions/blocks/patterns, scripts, 43 references | `references/third-party/taste-skill/SKILL.md` |
+| ui-ux-pro-max | searchable UI/UX data: 80 styles, 194 palettes, 74 font pairings, 141 UX guidelines, 105 icons, GSAP presets, chart types, stacks | `references/third-party/ui-ux-pro-max/SKILL.md` |
+| sleek-design-mobile-apps | mobile app screens via Sleek API (needs `SLEEK_API_KEY`) | `references/third-party/sleek-design-mobile-apps/SKILL.md` |
+| extract-design-system | extract tokens from a public website into starter files | `references/third-party/extract-design-system/SKILL.md` |
 
 ### Study corpus (8B)
 | file | contents |
