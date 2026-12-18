@@ -17,9 +17,15 @@ from pathlib import Path
 MIN_PILLOW = (13, 0, 0)
 
 _PACKAGE_RE = re.compile(r'\[\[package\]\]\nname = "([^"]+)"\nversion = "([^"]+)"')
-_SPEC_RE = re.compile(r'\{ name = "pillow", specifier = "([^"]+)" \}')
+# A uv.lock entry can carry extra fields (for example `marker = "..."`) between
+# the name and the specifier, so match the whole entry and pull the specifier
+# out of it rather than assuming the two are adjacent.
+_PILLOW_ENTRY_RE = re.compile(r'\{ name = "pillow"(?:, [^{}\n]*)? \}')
+_SPECIFIER_RE = re.compile(r'specifier = "([^"]+)"')
 _LOWER_RE = re.compile(r">=?\s*(\d+(?:\.\d+)*)")
-_UPPER_RE = re.compile(r"<\s*=?\s*(\d+(?:\.\d+)*)")
+_UPPER_RE = re.compile(r"<(=?)\s*(\d+(?:\.\d+)*)")
+
+MIN_PILLOW = (13, 0, 0)
 
 
 def release(version: str) -> tuple[int, int, int]:
@@ -31,6 +37,21 @@ def release(version: str) -> tuple[int, int, int]:
     return (parts + (0, 0, 0))[:3]
 
 
+def _release_key(version: str) -> tuple[int, ...]:
+    """Comparable release tuple: trailing zero components are not significant.
+
+    Unlike `release`, this keeps four-part versions intact so an upper bound
+    such as `<13.0.0.1` is not truncated into `13.0.0` and mis-flagged.
+    """
+    parts = [int(part) for part in version.split(".")]
+    while len(parts) > 1 and parts[-1] == 0:
+        parts.pop()
+    return tuple(parts)
+
+
+MIN_KEY = _release_key(".".join(str(part) for part in MIN_PILLOW))
+
+
 def locked_pillow(text: str) -> str | None:
     for match in _PACKAGE_RE.finditer(text):
         if match.group(1) == "pillow":
@@ -38,29 +59,45 @@ def locked_pillow(text: str) -> str | None:
     return None
 
 
-def pillow_specifier(text: str) -> str | None:
-    match = _SPEC_RE.search(text)
-    return match.group(1) if match else None
+def pillow_specifiers(text: str) -> list[str]:
+    """Every pillow requires-dist specifier in the lock (one per marker branch)."""
+    specifiers: list[str] = []
+    for entry in _PILLOW_ENTRY_RE.finditer(text):
+        match = _SPECIFIER_RE.search(entry.group(0))
+        if match:
+            specifiers.append(match.group(1))
+    return specifiers
+
+
+def _specifier_errors(specifier: str) -> list[str]:
+    errors: list[str] = []
+    lower = _LOWER_RE.search(specifier)
+    upper = _UPPER_RE.search(specifier)
+    if lower is None or _release_key(lower.group(1)) < MIN_KEY:
+        errors.append(f"pillow specifier {specifier!r} does not exclude <13.0.0")
+    if upper is not None:
+        inclusive = upper.group(1) == "="
+        bound = _release_key(upper.group(2))
+        # An exclusive upper bound must sit strictly above 13.0.0 to admit it;
+        # an inclusive one (`<=13.0.0`) admits 13.0.0 as long as it is not lower.
+        if bound < MIN_KEY or (bound == MIN_KEY and not inclusive):
+            errors.append(f"pillow specifier {specifier!r} does not admit 13.0.0")
+    return errors
 
 
 def check(text: str) -> list[str]:
     """Return the reasons `text` fails the pillow guard (empty means it passes)."""
-    lock_text = text
     errors: list[str] = []
-    pillow = locked_pillow(lock_text)
+    pillow = locked_pillow(text)
     if pillow is None:
         return ["pillow missing from vision uv.lock"]
     if release(pillow) < MIN_PILLOW:
         errors.append(f"pillow locked at {pillow!r}, expected >=13.0.0")
-    specifier = pillow_specifier(lock_text)
-    if specifier is None:
+    specifiers = pillow_specifiers(text)
+    if not specifiers:
         return errors + ["pillow requires-dist specifier missing from vision uv.lock"]
-    lower = _LOWER_RE.search(specifier)
-    upper = _UPPER_RE.search(specifier)
-    if lower is None or release(lower.group(1)) < MIN_PILLOW:
-        errors.append(f"pillow specifier {specifier!r} does not exclude <13.0.0")
-    if upper is not None and release(upper.group(1)) <= MIN_PILLOW:
-        errors.append(f"pillow specifier {specifier!r} does not admit 13.0.0")
+    for specifier in specifiers:
+        errors.extend(_specifier_errors(specifier))
     return errors
 
 
