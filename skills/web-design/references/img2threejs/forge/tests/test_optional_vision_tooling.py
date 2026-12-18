@@ -47,6 +47,17 @@ def locked_package_versions(lock_text: str, package: str) -> list[str]:
     return versions
 
 
+def version_tuple(version: str) -> tuple[int, ...]:
+    """Turn a dotted release string into an orderable tuple, ignoring any suffix."""
+    parts: list[int] = []
+    for chunk in version.split("."):
+        digits = re.match(r"\d+", chunk)
+        if digits is None:
+            break
+        parts.append(int(digits.group()))
+    return tuple(parts)
+
+
 class OptionalVisionToolingTests(unittest.TestCase):
     def test_bridge_keeps_optional_runtime_outside_forge(self) -> None:
         expected = ROOT.parent / "integrations" / "vision" / ".venv" / "bin" / "python"
@@ -78,14 +89,29 @@ class OptionalVisionToolingTests(unittest.TestCase):
         for dependency in ("mediapipe", "torch", "transformers"):
             self.assertIn(f'"{dependency}', project)
 
-    def test_lockfile_pins_urllib3_to_expected_version(self) -> None:
+    def test_lockfile_pins_urllib3_at_or_above_minimum_version(self) -> None:
+        # Compare numerically so the next dependabot bump (2.9.0, 2.10.0, ...) passes
+        # without editing this file, while a downgrade below the reviewed floor fails.
+        minimum = (2, 8, 0)
         lock_path = ROOT.parent / "integrations" / "vision" / "uv.lock"
         pinned = locked_package_versions(lock_path.read_text(encoding="utf-8"), "urllib3")
-        self.assertEqual(
+        self.assertTrue(
             pinned,
-            ["2.8.0"],
-            "uv.lock must keep urllib3 pinned to the version this integration resolves against",
+            "uv.lock must pin urllib3 for this integration",
         )
+        for version in pinned:
+            self.assertGreaterEqual(
+                version_tuple(version),
+                minimum,
+                f"uv.lock resolves urllib3 to {version}, below the reviewed minimum 2.8.0",
+            )
+
+    def test_version_floor_comparison_accepts_newer_bumps_and_rejects_downgrades(self) -> None:
+        minimum = (2, 8, 0)
+        for accepted in ("2.8.0", "2.9.0", "2.10.0", "3.0.0", "2.8.1.dev0"):
+            self.assertGreaterEqual(version_tuple(accepted), minimum, accepted)
+        for rejected in ("2.7.0", "2.7.18", "1.26.20", "2.8"):
+            self.assertLess(version_tuple(rejected), minimum, rejected)
 
     def test_lockfile_reader_ignores_other_packages_and_top_level_version(self) -> None:
         lock_text = "\n".join(
