@@ -8,7 +8,7 @@ platforms: [linux, macos, windows]
 metadata:
   hermes:
     tags: [creative-coding, typography, pretext, ascii-art, canvas, generative, text-layout, kinetic-typography]
-    related_skills: [p5js, claude-design, excalidraw, architecture-diagram]
+    related_skills: [p5js, claude-design]
 ---
 
 # Pretext Creative Demos
@@ -36,7 +36,7 @@ Use when the user asks for:
 Don't use for:
 - Static SVG/HTML pages where CSS already solves layout — just use CSS
 - Rich text editors, general inline formatting engines (pretext is intentionally narrow)
-- Image → text (use `ascii-art` / `ascii-video` skills)
+- Image → text (use an image-to-ASCII tool)
 - Pure canvas generative art with no text role — use `p5js`
 
 ## Creative Standard
@@ -71,7 +71,7 @@ import {
 </script>
 ```
 
-Pin the version. `@0.0.6` at time of writing — check [npm](https://www.npmjs.com/package/@chenglou/pretext) for the latest if demo behavior is off.
+Pin the version (`@0.0.6` as tested here) in the import URL so the demo keeps the behaviour it was written for.
 
 ## The Two Use Cases
 

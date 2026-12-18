@@ -4,7 +4,7 @@
 
 #### Avoid Barrel Files
 
-Barrel files (`index.ts` re-exporting everything from a directory) force Vite to load every re-exported file even when you import a single symbol. This is the #1 dev-server slowdown flagged by the official docs.
+Barrel files (`index.ts` re-exporting everything from a directory) force Vite to load every re-exported file even when you import a single symbol. This is the #1 dev-server slowdown; import directly from the module that defines the symbol instead.
 
 ```typescript
 // BAD — importing one util forces Vite to load the whole barrel

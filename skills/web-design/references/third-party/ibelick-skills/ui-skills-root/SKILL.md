@@ -11,7 +11,7 @@ metadata:
 
 You are the routing layer for UI Skills.
 
-This skill is shown by `npx ui-skills start` and is also available in the registry.
+The skills it routes to are bundled in this skill: the merged copies at `references/<name>.md` and the full upstream set under `references/third-party/ibelick-skills/<name>/SKILL.md`. Read them directly; no CLI needed.
 
 Use it when an agent in Codex, Cursor, or Claude Code has a clear UI goal.
 
@@ -24,19 +24,20 @@ If the goal is clear, choose the right category, load the smallest useful skill 
 1. decide if the task is UI-related
 2. if not, return `no skill needed`
 3. identify the likely category
-4. inspect that category with the CLI
+4. pick the matching file from the routing table in `references/ui-skills-root.md`
 5. select the smallest useful skill set
 6. load only selected skill(s)
 7. implement using that context
 
-## CLI
+## Bundled routing
 
-```bash
-npx ui-skills start
-npx ui-skills categories
-npx ui-skills list --category <category>
-npx ui-skills get <slug>
-```
+- baseline-ui → `references/baseline-ui.md`
+- fixing-accessibility → `references/fixing-accessibility.md`
+- fixing-metadata → `references/fixing-metadata.md`
+- fixing-motion-performance → `references/fixing-motion-performance.md`
+- improve-ui → `references/improve-ui.md`
+- create-design-md → `references/create-design-md.md`
+- extract-taste, refine-taste, device-frames, photographing-software, filming-software, create-canvas, component-canvas, session-reels → `references/third-party/ibelick-skills/<name>/SKILL.md`
 
 ## Selection Rules
 

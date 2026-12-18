@@ -6,13 +6,6 @@ Making things with agents.
 
 Browse them on [UI Skills](https://www.ui-skills.com/skills/ibelick).
 
-## Install
-
-```sh
-npx skills add ibelick/skills
-```
-
-From a local checkout, run `npx skills add .` in the repo root.
 
 ## Skills
 

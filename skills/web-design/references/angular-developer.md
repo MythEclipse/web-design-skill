@@ -59,7 +59,7 @@ When working with Angular components, consult the following references based on 
 - **Outputs**: Signal-based outputs and custom event best practices. Read [outputs.md](references/angular-developer/outputs.md)
 - **Host Elements**: Host bindings and attribute injection. Read [host-elements.md](references/angular-developer/host-elements.md)
 
-If you require deeper documentation not found in the references above, read the documentation at `https://angular.dev/guide/components`.
+If the references above do not cover the case, the remaining source is the Angular component guide at https://angular.dev/guide/components (offline copies are in `references/angular-developer/components.md`).
 
 ## Reactivity and Data Management
 
@@ -111,7 +111,7 @@ When implementing navigation in Angular, consult the following references:
 - **Rendering Strategies**: CSR, SSG (Prerendering), and SSR with hydration. Read [rendering-strategies.md](references/angular-developer/rendering-strategies.md)
 - **Route Transition Animations**: Enabling and customizing the View Transitions API. Read [route-animations.md](references/angular-developer/route-animations.md)
 
-If you require deeper documentation or more context, visit the [official Angular Routing guide](https://angular.dev/guide/routing).
+If the references above do not cover the case, the remaining source is the [Angular Routing guide](https://angular.dev/guide/routing) (offline: `references/angular-developer/define-routes.md`, `navigate-to-routes.md`, `show-routes-with-outlets.md`).
 
 ## Styling and Animations
 

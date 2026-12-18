@@ -8,11 +8,6 @@ A collection of agent skills that cover UI, motion, typography, colors, accessib
 
 These skills cover topics that I write about on [my personal website](https://jakub.kr/) and my design engineering magazine, [Interfaces](https://interfaces.dev/).
 
-## Install
-
-```bash
-npx skills add jakubkrehel/skills
-```
 
 ## Skills that help build great interfaces
 

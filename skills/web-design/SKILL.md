@@ -1,7 +1,7 @@
 ---
 name: web-design
 description: Design, build or audit web UI using 8B patterns.
-version: 3.3.0
+version: 3.4.0
 author: asepharyana, Hermes Agent
 license: MIT
 platforms: [linux, macos, windows]
@@ -19,6 +19,8 @@ One umbrella for designing and building web pages and interfaces. It combines:
 2. **The web-dev skills that used to live separately** in this Hermes (design process, design tokens, quality gates, platform guidance, frameworks, motion/creative code). Each is now `references/<name>.md`; its bundled files are under `references/<name>/`, `scripts/<name>/`, `templates/<name>/`, `assets/<name>/`.
 
 Load `references/<name>.md` with `skill_view("web-design", "references/<name>.md")`.
+
+Everything the skill teaches is in this folder: third-party skills are vendored under `references/third-party/` and their rules are read from the local files, never fetched from the network. When a reference file says "see the docs" or "fetch the guide", use the bundled copy named in that file; if no bundled copy exists, use the rules already in the file.
 
 ## When to Use
 
@@ -51,7 +53,7 @@ Load `references/<name>.md` with `skill_view("web-design", "references/<name>.md
 | baseline-ui | opinionated UI baseline to prevent AI slop | `references/baseline-ui.md` |
 | dashboard-rombak | rebuild a dashboard layout ground-up (Indonesian briefs) | `references/dashboard-rombak.md` |
 | popular-web-designs | 54 real design systems (Stripe, Linear, Vercel…) as tokens; templates in `templates/popular-web-designs/` | `references/popular-web-designs.md` |
-| ui-skills-root | routing layer for UI skill categories via `npx ui-skills` | `references/ui-skills-root.md` |
+| ui-skills-root | routing layer for UI skill categories (bundled table) | `references/ui-skills-root.md` |
 
 ### Tokens, design systems, theming
 | skill | use when | load |
@@ -77,7 +79,7 @@ Load `references/<name>.md` with `skill_view("web-design", "references/<name>.md
 ### Platform guidance and extensions
 | skill | use when | load |
 |---|---|---|
-| modern-web-guidance | modern HTML/CSS/JS best practices; `npx modern-web-guidance` CLI; offline guides in `references/modern-web-guidance/guides/` | `references/modern-web-guidance.md` |
+| modern-web-guidance | modern HTML/CSS/JS best practices; 210 guides bundled in `references/modern-web-guidance/guides/` | `references/modern-web-guidance.md` |
 | chrome-extensions | build/debug/publish Chrome MV3 extensions | `references/chrome-extensions.md` |
 
 ### Frameworks and stacks
@@ -131,7 +133,7 @@ Load `references/<name>.md` with `skill_view("web-design", "references/<name>.md
 | `references/copy-and-prompting.md` | copy rules, brief / DESIGN.md / AGENTS.md / prompt templates |
 | `references/examples.md` | 106-template catalog + how to read the studies |
 | `references/examples/<slug>.md` | full DESIGN.md per template (tokens, layout, motion per section) |
-| `scripts/fetch_example.py <slug> <dir>` | download one template's source + docs |
+| `scripts/fetch_example.py <slug> <dir>` | optional: download one 8B template's source to study it (the 106 DESIGN.md studies are already local in `references/examples/`) |
 
 Before building: `references/patterns.md` tells you which pattern is idiomatic for the trade and which examples to open; `references/motion-patterns.md` has the CSS for the motion one.
 
@@ -155,5 +157,5 @@ Before building: `references/patterns.md` tells you which pattern is idiomatic f
 - **Don't invent facts** (prices, hours, reviews, staff). Leave a TODO and ask.
 - **Forms send nothing** until wired; links to `#` or the demo's business are unfinished.
 - **Merged references use prefixed paths** (`references/<name>/…`, `scripts/<name>/…`) — resolve relative to this skill root. Impeccable's launcher lives at `scripts/impeccable/impeccable` (binary in `scripts/impeccable/bin/linux-x64/`).
-- **modern-web-guidance offline guides** are in `references/modern-web-guidance/guides/` — prefer the CLI when network is available.
+- **modern-web-guidance guides** are bundled in `references/modern-web-guidance/guides/` (210 files) — read them directly, no CLI or network needed.
 - **Project-specific frontend skills stay separate**: `gmw-frontend-polish`, `gmw-frontend-design-system`, `mcpedia-frontend-patterns`, `dogfood`, `reticle` are not merged.
