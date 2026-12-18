@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import importlib.util
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -44,6 +45,63 @@ class OptionalVisionToolingTests(unittest.TestCase):
         project = (ROOT.parent / "integrations" / "vision" / "pyproject.toml").read_text(encoding="utf-8")
         for dependency in ("mediapipe", "torch", "transformers"):
             self.assertIn(f'"{dependency}', project)
+
+    def test_vision_lockfile_pins_the_bumped_filelock_release(self) -> None:
+        """A dependabot bump must land in uv.lock and keep it consistent with pyproject.
+
+        uv.lock is TOML, but forge is Python 3.10+ stdlib, so parse only the fields this
+        guard needs without tomllib: the shared Python range, every direct dependency, and
+        the hash-pinned filelock artifacts (the package this change bumps to >=4.3.0).
+        """
+        vision = ROOT.parent / "integrations" / "vision"
+        project = (vision / "pyproject.toml").read_text(encoding="utf-8")
+        lock = (vision / "uv.lock").read_text(encoding="utf-8")
+
+        project_python_match = re.search(r'(?m)^requires-python = "([^"]+)"', project)
+        lock_python_match = re.search(r'(?m)^requires-python = "([^"]+)"', lock)
+        assert project_python_match is not None and lock_python_match is not None
+        project_python = project_python_match.group(1)
+        lock_python = lock_python_match.group(1)
+        self.assertEqual(
+            lock_python.replace(" ", ""),
+            project_python.replace(" ", ""),
+            "uv.lock requires-python drifted from pyproject.toml",
+        )
+
+        blocks = re.split(r"(?m)^\[\[package\]\][ \t]*$", lock)[1:]
+        locked: dict[str, str] = {}
+        for block in blocks:
+            name = re.search(r'(?m)^name = "([^"]+)"', block)
+            version = re.search(r'(?m)^version = "([^"]+)"', block)
+            if name and version:
+                locked[name.group(1).lower()] = version.group(1)
+
+        dependencies_match = re.search(r"(?ms)^dependencies = \[(.*?)^\]", project)
+        assert dependencies_match is not None
+        for dependency in re.findall(r'"([A-Za-z0-9_.-]+)', dependencies_match.group(1)):
+            self.assertIn(
+                dependency.lower(),
+                locked,
+                f"project dependency {dependency} is missing from uv.lock",
+            )
+
+        self.assertIn("filelock", locked)
+        filelock_version = tuple(int(part) for part in locked["filelock"].split("."))
+        self.assertGreaterEqual(
+            filelock_version,
+            (4, 3, 0),
+            "filelock must stay on the bumped >=4.3.0 release in uv.lock",
+        )
+
+        filelock_block = next(
+            block for block in blocks if re.search(r'(?m)^name = "filelock"', block)
+        )
+        hashes = re.findall(r'hash = "(sha256:[0-9a-f]{64})"', filelock_block)
+        self.assertEqual(
+            len(hashes),
+            2,
+            "filelock must keep one sdist and one wheel hash in uv.lock",
+        )
 
 
 if __name__ == "__main__":
