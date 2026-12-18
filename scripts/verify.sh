@@ -121,9 +121,17 @@ python3 - "$vision_lock" <<'PY' || bad "vision uv.lock certifi is not pinned to 
 import re, sys
 text = open(sys.argv[1]).read()
 certifi = None
-for m in re.finditer(r'\[\[package\]\]\nname = "([^"]+)"\nversion = "([^"]+)"', text):
-    if m.group(1) == "certifi":
-        certifi = m.group(2)
+# Match a whole `[[package]]` block and read its top-level keys, so a
+# re-serialized lockfile with `version` before `name` (or extra keys between
+# them) is still understood.
+for block in re.finditer(r'(?ms)^\[\[package\]\][ \t]*\n(.*?)(?=^\[|\Z)', text):
+    body = block.group(1)
+    name = re.search(r'(?m)^name = "([^"]+)"', body)
+    if name is None or name.group(1) != "certifi":
+        continue
+    version = re.search(r'(?m)^version = "([^"]+)"', body)
+    if version is not None:
+        certifi = version.group(1)
         break
 if certifi != "2026.10.18":
     print(f"certifi locked at {certifi!r}, expected 2026.10.18", file=sys.stderr)

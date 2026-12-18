@@ -16,7 +16,13 @@ from pathlib import Path
 
 MIN_PILLOW = (13, 0, 0)
 
-_PACKAGE_RE = re.compile(r'\[\[package\]\]\nname = "([^"]+)"\nversion = "([^"]+)"')
+# uv writes `name` then `version` at the top of every `[[package]]` block, but a
+# re-serialized lockfile may order or pad those keys differently. Identify the
+# block by its own top-level keys instead of requiring the two lines adjacent
+# (an inline `{ name = "pillow" }` dependency is indented, so `^` excludes it).
+_PACKAGE_BLOCK_RE = re.compile(r"(?ms)^\[\[package\]\][ \t]*\n(.*?)(?=^\[|\Z)")
+_PACKAGE_NAME_RE = re.compile(r'(?m)^name = "([^"]+)"')
+_PACKAGE_VERSION_RE = re.compile(r'(?m)^version = "([^"]+)"')
 # A uv.lock entry can carry extra fields (for example `marker = "..."`) between
 # the name and the specifier, and uv may split one entry across lines, so match
 # the whole entry (newlines included) and pull the specifier out of it rather
@@ -60,9 +66,14 @@ MIN_KEY = _release_key(".".join(str(part) for part in MIN_PILLOW))
 
 
 def locked_pillow(text: str) -> str | None:
-    for match in _PACKAGE_RE.finditer(text):
-        if match.group(1) == "pillow":
-            return match.group(2)
+    for block in _PACKAGE_BLOCK_RE.finditer(text):
+        body = block.group(1)
+        name = _PACKAGE_NAME_RE.search(body)
+        if name is None or name.group(1) != "pillow":
+            continue
+        version = _PACKAGE_VERSION_RE.search(body)
+        if version is not None:
+            return version.group(1)
     return None
 
 
@@ -76,43 +87,97 @@ def pillow_specifiers(text: str) -> list[str]:
     return specifiers
 
 
-def _clause_key(version: str) -> tuple[int, ...] | None:
-    """Comparable release tuple for a clause version, or None if it has none."""
+def _numeric_parts(version: str) -> list[int] | None:
+    """Raw numeric release components of a clause version, or None."""
     match = re.match(r"\d+(?:\.\d+)*", version)
     if match is None:
         return None
-    return _release_key(match.group(0))
+    return [int(part) for part in match.group(0).split(".")]
+
+
+def _bump_last(parts: list[int]) -> tuple[int, ...]:
+    """Exclusive upper bound of a prefix pin: `12.*` stops at 13, `12.3.*` at 12.4."""
+    return tuple(parts[:-1] + [parts[-1] + 1])
+
+
+def _tighten_lower(
+    current: tuple[tuple[int, ...], bool] | None, key: tuple[int, ...], exclusive: bool
+) -> tuple[tuple[int, ...], bool]:
+    """Keep the strongest lower bound; a `(key, exclusive)` pair with the flag set."""
+    if current is None or key > current[0] or (key == current[0] and exclusive and not current[1]):
+        return (key, exclusive)
+    return current
+
+
+def _tighten_upper(
+    current: tuple[tuple[int, ...], bool] | None, key: tuple[int, ...], exclusive: bool
+) -> tuple[tuple[int, ...], bool]:
+    """Keep the strongest upper bound (lowest key, exclusive winning a tie)."""
+    if current is None or key < current[0] or (key == current[0] and exclusive and not current[1]):
+        return (key, exclusive)
+    return current
 
 
 def _specifier_errors(specifier: str) -> list[str]:
+    """Reasons a pillow specifier fails the guard.
+
+    A clause's `==X`/`==X.*` pin is an interval (`[X, X]` / `[X, next(X))`), not
+    a floor: rejecting every clause that mentions a sub-13 release on its own is
+    not enough, because a pin also caps the range and can leave a specifier that
+    admits no version at all (`>=13,==12.*`).
+    """
     errors: list[str] = []
-    lowers: list[tuple[int, ...]] = []
+    # Per-clause lower comparators: `>=X`/`>X` floor the range at X and
+    # `~=X.Y` means `>=X.Y, ==X.*`, so a single lax lower comparator beside a
+    # strict one must still fail.
+    floors: list[tuple[int, ...]] = []
+    lower: tuple[tuple[int, ...], bool] | None = None
+    upper: tuple[tuple[int, ...], bool] | None = None
+    excluded: list[tuple[int, ...]] = []
     for operator, version in _CLAUSE_RE.findall(specifier):
+        wildcard = version.endswith(_WILDCARD_SUFFIX)
+        raw = version[: -len(_WILDCARD_SUFFIX)] if wildcard else version
+        parts = _numeric_parts(raw)
         if operator == "!=":
-            # Excluding one release never raises the floor above it.
+            # An exclusion never raises the floor, but excluding the one release
+            # an exact pin admits empties the specifier.
+            if parts is not None and not wildcard:
+                excluded.append(_release_key(".".join(str(part) for part in parts)))
             continue
+        if parts is None:
+            continue
+        key = _release_key(".".join(str(part) for part in parts))
         if operator in (">=", ">", "~="):
-            # `>=X`/`>X` floor the range at X; `~=X.Y` means `>=X.Y, ==X.*`, so
-            # its floor is X.Y too.
-            key = _clause_key(version)
-            if key is not None:
-                lowers.append(key)
+            floors.append(key)
+            lower = _tighten_lower(lower, key, operator == ">")
+            if operator == "~=" and len(parts) > 1:
+                upper = _tighten_upper(upper, _bump_last(parts[:-1]), True)
         elif operator in ("==", "==="):
-            # `==X` or `==X.*` pins to X, which excludes everything below X.
-            raw = version[: -len(_WILDCARD_SUFFIX)] if version.endswith(_WILDCARD_SUFFIX) else version
-            key = _clause_key(raw)
-            if key is not None:
-                lowers.append(key)
-        elif operator in ("<", "<="):
-            key = _clause_key(version)
-            if key is None:
-                continue
-            inclusive = operator == "<="
-            # An exclusive upper bound must sit strictly above 13.0.0 to admit it;
-            # an inclusive one (`<=13.0.0`) admits 13.0.0 as long as it is not lower.
-            if key < MIN_KEY or (key == MIN_KEY and not inclusive):
-                errors.append(f"pillow specifier {specifier!r} does not admit 13.0.0")
-    if not lowers or any(lower < MIN_KEY for lower in lowers):
+            lower = _tighten_lower(lower, key, False)
+            if wildcard:
+                upper = _tighten_upper(upper, _bump_last(parts), True)
+            else:
+                upper = _tighten_upper(upper, key, False)
+        else:  # `<`, `<=`
+            upper = _tighten_upper(upper, key, operator == "<")
+    exhausted = lower is not None and upper is not None and (
+        lower[0] > upper[0]
+        or (
+            lower[0] == upper[0]
+            and (lower[1] or upper[1] or lower[0] in excluded)
+        )
+    )
+    # An exclusive upper bound must sit strictly above 13.0.0 to admit it; an
+    # inclusive one (`<=13.0.0`) admits 13.0.0 as long as it is not lower.
+    if exhausted or (
+        upper is not None and (upper[0] < MIN_KEY or (upper[0] == MIN_KEY and upper[1]))
+    ):
+        errors.append(f"pillow specifier {specifier!r} does not admit 13.0.0")
+    if (
+        lower is None
+        or lower[0] < MIN_KEY
+        or any(floor < MIN_KEY for floor in floors)
+    ):
         errors.append(f"pillow specifier {specifier!r} does not exclude <13.0.0")
     return errors
 
