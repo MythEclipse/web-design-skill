@@ -32,6 +32,20 @@ def _with_pillow_specifier(text: str, specifier: str) -> str:
     return updated
 
 
+_PILLOW_SPEC_ENTRY_RE = re.compile(
+    r'\{ name = "pillow"[^{}\n]*?specifier = "[^"]*"[^{}\n]*\}'
+)
+
+
+def _with_pillow_spec_entries(text: str, *entries: str) -> str:
+    """Replace the pillow requires-dist entry without assuming its exact text."""
+    match = _PILLOW_SPEC_ENTRY_RE.search(text)
+    if match is None:
+        raise AssertionError("fixture lock must carry a pillow specifier entry")
+    replacement = ",\n    ".join(entries)
+    return text[: match.start()] + replacement + text[match.end() :]
+
+
 class VisionLockfilePinTests(unittest.TestCase):
     def test_vision_lockfile_pins_expected_setuptools_version(self) -> None:
         data = tomllib.loads(LOCKFILE.read_text(encoding="utf-8"))
@@ -119,11 +133,11 @@ class VisionLockfilePinTests(unittest.TestCase):
     def test_pillow_guard_reads_a_marker_bearing_specifier(self) -> None:
         """uv writes `marker = ...` before `specifier`; the guard must still find it."""
         guard = _load_pillow_guard()
-        text = LOCKFILE.read_text(encoding="utf-8").replace(
-            '{ name = "pillow", specifier = ">=13,<14" }',
+        text = _with_pillow_spec_entries(
+            LOCKFILE.read_text(encoding="utf-8"),
             '{ name = "pillow", marker = "sys_platform == \'linux\'", specifier = ">=11,<14" }',
         )
-        self.assertIn("marker = \"sys_platform", text, "fixture lock must carry a marker")
+        self.assertIn('marker = "sys_platform', text, "fixture lock must carry a marker")
         errors = guard.check(text)
         self.assertTrue(
             any("does not exclude <13.0.0" in error for error in errors),
@@ -133,16 +147,30 @@ class VisionLockfilePinTests(unittest.TestCase):
     def test_pillow_guard_checks_every_marker_branch(self) -> None:
         """A rolled-back branch must fail even when another branch is still >=13."""
         guard = _load_pillow_guard()
-        text = LOCKFILE.read_text(encoding="utf-8").replace(
+        text = _with_pillow_spec_entries(
+            LOCKFILE.read_text(encoding="utf-8"),
             '{ name = "pillow", specifier = ">=13,<14" }',
-            '{ name = "pillow", specifier = ">=13,<14" },\n'
-            '    { name = "pillow", marker = "sys_platform == \'win32\'", specifier = ">=11,<14" }',
+            '{ name = "pillow", marker = "sys_platform == \'win32\'", specifier = ">=11,<14" }',
         )
         errors = guard.check(text)
         self.assertTrue(
             any("does not exclude <13.0.0" in error for error in errors),
             errors,
         )
+
+    def test_pillow_guard_rejects_a_second_excluding_upper_bound(self) -> None:
+        """`>=13,<14,<12` still excludes 13.0.0; every upper bound must be checked."""
+        guard = _load_pillow_guard()
+        text = _with_pillow_specifier(LOCKFILE.read_text(encoding="utf-8"), ">=13,<14,<12")
+        errors = guard.check(text)
+        self.assertTrue(any("does not admit 13.0.0" in error for error in errors), errors)
+
+    def test_pillow_guard_rejects_a_second_lower_bound_below_the_minimum(self) -> None:
+        """`>=13,>=11` keeps a lower comparator below 13.0.0; the guard must check it."""
+        guard = _load_pillow_guard()
+        text = _with_pillow_specifier(LOCKFILE.read_text(encoding="utf-8"), ">=13,>=11")
+        errors = guard.check(text)
+        self.assertTrue(any("does not exclude <13.0.0" in error for error in errors), errors)
 
     def test_pillow_guard_accepts_a_four_part_upper_bound(self) -> None:
         """`<13.0.0.1` admits 13.0.0; truncating it to 13.0.0 would mis-flag it."""

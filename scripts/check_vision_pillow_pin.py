@@ -71,11 +71,11 @@ def pillow_specifiers(text: str) -> list[str]:
 
 def _specifier_errors(specifier: str) -> list[str]:
     errors: list[str] = []
-    lower = _LOWER_RE.search(specifier)
-    upper = _UPPER_RE.search(specifier)
-    if lower is None or _release_key(lower.group(1)) < MIN_KEY:
+    lowers = [match.group(1) for match in _LOWER_RE.finditer(specifier)]
+    uppers = list(_UPPER_RE.finditer(specifier))
+    if not lowers or any(_release_key(lower) < MIN_KEY for lower in lowers):
         errors.append(f"pillow specifier {specifier!r} does not exclude <13.0.0")
-    if upper is not None:
+    for upper in uppers:
         inclusive = upper.group(1) == "="
         bound = _release_key(upper.group(2))
         # An exclusive upper bound must sit strictly above 13.0.0 to admit it;
