@@ -51,21 +51,45 @@ RELEASE_AND_SUFFIX = re.compile(r"^(\d+(?:\.\d+)*)(.*)$")
 PRE_RELEASE_MARKERS = ("a", "b", "c", "rc", "alpha", "beta", "pre", "dev")
 
 
-def version_tuple(version: str) -> tuple[tuple[int, ...], int]:
+def version_tuple(version: str) -> tuple[tuple[int, ...], int, int]:
     """Turn a dotted release string into an orderable key, handling pre-releases.
 
     The release numbers are nested with a finality marker so that a pre-release of
     the floor version (e.g. ``2.8.0rc1`` or ``2.8.0.dev0``) sorts below ``2.8.0``,
     while a pre-release of a newer version (e.g. ``2.8.1.dev0``) still sorts above.
+
+    A PEP 440 local segment (``2.8.0+cpu``) is split off before pre-release
+    detection so its ``a``/``b``/``c`` prefix is not mistaken for a pre-release
+    marker, and is ordered above the matching plain release (``2.8.0+cpu > 2.8.0``).
     """
     match = RELEASE_AND_SUFFIX.match(version.strip())
     if match is None:
-        return ((), 0)
+        return ((), 0, 0)
     release, suffix = match.groups()
+    public, plus, local = suffix.partition("+")
     parts = tuple(int(part) for part in release.split("."))
-    suffix = suffix.lstrip(".-_+").lower()
+    suffix = public.lstrip(".-_").lower()
     is_pre_release = suffix.startswith(PRE_RELEASE_MARKERS)
-    return (parts, 0 if is_pre_release else 1)
+    return (parts, 0 if is_pre_release else 1, 1 if plus and local else 0)
+
+
+def imported_top_level_modules(paths: list[Path]) -> set[str]:
+    imported: set[str] = set()
+    for path in paths:
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                imported.update(alias.name.split(".")[0] for alias in node.names)
+            elif isinstance(node, ast.ImportFrom) and node.module:
+                imported.add(node.module.split(".")[0])
+    return imported
+
+
+VISION_TOOLING_SOURCES = (
+    Path(__file__).resolve(),
+    MODULE_PATH,
+    *sorted((ROOT.parent / "integrations" / "vision").glob("*.py")),
+)
 
 
 class OptionalVisionToolingTests(unittest.TestCase):
@@ -141,6 +165,18 @@ class OptionalVisionToolingTests(unittest.TestCase):
                 f"{candidate} predates the 2.8.0 final release and must not satisfy the security floor",
             )
 
+    def test_local_version_of_minimum_satisfies_the_floor(self) -> None:
+        minimum = version_tuple("2.8.0")
+        for candidate in ("2.8.0+cpu", "2.8.0+cu118", "2.8.0.post1+cpu"):
+            self.assertGreaterEqual(
+                version_tuple(candidate),
+                minimum,
+                f"{candidate} is the 2.8.0 release with a local identifier and must satisfy the floor",
+            )
+        self.assertGreater(version_tuple("2.8.0+cpu"), minimum, "2.8.0+cpu sorts above 2.8.0")
+        for rejected in ("2.7.9+cpu", "2.8.0rc1+cpu", "2.8.0.dev0+cuda"):
+            self.assertLess(version_tuple(rejected), minimum, rejected)
+
     def test_lockfile_reader_ignores_other_packages_and_top_level_version(self) -> None:
         lock_text = "\n".join(
             (
@@ -168,14 +204,22 @@ class OptionalVisionToolingTests(unittest.TestCase):
         self.assertEqual(locked_package_versions(lock_text, "2.34.2"), [])
 
     def test_optional_vision_tooling_avoids_python_311_only_modules(self) -> None:
-        tree = ast.parse(Path(__file__).read_text(encoding="utf-8"))
-        imported: set[str] = set()
-        for node in ast.walk(tree):
-            if isinstance(node, ast.Import):
-                imported.update(alias.name.split(".")[0] for alias in node.names)
-            elif isinstance(node, ast.ImportFrom) and node.module:
-                imported.add(node.module.split(".")[0])
+        self.assertIn(MODULE_PATH, VISION_TOOLING_SOURCES)
+        self.assertIn(
+            ROOT.parent / "integrations" / "vision" / "reference_vision.py",
+            VISION_TOOLING_SOURCES,
+        )
+        imported = imported_top_level_modules(list(VISION_TOOLING_SOURCES))
         self.assertEqual(imported & {"tomllib", "tomli"}, set())
+
+    def test_module_scan_detects_a_python_311_only_import(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            suspect = Path(directory) / "adapter.py"
+            suspect.write_text("import tomllib\n", encoding="utf-8")
+            self.assertEqual(
+                imported_top_level_modules([suspect]) & {"tomllib", "tomli"},
+                {"tomllib"},
+            )
 
 
 if __name__ == "__main__":
