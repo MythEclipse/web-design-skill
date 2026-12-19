@@ -332,14 +332,19 @@ def _specifier_errors(specifier: str) -> list[str]:
             continue
         if operator == "===":
             # PEP 440 arbitrary equality compares the raw version string, so
-            # `===13.0` admits only the literal "13.0" and not the 13.0.0
-            # release uv resolves; it does not pin the fix even though its
-            # parsed release key equals MIN_KEY.
-            if parsed is None:
+            # `===13.0.0-post999` is a literal that never matches the canonical
+            # `13.0.0` release a resolver would pin, even when its parsed
+            # release sorts at or above the floor. Only the fixed release's own
+            # text satisfies the floor; any other literal admits a different
+            # version (or none) and must fail closed instead of reaching the
+            # range check.
+            if version.lower() != _MIN_VERSION_TEXT:
                 errors.append(f"pillow specifier {specifier!r} does not admit 13.0.0")
                 continue
-            if _release_parts_key(*parsed) == MIN_KEY and version.lower() != _MIN_VERSION_TEXT:
-                errors.append(f"pillow specifier {specifier!r} does not admit 13.0.0")
+            key = MIN_KEY
+            lower = _tighten_lower(lower, key, False)
+            upper = _tighten_upper(upper, key, False)
+            continue
         if parsed is None:
             # A version the parser cannot read could hide a bound of its own.
             errors.append(f"pillow specifier {specifier!r} has an unreadable clause {clause!r}")

@@ -678,14 +678,16 @@ class VisionLockfilePinTests(unittest.TestCase):
 
         PEP 440 arbitrary equality does not normalize, so `===13.0` never
         admits the 13.0.0 release uv would resolve; only the fixed release's
-        own text pins it, while a post release literal stays above the fix.
+        own text pins it. A post-release or patch literal such as
+        `===13.0.0-post999` also pins a different literal, so it never admits
+        13.0.0 either and must fail closed.
         """
         guard = _load_pillow_guard()
-        for specifier in ("===13.0.0", "===13.0.0.post1", "===13.0.1"):
+        for specifier in ("===13.0.0",):
             with self.subTest(specifier=specifier):
                 text = _with_pillow_specifier(LOCKFILE.read_text(encoding="utf-8"), specifier)
                 self.assertEqual(guard.check(text), [])
-        for specifier in ("===13.0", "===13", "===13.0.0rc1"):
+        for specifier in ("===13.0", "===13", "===13.0.0rc1", "===13.0.0.post1", "===13.0.1", "===13.0.0-post999"):
             with self.subTest(specifier=specifier):
                 text = _with_pillow_specifier(LOCKFILE.read_text(encoding="utf-8"), specifier)
                 errors = guard.check(text)
