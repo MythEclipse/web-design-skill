@@ -240,11 +240,58 @@ def _top_level_specifier(entry: str) -> str | None:
     return None
 
 
+def _pillow_entry_has_name(entry: str) -> bool:
+    """Whether `entry` carries a top-level `name = "pillow"` key, in any position.
+
+    Walks the entry tracking brace depth and string state so a `name = "pillow"`
+    nested inside an object value (for example `source = { name = "pillow" }`)
+    is never mistaken for the entry's own top-level key. Only a `{` or `,` at
+    depth 1, outside any string, can introduce the entry's own `name`.
+    """
+    depth = 0
+    in_string = False
+    escaped = False
+    index = 0
+    while index < len(entry):
+        char = entry[index]
+        if in_string:
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == '"':
+                in_string = False
+            index += 1
+            continue
+        if char == '"':
+            in_string = True
+            index += 1
+            continue
+        if char == "{":
+            depth += 1
+            if depth == 1:
+                # Right after the opening brace: `name = "pillow"` may be first.
+                if re.match(r'\s*name\s*=\s*"pillow"', entry[index + 1 :]):
+                    return True
+            index += 1
+            continue
+        if char == "}":
+            depth -= 1
+            index += 1
+            continue
+        if depth == 1 and char == ",":
+            # After a top-level comma: `name = "pillow"` may follow any key.
+            if re.match(r'\s*name\s*=\s*"pillow"', entry[index + 1 :]):
+                return True
+        index += 1
+    return False
+
+
 def pillow_specifiers(text: str) -> list[str]:
     """Every pillow requires-dist specifier in the lock (one per marker branch)."""
     specifiers: list[str] = []
     for entry in _braced_objects(text):
-        if not _PILLOW_ENTRY_HEAD_RE.match(entry):
+        if not _pillow_entry_has_name(entry):
             continue
         specifier = _top_level_specifier(entry)
         if specifier is not None:
@@ -325,8 +372,10 @@ def _specifier_errors(specifier: str) -> list[str]:
         parsed = _clause_version(raw)
         if operator == "!=":
             # An exclusion never raises the floor, but excluding the one release
-            # an exact pin admits empties the specifier.
-            if parsed is not None and not wildcard:
+            # an exact pin admits empties the specifier. A wildcard exclusion
+            # (`!=13.*`) still excludes every version in that prefix, so it must
+            # be recorded just like a pinned exclusion.
+            if parsed is not None:
                 excluded.append(_release_parts_key(*parsed))
             continue
         if operator == "===":

@@ -3,9 +3,10 @@
 # every routing-table reference exists, examples catalog matches the studies,
 # and the helper scripts parse.
 set -euo pipefail
-cd "$(dirname "$0")/.."
 
 skill=skills/web-design
+script_dir="$(cd "$(dirname "$0")" && pwd)"
+cd "$script_dir/.."
 fail=0
 bad() { printf 'FAIL: %s\n' "$*" >&2; fail=1; }
 note() { printf '%s\n' "$*"; }
@@ -143,7 +144,7 @@ PY
 # exclude every release below 13.0.0 — a future lower-bound rollback in
 # pyproject.toml would otherwise re-resolve onto a vulnerable pillow while the
 # pin check silently passed. The upper bound may stay open or sit above 13.0.0.
-python3 scripts/check_vision_pillow_pin.py "$vision_lock" || bad "vision uv.lock pillow is not pinned to >=13.0.0"
+python3 "$script_dir/check_vision_pillow_pin.py" "$vision_lock" || bad "vision uv.lock pillow is not pinned to >=13.0.0"
 # Run the guard's own regression tests here too: the lockfile-version test in
 # forge/tests is the only other place the pin is asserted, and nothing else in
 # this repo's verify path executes it. Without this the guard could regress

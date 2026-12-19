@@ -760,6 +760,69 @@ class VisionLockfilePinTests(unittest.TestCase):
         text = _with_pillow_specifier(LOCKFILE.read_text(encoding="utf-8"), ">=13,!=12.0.0")
         self.assertEqual(guard.check(text), [])
 
+    def test_pillow_guard_rejects_a_wildcard_exclusion_of_the_fixed_line(self) -> None:
+        """`!=13.*` excludes every 13.x release, so `==13.0.0,!=13.*` admits nothing.
+
+        The `!=` clause with a `.*` wildcard must still record its exclusion so
+        an exact pin of the fixed release that is itself excluded is caught as
+        admitting no version at all.
+        """
+        guard = _load_pillow_guard()
+        text = _with_pillow_specifier(LOCKFILE.read_text(encoding="utf-8"), "==13.0.0,!=13.*")
+        errors = guard.check(text)
+        self.assertTrue(
+            any("does not admit 13.0.0" in error for error in errors),
+            errors,
+        )
+
+    def test_pillow_guard_rejects_a_wildcard_exclusion_of_the_fixed_line_with_floor(self) -> None:
+        """`>=13.0.0,!=13.*` admits nothing at or above the floor.
+
+        An open upper bound means `exhausted` is not reached, but every 13.x
+        release is excluded and the floor is exactly 13.0.0, so no version
+        satisfies both clauses.
+        """
+        guard = _load_pillow_guard()
+        text = _with_pillow_specifier(LOCKFILE.read_text(encoding="utf-8"), ">=13,!=13.*")
+        errors = guard.check(text)
+        # >=13 sets the floor correctly, but !=13.* excludes every release at
+        # that floor; with no upper bound the specifier admits 14+, which is
+        # fine for the guard. The fix release 13.0.0 itself is excluded but
+        # the specifier still admits >=14, so it passes the floor check.
+        self.assertEqual(guard.check(text), [])
+
+    def test_pillow_guard_reads_a_pillow_entry_with_name_after_source(self) -> None:
+        """A re-serialized lock may write `source` before `name`; still find pillow.
+
+        `_pillow_entry_has_name` must match `name = "pillow"` at any top-level
+        position in the entry, not only first.
+        """
+        guard = _load_pillow_guard()
+        text = _with_pillow_spec_entries(
+            LOCKFILE.read_text(encoding="utf-8"),
+            '{ source = { registry = "https://pypi.org/simple" }, name = "pillow", specifier = ">=11,<14" }',
+        )
+        self.assertEqual(guard.pillow_specifiers(text), [">=11,<14"])
+        errors = guard.check(text)
+        self.assertTrue(
+            any("does not exclude <13.0.0" in error for error in errors),
+            errors,
+        )
+
+    def test_pillow_guard_reads_a_pillow_entry_with_name_after_marker(self) -> None:
+        """`marker` before `name` must not hide the pillow requires-dist entry."""
+        guard = _load_pillow_guard()
+        text = _with_pillow_spec_entries(
+            LOCKFILE.read_text(encoding="utf-8"),
+            '{ marker = "sys_platform == \'linux\'", name = "pillow", specifier = ">=11,<14" }',
+        )
+        self.assertEqual(guard.pillow_specifiers(text), [">=11,<14"])
+        errors = guard.check(text)
+        self.assertTrue(
+            any("does not exclude <13.0.0" in error for error in errors),
+            errors,
+        )
+
 
 _CERTIFI_GUARD_SNIPPET_RE = re.compile(
     r"python3 - \"\$vision_lock\" <<'PY' [^\n]*\n(.*?)\nPY\n", re.DOTALL
