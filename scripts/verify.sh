@@ -120,10 +120,12 @@ fi
 python3 - "$vision_lock" <<'PY' || bad "vision uv.lock certifi is not pinned to 2026.10.18"
 import re, sys
 text = open(sys.argv[1]).read()
-certifi = None
+certifi = []
 # Match a whole `[[package]]` block and read its top-level keys, so a
 # re-serialized lockfile with `version` before `name` (or extra keys between
-# them) is still understood.
+# them) is still understood. Every certifi block is inspected (not just the
+# first), so a stale block cannot hide behind a pinned one, and a block with
+# no top-level `version` key is skipped rather than shadowing a later block.
 for block in re.finditer(r'(?ms)^\[\[package\]\][ \t]*\n(.*?)(?=^\[|\Z)', text):
     body = block.group(1)
     name = re.search(r'(?m)^name = "([^"]+)"', body)
@@ -131,10 +133,9 @@ for block in re.finditer(r'(?ms)^\[\[package\]\][ \t]*\n(.*?)(?=^\[|\Z)', text):
         continue
     version = re.search(r'(?m)^version = "([^"]+)"', body)
     if version is not None:
-        certifi = version.group(1)
-        break
-if certifi != "2026.10.18":
-    print(f"certifi locked at {certifi!r}, expected 2026.10.18", file=sys.stderr)
+        certifi.append(version.group(1))
+if not certifi or any(v != "2026.10.18" for v in certifi):
+    print(f"certifi locked at {certifi or None!r}, expected 2026.10.18", file=sys.stderr)
     sys.exit(1)
 PY
 # The pillow security bump (GHSA-p4wg-p73j-c528 and friends) must stay locked

@@ -625,6 +625,29 @@ class VisionCertifiLockfilePinTests(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertIn("2026.10.18", result.stderr)
 
+    def test_certifi_guard_rejects_a_stale_block_behind_the_pinned_one(self) -> None:
+        """Every certifi block is inspected; a stale second block must not hide.
+
+        uv can emit more than one `[[package]]` block for a name (a marker
+        split), so stopping at the first pinned block would accept a lock that
+        still resolves a stale certifi alongside it.
+        """
+        result = _run_certifi_guard(
+            '[[package]]\nname = "certifi"\nversion = "2026.10.18"\n\n'
+            '[[package]]\nname = "certifi"\nversion = "2025.11.12"\n'
+        )
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("2025.11.12", result.stderr)
+
+    def test_certifi_guard_rejects_only_versionless_certifi_blocks(self) -> None:
+        """No certifi block carries a `version` key, so the pin is unverified."""
+        result = _run_certifi_guard(
+            '[[package]]\nname = "certifi"\n\n'
+            '[[package]]\nname = "certifi"\nsource = { registry = "https://pypi.org/simple" }\n'
+        )
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("None", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()
