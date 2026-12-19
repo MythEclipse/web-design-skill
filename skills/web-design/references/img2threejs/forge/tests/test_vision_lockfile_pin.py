@@ -368,6 +368,30 @@ class VisionLockfilePinTests(unittest.TestCase):
         self.assertEqual(guard.pillow_specifiers(text), [">=13,<14"])
         self.assertEqual(guard.check(text), [])
 
+    def test_pillow_guard_ignores_a_nested_objects_specifier_key(self) -> None:
+        """A nested `specifier` must not shadow the entry's own top-level one."""
+        guard = _load_pillow_guard()
+        text = _with_pillow_spec_entries(
+            LOCKFILE.read_text(encoding="utf-8"),
+            '{ name = "pillow", source = { specifier = ">=11,<14" }, specifier = ">=13,<14" }',
+        )
+        self.assertEqual(guard.pillow_specifiers(text), [">=13,<14"])
+        self.assertEqual(guard.check(text), [])
+
+    def test_pillow_guard_rejects_a_nested_specifier_hiding_a_rollback(self) -> None:
+        """A nested `specifier` must not mask the entry's own rolled-back specifier."""
+        guard = _load_pillow_guard()
+        text = _with_pillow_spec_entries(
+            LOCKFILE.read_text(encoding="utf-8"),
+            '{ name = "pillow", source = { specifier = ">=13,<14" }, specifier = ">=11,<14" }',
+        )
+        self.assertEqual(guard.pillow_specifiers(text), [">=11,<14"])
+        errors = guard.check(text)
+        self.assertTrue(
+            any("does not exclude <13.0.0" in error for error in errors),
+            errors,
+        )
+
     def test_pillow_guard_accepts_a_stricter_lower_bound_above_the_minimum(self) -> None:
         """A floor above 13.0.0 admits only fixed releases; it must not be rejected."""
         guard = _load_pillow_guard()

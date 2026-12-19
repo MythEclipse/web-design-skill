@@ -48,7 +48,9 @@ _PACKAGE_VERSION_RE = re.compile(r'(?m)^version = "([^"]+)"')
 _PILLOW_ENTRY_HEAD_RE = re.compile(r'\{\s*name = "pillow"\s*[,}]')
 # Anchor to the entry's own top-level `specifier` key: a comma or the opening
 # brace must precede it, so a similarly suffixed field (or one nested inside
-# another value) is not mistaken for the specifier.
+# another value) is not mistaken for the specifier. Regex alone cannot tell a
+# nested object's key from the top-level one, so nested `{...}` contents are
+# masked out by `_top_level_specifier` before this runs.
 _SPECIFIER_RE = re.compile(r'[{,]\s*specifier = "([^"]+)"')
 # A specifier is a comma-separated list of PEP 440 clauses. Parse every clause
 # as an operator/version pair instead of matching bare numbers, so operators
@@ -142,15 +144,60 @@ def _braced_objects(text: str) -> Iterator[str]:
             yield text[stack.pop() : index + 1]
 
 
+def _mask_nested_objects(entry: str) -> str:
+    """Return `entry` with everything inside nested `{...}` objects blanked out.
+
+    The entry's own braces and top-level strings stay intact, so a match span
+    in the masked text lines up with the original. Quoted braces are ignored.
+    """
+    chars = list(entry)
+    depth = 0
+    in_string = False
+    escaped = False
+    for index, char in enumerate(chars):
+        if in_string:
+            if depth > 1:
+                chars[index] = " "
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == '"':
+                in_string = False
+            continue
+        if char == '"':
+            in_string = True
+            continue
+        if char == "{":
+            depth += 1
+            if depth > 1:
+                chars[index] = " "
+            continue
+        if char == "}":
+            if depth > 1:
+                chars[index] = " "
+            depth -= 1
+            continue
+        if depth > 1:
+            chars[index] = " "
+    return "".join(chars)
+
+
+def _top_level_specifier(entry: str) -> str | None:
+    """The value of `entry`'s own top-level `specifier` key, if it has one."""
+    match = _SPECIFIER_RE.search(_mask_nested_objects(entry))
+    return match.group(1) if match else None
+
+
 def pillow_specifiers(text: str) -> list[str]:
     """Every pillow requires-dist specifier in the lock (one per marker branch)."""
     specifiers: list[str] = []
     for entry in _braced_objects(text):
         if not _PILLOW_ENTRY_HEAD_RE.match(entry):
             continue
-        match = _SPECIFIER_RE.search(entry)
-        if match:
-            specifiers.append(match.group(1))
+        specifier = _top_level_specifier(entry)
+        if specifier is not None:
+            specifiers.append(specifier)
     return specifiers
 
 
