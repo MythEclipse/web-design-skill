@@ -156,7 +156,7 @@ python3 - "$skill/references/img2threejs/forge/tests" <<'PY' || bad "vision pill
 import sys, unittest
 
 loader = unittest.TestLoader()
-suite = loader.discover(sys.argv[1], pattern="test_vision_lockfile_pin.py")
+suite = loader.discover(sys.argv[1], pattern="test_vision_lockfile_pin*.py")
 if suite.countTestCases() == 0:
     print(f"no vision pillow guard tests discovered under {sys.argv[1]}", file=sys.stderr)
     sys.exit(1)

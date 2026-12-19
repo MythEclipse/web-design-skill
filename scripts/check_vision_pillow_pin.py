@@ -148,6 +148,21 @@ def _release_key(version: str) -> _VersionKey:
 MIN_KEY: _VersionKey = _release_key(_MIN_VERSION_TEXT)
 
 
+def _package_block_spans(text: str) -> list[tuple[int, int]]:
+    """Return [(start, end), ...] spans of every `[[package]]` block in `text`.
+
+    Used to distinguish requires-dist entries (outside `[[package]]` blocks)
+    from `dependencies` entries (inside them): only the former are the
+    project's own pillow requirement and must carry a `specifier`.
+    """
+    return [(match.start(), match.end()) for match in _PACKAGE_BLOCK_RE.finditer(text)]
+
+
+def _is_inside_span(position: int, spans: list[tuple[int, int]]) -> bool:
+    """Whether `position` falls within any of `spans`."""
+    return any(start <= position < end for start, end in spans)
+
+
 def locked_pillows(text: str) -> list[str]:
     """Every locked pillow version in the lock.
 
@@ -194,6 +209,22 @@ def _braced_objects(text: str) -> Iterator[str]:
             stack.append(index)
         elif char == "}" and stack:
             yield text[stack.pop() : index + 1]
+
+
+def _braced_objects_with_positions(text: str) -> Iterator[tuple[str, int, int]]:
+    """Yield `(entry_text, start, end)` for every brace-balanced `{...}` object.
+
+    The start/end positions let callers tell whether an entry sits inside a
+    `[[package]]` block (a `dependencies` entry) or at top level (a
+    `requires-dist` entry that must carry a `specifier`).
+    """
+    stack: list[int] = []
+    for index, char in enumerate(text):
+        if char == "{":
+            stack.append(index)
+        elif char == "}" and stack:
+            start = stack.pop()
+            yield text[start : index + 1], start, index + 1
 
 
 
@@ -454,6 +485,23 @@ def check(text: str) -> list[str]:
     specifiers = pillow_specifiers(text)
     if not specifiers:
         return errors + ["pillow requires-dist specifier missing from vision uv.lock"]
+    # Fail closed when a pillow requires-dist entry omits its specifier: uv can
+    # split one requirement across marker branches, and a branch that names
+    # pillow but carries no `specifier` admits every version, including
+    # vulnerable releases below 13.0.0. Only entries outside `[[package]]`
+    # blocks count — those inside are `dependencies` of other packages, not
+    # the project's own requires-dist entry for pillow.
+    package_spans = _package_block_spans(text)
+    for entry, start, _end in _braced_objects_with_positions(text):
+        if not _pillow_entry_has_name(entry):
+            continue
+        if _top_level_specifier(entry) is None and not _is_inside_span(
+            start, package_spans
+        ):
+            errors.append(
+                "pillow requires-dist entry lacks a specifier in vision uv.lock"
+            )
+            break
     for specifier in specifiers:
         errors.extend(_specifier_errors(specifier))
     return errors

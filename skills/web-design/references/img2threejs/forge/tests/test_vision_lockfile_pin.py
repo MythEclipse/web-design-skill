@@ -537,6 +537,28 @@ class VisionLockfilePinTests(unittest.TestCase):
             errors,
         )
 
+    def test_pillow_guard_rejects_a_requires_dist_entry_without_a_specifier(
+        self,
+    ) -> None:
+        """A pillow requires-dist entry with no `specifier` must fail closed.
+
+        uv can split one requirement across marker branches; a branch that
+        names `pillow` but omits `specifier` admits every version, including
+        vulnerable releases below 13.0.0. The guard must reject the lock even
+        when another branch still carries a valid `>=13,<14` specifier.
+        """
+        guard = _load_pillow_guard()
+        text = _with_pillow_spec_entries(
+            LOCKFILE.read_text(encoding="utf-8"),
+            '{ name = "pillow", specifier = ">=13,<14" }',
+            '{ name = "pillow" }',
+        )
+        errors = guard.check(text)
+        self.assertTrue(
+            any("lacks a specifier" in error for error in errors),
+            errors,
+        )
+
     def test_pillow_guard_checks_every_marker_branch(self) -> None:
         """A rolled-back branch must fail even when another branch is still >=13."""
         guard = _load_pillow_guard()
