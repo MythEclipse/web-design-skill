@@ -57,8 +57,14 @@ _SPECIFIER_RE = re.compile(r'[{,]\s*specifier = "([^"]+)"')
 # that read differently still classify correctly: `==13.0.0`, `==13.*` and
 # `~=13.0` all exclude <13.0.0, while their <13 counterparts must not slip
 # through, and `!=12.0.0` is an exclusion rather than a lower bound.
-_CLAUSE_RE = re.compile(r"(===|==|!=|~=|<=|>=|<|>)\s*([^\s,]+)")
+# Each comma-separated clause must be consumed whole (operator, optional space,
+# version) so a clause the parser cannot read is reported instead of dropped:
+# a dropped clause could be the lower bound that rules a rollback out.
+_CLAUSE_RE = re.compile(r"^(===|==|!=|~=|<=|>=|<|>)\s*(\S+)$")
 _WILDCARD_SUFFIX = ".*"
+# `===` compares version strings literally (PEP 440 arbitrary equality), so the
+# only literal that admits the fixed release is the release's own text.
+_MIN_VERSION_TEXT = ".".join(str(part) for part in MIN_PILLOW)
 
 
 def _version_stage(suffix: str) -> int:
@@ -105,7 +111,7 @@ def _release_key(version: str) -> _VersionKey:
     return _release_parts_key(epoch, parts, stage)
 
 
-MIN_KEY: _VersionKey = _release_key(".".join(str(part) for part in MIN_PILLOW))
+MIN_KEY: _VersionKey = _release_key(_MIN_VERSION_TEXT)
 
 
 def locked_pillows(text: str) -> list[str]:
@@ -251,8 +257,27 @@ def _specifier_errors(specifier: str) -> list[str]:
     lower: tuple[_VersionKey, bool] | None = None
     upper: tuple[_VersionKey, bool] | None = None
     excluded: list[_VersionKey] = []
-    for operator, version in _CLAUSE_RE.findall(specifier):
-        wildcard = version.endswith(_WILDCARD_SUFFIX)
+    for clause in specifier.split(","):
+        clause = clause.strip()
+        if not clause:
+            continue
+        match = _CLAUSE_RE.match(clause)
+        if match is None:
+            # Fail closed: a clause the parser cannot read could be the lower
+            # bound that rules a vulnerable release out, so it must not be
+            # treated as absent.
+            errors.append(f"pillow specifier {specifier!r} has an unrecognised clause {clause!r}")
+            continue
+        operator, version = match.groups()
+        wildcard = operator in ("==", "!=") and version.endswith(_WILDCARD_SUFFIX)
+        if version.endswith(_WILDCARD_SUFFIX) and not wildcard and operator != "===":
+            # PEP 440 allows a `.*` suffix only on `==` / `!=` (for `===` the
+            # suffix is part of the literal string). Silently dropping it would
+            # read `>=13.*` as `>=13`, accepting a clause no resolver produces.
+            errors.append(
+                f"pillow specifier {specifier!r} has an unsupported wildcard clause {clause!r}"
+            )
+            continue
         raw = version[: -len(_WILDCARD_SUFFIX)] if wildcard else version
         parsed = _clause_version(raw)
         if operator == "!=":
@@ -261,7 +286,19 @@ def _specifier_errors(specifier: str) -> list[str]:
             if parsed is not None and not wildcard:
                 excluded.append(_release_parts_key(*parsed))
             continue
+        if operator == "===":
+            # PEP 440 arbitrary equality compares the raw version string, so
+            # `===13.0` admits only the literal "13.0" and not the 13.0.0
+            # release uv resolves; it does not pin the fix even though its
+            # parsed release key equals MIN_KEY.
+            if parsed is None:
+                errors.append(f"pillow specifier {specifier!r} does not admit 13.0.0")
+                continue
+            if _release_parts_key(*parsed) == MIN_KEY and version.lower() != _MIN_VERSION_TEXT:
+                errors.append(f"pillow specifier {specifier!r} does not admit 13.0.0")
         if parsed is None:
+            # A version the parser cannot read could hide a bound of its own.
+            errors.append(f"pillow specifier {specifier!r} has an unreadable clause {clause!r}")
             continue
         epoch, parts, stage = parsed
         key = _release_parts_key(epoch, parts, stage)

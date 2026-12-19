@@ -136,6 +136,29 @@ class VisionLockfilePinTests(unittest.TestCase):
         guard = _load_pillow_guard()
         self.assertEqual(guard.check(LOCKFILE.read_text(encoding="utf-8")), [])
 
+    def test_pillow_guard_accepts_the_pyproject_requirement(self) -> None:
+        """The manifest's own pillow requirement must pass the same guard.
+
+        The lock records the specifier uv resolved from pyproject.toml, so a
+        rollback that leaves the lock untouched is only caught when the
+        manifest is checked too (`uv lock --check` does this when uv is
+        installed; this asserts it without uv, and keeps the >=13 lower bound
+        the pillow security bump tightened the manifest to).
+        """
+        guard = _load_pillow_guard()
+        project = tomllib.loads(
+            (LOCKFILE.parent / "pyproject.toml").read_text(encoding="utf-8")
+        )
+        requirements = [
+            dependency
+            for dependency in project["project"]["dependencies"]
+            if re.match(r"(?i)^pillow(?![A-Za-z0-9_.-])", dependency)
+        ]
+        self.assertEqual(len(requirements), 1, requirements)
+        specifier = requirements[0][len("pillow") :].strip()
+        text = _with_pillow_specifier(LOCKFILE.read_text(encoding="utf-8"), specifier)
+        self.assertEqual(guard.check(text), [])
+
     def test_pillow_guard_reads_a_reordered_package_block(self) -> None:
         """A re-serialized lock may write `version` before `name`; still find pillow."""
         guard = _load_pillow_guard()
@@ -561,6 +584,57 @@ class VisionLockfilePinTests(unittest.TestCase):
         guard = _load_pillow_guard()
         text = _with_pillow_specifier(LOCKFILE.read_text(encoding="utf-8"), "==13.*,>=13.5")
         self.assertEqual(guard.check(text), [])
+
+    def test_pillow_guard_accepts_a_space_after_the_operator(self) -> None:
+        """A clause may separate operator and version with whitespace (PEP 440)."""
+        guard = _load_pillow_guard()
+        for specifier in ("== 13.0.0", ">= 13, < 14", "~= 13.0", "== 13.*", ">= 13.0.0, < 14"):
+            with self.subTest(specifier=specifier):
+                text = _with_pillow_specifier(LOCKFILE.read_text(encoding="utf-8"), specifier)
+                self.assertEqual(guard.check(text), [])
+
+    def test_pillow_guard_rejects_a_wildcard_clause_on_a_plain_comparator(self) -> None:
+        """PEP 440 allows `.*` only on `==`/`!=`; `>=13.*` must not read as `>=13`."""
+        guard = _load_pillow_guard()
+        for specifier in (">=13.*", "<=14.*", "~=13.*", ">13.*"):
+            with self.subTest(specifier=specifier):
+                text = _with_pillow_specifier(LOCKFILE.read_text(encoding="utf-8"), specifier)
+                errors = guard.check(text)
+                self.assertTrue(
+                    any("unsupported wildcard clause" in error for error in errors), errors
+                )
+
+    def test_pillow_guard_rejects_an_unrecognised_clause(self) -> None:
+        """A clause the parser cannot read must fail closed, not be dropped."""
+        guard = _load_pillow_guard()
+        for specifier in (">=13,=12", ">=13,bogus", ">=13,<<12"):
+            with self.subTest(specifier=specifier):
+                text = _with_pillow_specifier(LOCKFILE.read_text(encoding="utf-8"), specifier)
+                errors = guard.check(text)
+                self.assertTrue(
+                    any("unrecognised clause" in error or "unreadable clause" in error for error in errors),
+                    errors,
+                )
+
+    def test_pillow_guard_requires_the_canonical_arbitrary_equality_string(self) -> None:
+        """`===` compares the raw string: `===13.0` admits only the literal "13.0".
+
+        PEP 440 arbitrary equality does not normalize, so `===13.0` never
+        admits the 13.0.0 release uv would resolve; only the fixed release's
+        own text pins it, while a post release literal stays above the fix.
+        """
+        guard = _load_pillow_guard()
+        for specifier in ("===13.0.0", "===13.0.0.post1", "===13.0.1"):
+            with self.subTest(specifier=specifier):
+                text = _with_pillow_specifier(LOCKFILE.read_text(encoding="utf-8"), specifier)
+                self.assertEqual(guard.check(text), [])
+        for specifier in ("===13.0", "===13", "===13.0.0rc1"):
+            with self.subTest(specifier=specifier):
+                text = _with_pillow_specifier(LOCKFILE.read_text(encoding="utf-8"), specifier)
+                errors = guard.check(text)
+                self.assertTrue(
+                    any("does not admit 13.0.0" in error for error in errors), errors
+                )
 
     def test_pillow_guard_accepts_a_compatible_release_at_the_minimum(self) -> None:
         """`~=13.0` is `>=13.0,<14`; it must pass."""
