@@ -559,6 +559,58 @@ class VisionLockfilePinTests(unittest.TestCase):
             errors,
         )
 
+    def test_pillow_guard_ignores_a_rolled_back_specifier_in_a_package_dependencies_entry(
+        self,
+    ) -> None:
+        """A `dependencies = [{ name = "pillow", specifier = ... }]` entry inside
+        a `[[package]]` block is another package's dependency on pillow, not
+        the project's own requires-dist entry, so its specifier must not be
+        checked as if it were.
+
+        A rolled-back specifier there must not fail a lock whose own
+        requires-dist entry still excludes every release below 13.0.0.
+        """
+        guard = _load_pillow_guard()
+        text = (
+            LOCKFILE.read_text(encoding="utf-8")
+            + '\n[[package]]\nname = "pillow-consumer"\nversion = "1.0.0"\n'
+            'dependencies = [{ name = "pillow", specifier = ">=11,<14" }]\n'
+        )
+        self.assertEqual(
+            guard.pillow_specifiers(text),
+            [">=13,<14"],
+            "a [[package]] dependencies entry must not be collected as a requires-dist specifier",
+        )
+        self.assertEqual(guard.check(text), [])
+
+    def test_pillow_guard_does_not_collect_a_specifier_from_a_package_dependencies_entry(
+        self,
+    ) -> None:
+        """A valid `specifier` on a pillow `dependencies` entry inside a
+        `[[package]]` block does not stand in for the project's own
+        requires-dist `specifier`: the top-level entry must carry one itself."""
+        guard = _load_pillow_guard()
+        text = _with_pillow_spec_entries(
+            LOCKFILE.read_text(encoding="utf-8"),
+            '{ name = "pillow" }',
+        )
+        text = (
+            text
+            + '\n[[package]]\nname = "pillow-consumer"\nversion = "1.0.0"\n'
+            'dependencies = [{ name = "pillow", specifier = ">=13,<14" }]\n'
+        )
+        # The in-span dependencies entry is not a requires-dist specifier.
+        self.assertEqual(guard.pillow_specifiers(text), [])
+        errors = guard.check(text)
+        self.assertTrue(
+            any(
+                "lacks a specifier" in error
+                or "specifier missing" in error
+                for error in errors
+            ),
+            errors,
+        )
+
     def test_pillow_guard_checks_every_marker_branch(self) -> None:
         """A rolled-back branch must fail even when another branch is still >=13."""
         guard = _load_pillow_guard()

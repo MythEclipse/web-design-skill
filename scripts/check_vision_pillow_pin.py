@@ -325,10 +325,20 @@ def _pillow_entry_has_name(entry: str) -> bool:
 
 
 def pillow_specifiers(text: str) -> list[str]:
-    """Every pillow requires-dist specifier in the lock (one per marker branch)."""
+    """Every pillow requires-dist specifier in the lock (one per marker branch).
+
+    Only entries outside `[[package]]` blocks count: a
+    `{ name = "pillow", ... }` object inside a `[[package]]` block's
+    `dependencies` array is another package's dependency on pillow, not the
+    project's own requires-dist entry for pillow, and must not be checked as if
+    it were (nor stand in for a missing top-level `specifier`).
+    """
     specifiers: list[str] = []
-    for entry in _braced_objects(text):
+    package_spans = _package_block_spans(text)
+    for entry, start, _end in _braced_objects_with_positions(text):
         if not _pillow_entry_has_name(entry):
+            continue
+        if _is_inside_span(start, package_spans):
             continue
         specifier = _top_level_specifier(entry)
         if specifier is not None:
