@@ -6,6 +6,12 @@ requires-dist specifier for pillow must exclude every release below 13.0.0 —
 a lower-bound rollback in pyproject.toml would otherwise re-resolve onto a
 vulnerable pillow while the version pin alone still passed. An open upper
 bound, or one that sits above 13.0.0, is fine.
+
+The locked version and the specifier are checked as separate guarantees: the
+guard owns the security floor, while lock/manifest consistency (a lock pinned
+outside the range its own specifier allows) is `uv lock --check`'s job and is
+run by verify.sh whenever uv is installed. A stricter specifier floor than the
+locked release is therefore accepted, not cross-checked here.
 """
 
 from __future__ import annotations
@@ -86,11 +92,17 @@ def _parse_version(version: str) -> tuple[int, list[int], int]:
     return epoch, parts, _version_stage(version[match.end() :])
 
 
-def release(version: str) -> tuple[int, int, int]:
-    """Return the numeric release of a version string, padded to three parts."""
-    _, parts, _stage = _parse_version(version)
+def release(version: str) -> tuple[int, int, int, int]:
+    """Return `(epoch, major, minor, patch)` for a version string.
+
+    The epoch is the first component rather than being dropped, so a
+    post-epoch pin (`1!13.0.0`) never reports the same release as a 0-epoch
+    one (`13.0.0`) and callers cannot read epoch handling into a bare tuple
+    that hides it.
+    """
+    epoch, parts, _stage = _parse_version(version)
     padded = (tuple(parts) + (0, 0, 0))[:3]
-    return (padded[0], padded[1], padded[2])
+    return (epoch, padded[0], padded[1], padded[2])
 
 
 def _release_parts_key(epoch: int, parts: list[int], stage: int = _FINAL_STAGE) -> _VersionKey:

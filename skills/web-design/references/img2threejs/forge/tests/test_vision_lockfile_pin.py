@@ -227,7 +227,8 @@ class VisionLockfilePinTests(unittest.TestCase):
             r'\1"1!13.0.0"',
             LOCKFILE.read_text(encoding="utf-8"),
         )
-        self.assertEqual(guard.release("1!13.0.0"), (13, 0, 0))
+        self.assertEqual(guard.release("1!13.0.0"), (1, 13, 0, 0))
+        self.assertEqual(guard.release("13.0.0"), (0, 13, 0, 0))
         self.assertEqual(guard.check(text), [])
 
     def test_pillow_guard_accepts_a_post_release_of_the_fix(self) -> None:
@@ -692,6 +693,61 @@ def _run_certifi_guard(lock_text: str) -> subprocess.CompletedProcess[str]:
             text=True,
             check=False,
         )
+
+
+_GUARD_TESTS_SNIPPET_RE = re.compile(
+    r"python3 - \"\$skill/references/img2threejs/forge/tests\" <<'PY'[^\n]*\n(.*?)\nPY\n",
+    re.DOTALL,
+)
+
+
+def _guard_tests_snippet() -> str:
+    """The guard-test runner verify.sh embeds, so its zero-test failure can be exercised."""
+    verify = PILLOW_GUARD.with_name("verify.sh")
+    match = _GUARD_TESTS_SNIPPET_RE.search(verify.read_text(encoding="utf-8"))
+    if match is None:
+        raise AssertionError("scripts/verify.sh must carry the vision pillow guard test runner")
+    return match.group(1)
+
+
+def _run_guard_tests_snippet(tests_dir: Path) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        [sys.executable, "-c", _guard_tests_snippet(), str(tests_dir)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+
+class VisionGuardTestRunnerTests(unittest.TestCase):
+    def test_guard_test_runner_fails_closed_when_no_tests_are_discovered(self) -> None:
+        """A zero-test discover must fail verify.sh, not exit 0 as older unittest does."""
+        with tempfile.TemporaryDirectory() as tmp:
+            result = _run_guard_tests_snippet(Path(tmp))
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("no vision pillow guard tests discovered", result.stderr)
+
+    def test_guard_test_runner_passes_when_it_runs_a_test(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "test_vision_lockfile_pin.py").write_text(
+                "import unittest\n\n\nclass Sanity(unittest.TestCase):\n"
+                "    def test_ok(self) -> None:\n        pass\n",
+                encoding="utf-8",
+            )
+            result = _run_guard_tests_snippet(Path(tmp))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("Ran 1 test", result.stderr)
+
+    def test_guard_test_runner_fails_when_a_discovered_test_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "test_vision_lockfile_pin.py").write_text(
+                "import unittest\n\n\nclass Broken(unittest.TestCase):\n"
+                "    def test_fails(self) -> None:\n        self.fail('boom')\n",
+                encoding="utf-8",
+            )
+            result = _run_guard_tests_snippet(Path(tmp))
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("FAILED", result.stderr)
 
 
 class VisionCertifiLockfilePinTests(unittest.TestCase):

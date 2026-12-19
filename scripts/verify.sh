@@ -147,8 +147,21 @@ python3 scripts/check_vision_pillow_pin.py "$vision_lock" || bad "vision uv.lock
 # Run the guard's own regression tests here too: the lockfile-version test in
 # forge/tests is the only other place the pin is asserted, and nothing else in
 # this repo's verify path executes it. Without this the guard could regress
-# (or a rollback pass) with only the version pin still checked.
-python3 -m unittest discover -s "$skill/references/img2threejs/forge/tests" -p 'test_vision_lockfile_pin.py' > /dev/null || bad "vision pillow lockfile guard tests failed"
+# (or a rollback pass) with only the version pin still checked. The runner
+# fails closed when discovery finds no tests: an older unittest exits 0 for a
+# zero-test discover, so a moved tests directory (or a pattern that matches
+# nothing) must not turn this step into a silent pass.
+python3 - "$skill/references/img2threejs/forge/tests" <<'PY' || bad "vision pillow lockfile guard tests failed or discovered none"
+import sys, unittest
+
+loader = unittest.TestLoader()
+suite = loader.discover(sys.argv[1], pattern="test_vision_lockfile_pin.py")
+if suite.countTestCases() == 0:
+    print(f"no vision pillow guard tests discovered under {sys.argv[1]}", file=sys.stderr)
+    sys.exit(1)
+result = unittest.TextTestRunner(verbosity=1).run(suite)
+sys.exit(0 if result.wasSuccessful() else 1)
+PY
 
 if [ "$fail" -eq 0 ]; then
   note "all checks passed"
