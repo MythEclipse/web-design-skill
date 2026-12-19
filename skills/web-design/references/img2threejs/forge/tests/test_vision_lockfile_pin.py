@@ -861,6 +861,34 @@ class VisionLockfilePinTests(unittest.TestCase):
         )
 
 
+    def test_pillow_guard_reads_a_specifier_first_entry(self) -> None:
+        '''A re-serialized lock may write `specifier` before `name`; still find it.
+
+        `_top_level_specifier` must recognize `specifier = "..."` right after
+        the opening brace, so key reordering does not look like a missing
+        specifier and fail verify.sh closed.
+        '''
+        guard = _load_pillow_guard()
+        text = _with_pillow_spec_entries(
+            LOCKFILE.read_text(encoding="utf-8"),
+            '{ specifier = ">=13,<14", name = "pillow" }',
+        )
+        self.assertEqual(guard.pillow_specifiers(text), [">=13,<14"])
+        self.assertEqual(guard.check(text), [])
+
+    def test_pillow_guard_still_rejects_a_rollback_specifier_first_entry(self) -> None:
+        '''Reordering keys must not let a rolled-back specifier slip through.'''
+        guard = _load_pillow_guard()
+        text = _with_pillow_spec_entries(
+            LOCKFILE.read_text(encoding="utf-8"),
+            '{ specifier = ">=11,<14", name = "pillow" }',
+        )
+        errors = guard.check(text)
+        self.assertTrue(
+            any("does not exclude <13.0.0" in error for error in errors),
+            errors,
+        )
+
 _CERTIFI_GUARD_SNIPPET_RE = re.compile(
     r"python3 - \"\$vision_lock\" <<'PY' [^\n]*\n(.*?)\nPY\n", re.DOTALL
 )

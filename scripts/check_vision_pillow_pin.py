@@ -257,6 +257,12 @@ def _top_level_specifier(entry: str) -> str | None:
             continue
         if char == "{":
             depth += 1
+            if depth == 1:
+                # Right after the opening brace: `specifier = "..."` may be the
+                # entry's first key (a re-serialized lock can reorder keys).
+                match = re.match(r'\s*specifier = "([^"]+)"', entry[index + 1 :])
+                if match is not None:
+                    return match.group(1)
             index += 1
             continue
         if char == "}":
