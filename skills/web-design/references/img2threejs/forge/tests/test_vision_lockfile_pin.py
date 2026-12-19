@@ -797,12 +797,13 @@ class VisionLockfilePinTests(unittest.TestCase):
             errors,
         )
 
-    def test_pillow_guard_rejects_a_wildcard_exclusion_of_the_fixed_line_with_floor(self) -> None:
-        """`>=13.0.0,!=13.*` admits nothing at or above the floor.
+    def test_pillow_guard_accepts_a_wildcard_exclusion_of_the_fixed_line_with_floor(self) -> None:
+        """`>=13,!=13.*` excludes every 13.x release but admits 14+, so it passes.
 
-        An open upper bound means `exhausted` is not reached, but every 13.x
-        release is excluded and the floor is exactly 13.0.0, so no version
-        satisfies both clauses.
+        The wildcard exclusion removes the floor release 13.0.0 itself, yet
+        with no upper bound the specifier still admits every release above 13,
+        which is above the security floor; no vulnerable release is admitted,
+        so the guard passes it.
         """
         guard = _load_pillow_guard()
         text = _with_pillow_specifier(LOCKFILE.read_text(encoding="utf-8"), ">=13,!=13.*")
@@ -811,7 +812,21 @@ class VisionLockfilePinTests(unittest.TestCase):
         # that floor; with no upper bound the specifier admits 14+, which is
         # fine for the guard. The fix release 13.0.0 itself is excluded but
         # the specifier still admits >=14, so it passes the floor check.
-        self.assertEqual(guard.check(text), [])
+        self.assertEqual(errors, [])
+
+    def test_pillow_guard_rejects_a_wildcard_exclusion_that_closes_at_the_fix(self) -> None:
+        """`>=13,<=13.0.0,!=13.*` admits nothing: the wildcard exclusion
+        removes the only version the closed range allows, so it must fail closed.
+        """
+        guard = _load_pillow_guard()
+        text = _with_pillow_specifier(
+            LOCKFILE.read_text(encoding="utf-8"), ">=13,<=13.0.0,!=13.*"
+        )
+        errors = guard.check(text)
+        self.assertTrue(
+            any("does not admit 13.0.0" in error for error in errors),
+            errors,
+        )
 
     def test_pillow_guard_reads_a_pillow_entry_with_name_after_source(self) -> None:
         """A re-serialized lock may write `source` before `name`; still find pillow.
