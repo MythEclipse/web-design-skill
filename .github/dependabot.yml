@@ -124,21 +124,3 @@ updates:
     groups:
       actions:
         dependency-type: "production"
-
-  # Derived from 43 open Dependabot alerts on
-  # /skills/web-design/references/img2threejs/integrations/vision — without this lane Dependabot never sees the manifest, so
-  # the advisory can never become a PR. Re-derived on every sync; do not edit.
-  - package-ecosystem: "pip"
-    directory: "/skills/web-design/references/img2threejs/integrations/vision"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-      time: "06:00"
-      timezone: "Asia/Jakarta"
-    labels: ["dependencies"]
-    open-pull-requests-limit: 3
-    groups:
-      production:
-        dependency-type: "production"
-      development:
-        dependency-type: "development"
