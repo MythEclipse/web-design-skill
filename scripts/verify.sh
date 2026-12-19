@@ -160,7 +160,14 @@ if suite.countTestCases() == 0:
     print(f"no vision pillow guard tests discovered under {sys.argv[1]}", file=sys.stderr)
     sys.exit(1)
 result = unittest.TextTestRunner(verbosity=1).run(suite)
-sys.exit(0 if result.wasSuccessful() else 1)
+if not result.wasSuccessful():
+    print(
+        "vision pillow guard tests failed: "
+        f"{len(result.failures)} failure(s), {len(result.errors)} error(s)",
+        file=sys.stderr,
+    )
+    sys.exit(1)
+sys.exit(0)
 PY
 
 if [ "$fail" -eq 0 ]; then

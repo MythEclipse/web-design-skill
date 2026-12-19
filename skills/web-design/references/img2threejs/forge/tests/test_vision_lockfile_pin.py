@@ -40,6 +40,15 @@ def _load_pillow_guard() -> ModuleType:
     return module
 
 
+def _pillow_pin_meets_floor(version: str, guard: ModuleType) -> bool:
+    """Whether a locked pillow version meets the guard's security floor.
+
+    Uses the guard's own stage-aware key so a pre-release (`13.0.0rc1`) is not
+    read as the bare release `13.0.0` and accepted.
+    """
+    return guard._release_key(version) >= guard.MIN_KEY
+
+
 _PILLOW_SPEC_RE = re.compile(r'(\{ name = "pillow"[^{}\n]*?specifier = ")[^"]*(")')
 
 
@@ -105,19 +114,12 @@ class VisionLockfilePinTests(unittest.TestCase):
         versions = {str(pkg["name"]): str(pkg["version"]) for pkg in data.get("package", [])}
         self.assertIn("pillow", versions, "vision uv.lock must pin pillow")
         raw = versions["pillow"]
-        match = re.match(r"(\d+(?:\.\d+)*)", raw)
-        self.assertIsNotNone(match, f"pillow version {raw!r} has no numeric release component")
-        assert match is not None
-        release = tuple(int(part) for part in match.group(1).split("."))
-        padded = release + (0,) * max(0, 3 - len(release))
-        # Drive the expected floor from the guard's single MIN_PILLOW constant so
-        # a future bump cannot leave this test pinning a stale release.
         guard = _load_pillow_guard()
         minimum = tuple(guard.MIN_PILLOW)
-        self.assertGreaterEqual(
-            padded,
-            minimum,
-            f"pillow must stay on the security-bumped >={'.'.join(map(str, minimum))} release in uv.lock",
+        self.assertTrue(
+            _pillow_pin_meets_floor(raw, guard),
+            f"pillow must stay on the security-bumped >={'.'.join(map(str, minimum))} "
+            f"release in uv.lock (locked {raw!r})",
         )
 
         pillow_block = next(
@@ -131,6 +133,28 @@ class VisionLockfilePinTests(unittest.TestCase):
             1,
             "pillow must keep at least one hash-pinned artifact in uv.lock",
         )
+
+    def test_pillow_pin_floor_rejects_a_pre_release_of_the_fix(self) -> None:
+        """The lockfile floor reads the release stage: `13.0.0rc1` is below the fix.
+
+        A leading-digits parse would read `13.0.0rc1` as `13.0.0` and accept a
+        pre-release the guard rejects; both must agree on the same input.
+        """
+        guard = _load_pillow_guard()
+        for below in ("13.0.0rc1", "13.0.0a1", "13.0.0.dev0"):
+            with self.subTest(version=below):
+                self.assertFalse(
+                    _pillow_pin_meets_floor(below, guard),
+                    f"{below!r} must not meet the pillow security floor",
+                )
+        for at_or_above in ("13.0.0", "13.0.0.post1", "1!13.0.0"):
+            with self.subTest(version=at_or_above):
+                self.assertTrue(
+                    _pillow_pin_meets_floor(at_or_above, guard),
+                    f"{at_or_above!r} must meet the pillow security floor",
+                )
+        with self.assertRaises(ValueError):
+            _pillow_pin_meets_floor("13.0.0foo", guard)
 
     def test_pillow_guard_accepts_the_checked_in_lock(self) -> None:
         guard = _load_pillow_guard()
@@ -251,6 +275,38 @@ class VisionLockfilePinTests(unittest.TestCase):
         )
         errors = guard.check(text)
         self.assertTrue(any("pillow locked at" in error for error in errors), errors)
+
+    def test_pillow_guard_rejects_a_locked_version_with_an_unknown_suffix(self) -> None:
+        """`13.0.0foo` is not a final release; an unknown suffix must not pass."""
+        guard = _load_pillow_guard()
+        for bogus in ("13.0.0foo", "13.0.0-foo", "13.0.0.post1foo"):
+            with self.subTest(version=bogus):
+                text = re.sub(
+                    r'(name = "pillow"\nversion = )"[^"]*"',
+                    lambda m: m.group(1) + f'"{bogus}"',
+                    LOCKFILE.read_text(encoding="utf-8"),
+                )
+                errors = guard.check(text)
+                self.assertTrue(any("pillow locked at" in error for error in errors), errors)
+
+    def test_pillow_guard_rejects_a_clause_with_an_unknown_suffix(self) -> None:
+        """A bogus suffix in a specifier clause must fail closed, not read as final."""
+        guard = _load_pillow_guard()
+        for specifier in (">=13.0.0foo", ">=13,<14.0.0foo", "==13.0.0foo", "~=13.0postfoo"):
+            with self.subTest(specifier=specifier):
+                text = _with_pillow_specifier(LOCKFILE.read_text(encoding="utf-8"), specifier)
+                errors = guard.check(text)
+                self.assertTrue(
+                    any("unreadable clause" in error for error in errors), errors
+                )
+
+    def test_pillow_guard_accepts_valid_suffix_combinations(self) -> None:
+        """Valid PEP 440 suffixes (`post`, `post.dev`) stay ordered above the floor."""
+        guard = _load_pillow_guard()
+        for specifier in (">=13.0.0.post1.dev2", ">=13.0.0.post1", ">=13.0.0-1"):
+            with self.subTest(specifier=specifier):
+                text = _with_pillow_specifier(LOCKFILE.read_text(encoding="utf-8"), specifier)
+                self.assertEqual(guard.check(text), [])
 
     def test_pillow_guard_accepts_a_post_epoch_lower_bound(self) -> None:
         """`>=1!13` excludes every 0-epoch release below the fix; read the epoch."""
@@ -748,6 +804,7 @@ class VisionGuardTestRunnerTests(unittest.TestCase):
             result = _run_guard_tests_snippet(Path(tmp))
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self.assertIn("FAILED", result.stderr)
+        self.assertIn("vision pillow guard tests failed", result.stderr)
 
 
 class VisionCertifiLockfilePinTests(unittest.TestCase):

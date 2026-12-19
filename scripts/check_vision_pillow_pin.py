@@ -28,9 +28,18 @@ MIN_PILLOW = (13, 0, 0)
 # see `1!13.0.0` as `1.0.0` (flagging a valid post-epoch pin) and `13.0.0rc1`
 # as `13.0.0` (accepting a pre-release below the fix), so parse both.
 _VERSION_RE = re.compile(r"(?:(\d+)!)?(\d+(?:\.\d+)*)")
-_POST_SUFFIX_RE = re.compile(r"[-_.]?(?:post|rev)\d*", re.IGNORECASE)
-_PRE_SUFFIX_RE = re.compile(
-    r"[-_.]?(?:a|b|c|rc|alpha|beta|pre|preview|dev)\d*", re.IGNORECASE
+# PEP 440 suffixes in their canonical order: pre-release, post-release, dev
+# release, then a local label. The suffix is matched whole: trailing text that
+# is none of these is not a version the guard can order, so `13.0.0foo` must be
+# rejected rather than read as the final release `13.0.0`.
+_PRE_SUFFIX = r"[-_.]?(?:a|b|c|rc|alpha|beta|pre|preview)\d*"
+_POST_SUFFIX = r"(?:[-_.]?(?:post|rev)\d*|-\d+)"
+_DEV_SUFFIX = r"[-_.]?dev\d*"
+_LOCAL_SUFFIX = r"\+[a-z0-9]+(?:[-_.][a-z0-9]+)*"
+_SUFFIX_RE = re.compile(
+    rf"^(?:(?P<pre>{_PRE_SUFFIX}))?(?:(?P<post>{_POST_SUFFIX}))?"
+    rf"(?:(?P<dev>{_DEV_SUFFIX}))?(?:{_LOCAL_SUFFIX})?$",
+    re.IGNORECASE,
 )
 # Version comparison keys: `(epoch, release, stage)` where `stage` orders a
 # suffix against its own release (pre-release 0, final 1, post-release 2).
@@ -74,10 +83,23 @@ _MIN_VERSION_TEXT = ".".join(str(part) for part in MIN_PILLOW)
 
 
 def _version_stage(suffix: str) -> int:
-    """Order a version suffix against its release: pre 0, final 1, post 2."""
-    if _POST_SUFFIX_RE.match(suffix):
+    """Order a version suffix against its release: pre 0, final 1, post 2.
+
+    Raises `ValueError` for a suffix that is not valid PEP 440: unknown text
+    must not be ordered as a final release (which would let `13.0.0foo` pass
+    as `13.0.0`).
+    """
+    match = _SUFFIX_RE.match(suffix)
+    if match is None:
+        raise ValueError(f"unrecognised version suffix {suffix!r}")
+    # A pre-release of the release stays below it even when it also carries a
+    # post segment (`13.0.0rc1.post1`); a post-release's own dev segment stays
+    # above it (`13.0.0.post1.dev2`); a bare dev release is a pre-release.
+    if match.group("pre") is not None:
+        return 0
+    if match.group("post") is not None:
         return 2
-    if _PRE_SUFFIX_RE.match(suffix):
+    if match.group("dev") is not None:
         return 0
     return _FINAL_STAGE
 
@@ -149,7 +171,19 @@ def locked_pillow(text: str) -> str | None:
     versions = locked_pillows(text)
     if not versions:
         return None
-    return min(versions, key=_release_key)
+    return min(versions, key=_safe_release_key)
+
+
+def _safe_release_key(version: str) -> _VersionKey:
+    """`_release_key` that sorts an unreadable version below every real one.
+
+    `check` reports an unreadable locked version on its own, but `locked_pillow`
+    is also called directly; it must not crash on a hand-edited lock.
+    """
+    try:
+        return _release_key(version)
+    except ValueError:
+        return (0, (), 0)
 
 
 def _braced_objects(text: str) -> Iterator[str]:
@@ -221,12 +255,10 @@ def pillow_specifiers(text: str) -> list[str]:
 
 def _clause_version(version: str) -> tuple[int, list[int], int] | None:
     """Epoch, raw numeric release components and stage of a clause version, or None."""
-    match = _VERSION_RE.match(version)
-    if match is None:
+    try:
+        return _parse_version(version)
+    except ValueError:
         return None
-    epoch = int(match.group(1)) if match.group(1) is not None else 0
-    parts = [int(part) for part in match.group(2).split(".")]
-    return epoch, parts, _version_stage(version[match.end() :])
 
 
 def _bump_last(parts: list[int]) -> tuple[int, ...]:
@@ -358,7 +390,13 @@ def check(text: str) -> list[str]:
     # block for a name, so a downgraded second block must not hide behind a
     # compliant first one.
     for pillow in versions:
-        if _release_key(pillow) < MIN_KEY:
+        try:
+            locked_key = _release_key(pillow)
+        except ValueError:
+            # An unreadable version cannot prove the security floor is met.
+            errors.append(f"pillow locked at {pillow!r}, expected >=13.0.0")
+            continue
+        if locked_key < MIN_KEY:
             errors.append(f"pillow locked at {pillow!r}, expected >=13.0.0")
     specifiers = pillow_specifiers(text)
     if not specifiers:
