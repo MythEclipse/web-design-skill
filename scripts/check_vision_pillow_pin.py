@@ -196,49 +196,48 @@ def _braced_objects(text: str) -> Iterator[str]:
             yield text[stack.pop() : index + 1]
 
 
-def _mask_nested_objects(entry: str) -> str:
-    """Return `entry` with everything inside nested `{...}` objects blanked out.
 
-    The entry's own braces and top-level strings stay intact, so a match span
-    in the masked text lines up with the original. Quoted braces are ignored.
+def _top_level_specifier(entry: str) -> str | None:
+    """The value of `entry`'s own top-level `specifier` key, if it has one.
+
+    Walks the entry tracking brace depth and string state so a `specifier`
+    key nested inside an object (or hiding inside a top-level string value)
+    is never mistaken for the entry's own top-level one. Only a `{` or `,`
+    at depth 1, outside any string, can introduce the entry's own `specifier`.
     """
-    chars = list(entry)
     depth = 0
     in_string = False
     escaped = False
-    for index, char in enumerate(chars):
+    index = 0
+    while index < len(entry):
+        char = entry[index]
         if in_string:
-            if depth > 1:
-                chars[index] = " "
             if escaped:
                 escaped = False
             elif char == "\\":
                 escaped = True
             elif char == '"':
                 in_string = False
+            index += 1
             continue
         if char == '"':
             in_string = True
+            index += 1
             continue
         if char == "{":
             depth += 1
-            if depth > 1:
-                chars[index] = " "
+            index += 1
             continue
         if char == "}":
-            if depth > 1:
-                chars[index] = " "
             depth -= 1
+            index += 1
             continue
-        if depth > 1:
-            chars[index] = " "
-    return "".join(chars)
-
-
-def _top_level_specifier(entry: str) -> str | None:
-    """The value of `entry`'s own top-level `specifier` key, if it has one."""
-    match = _SPECIFIER_RE.search(_mask_nested_objects(entry))
-    return match.group(1) if match else None
+        if depth == 1 and char in "{,":
+            match = _SPECIFIER_RE.match(entry[index:])
+            if match is not None:
+                return match.group(1)
+        index += 1
+    return None
 
 
 def pillow_specifiers(text: str) -> list[str]:

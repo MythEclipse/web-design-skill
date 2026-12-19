@@ -472,6 +472,25 @@ class VisionLockfilePinTests(unittest.TestCase):
             errors,
         )
 
+    def test_pillow_guard_ignores_a_specifier_lookalike_in_a_top_level_string(
+        self,
+    ) -> None:
+        """A `, specifier = "..."` inside a top-level string value must not shadow
+        the entry's own top-level specifier.
+
+        The old matcher searched the whole masked entry for `[{,] specifier = "..."`,
+        so a quoted string value such as a marker that itself contained `,
+        specifier = "..."` could match first and return the wrong specifier,
+        letting a rolled-back requires-dist constraint slip through.
+        """
+        guard = _load_pillow_guard()
+        text = _with_pillow_spec_entries(
+            LOCKFILE.read_text(encoding="utf-8"),
+            '{ name = "pillow", marker = "os == linux, specifier = \\">=11,<14\\"", specifier = ">=13,<14" }',
+        )
+        self.assertEqual(guard.pillow_specifiers(text), [">=13,<14"])
+        self.assertEqual(guard.check(text), [])
+
     def test_pillow_guard_accepts_a_stricter_lower_bound_above_the_minimum(self) -> None:
         """A floor above 13.0.0 admits only fixed releases; it must not be rejected."""
         guard = _load_pillow_guard()
@@ -713,6 +732,21 @@ class VisionLockfilePinTests(unittest.TestCase):
         text = _with_pillow_specifier(LOCKFILE.read_text(encoding="utf-8"), ">=13,~=12.0")
         errors = guard.check(text)
         self.assertTrue(any("does not admit 13.0.0" in error for error in errors), errors)
+
+    def test_pillow_guard_accepts_a_four_part_compatible_release(self) -> None:
+        """`~=13.0.0.1` is `>=13.0.0.1,<13.0.1` and excludes every vulnerable release.
+
+        PEP 440 computes the `~=X.Y.Z.W` upper bound as `<X.Y.(Z+1)`, so
+        `~=13.0.0.1` caps at `<13.0.1` (not `<13.1`). The guard must not
+        mis-truncate the four-part release and mis-flag a valid pin.
+        """
+        guard = _load_pillow_guard()
+        text = _with_pillow_specifier(LOCKFILE.read_text(encoding="utf-8"), "~=13.0.0.1")
+        self.assertEqual(guard.check(text), [])
+
+        text = _with_pillow_specifier(LOCKFILE.read_text(encoding="utf-8"), "~=12.0.0.1")
+        errors = guard.check(text)
+        self.assertTrue(any("does not exclude <13.0.0" in error for error in errors), errors)
 
     def test_pillow_guard_rejects_a_bare_exclusion(self) -> None:
         """`!=12.0.0` is not a lower bound and must not satisfy the guard."""
