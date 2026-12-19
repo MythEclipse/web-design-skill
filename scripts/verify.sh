@@ -3,9 +3,10 @@
 # every routing-table reference exists, examples catalog matches the studies,
 # and the helper scripts parse.
 set -euo pipefail
-cd "$(dirname "$0")/.."
 
 skill=skills/web-design
+script_dir="$(cd "$(dirname "$0")" && pwd)"
+cd "$script_dir/.."
 fail=0
 bad() { printf 'FAIL: %s\n' "$*" >&2; fail=1; }
 note() { printf '%s\n' "$*"; }
@@ -120,14 +121,54 @@ fi
 python3 - "$vision_lock" <<'PY' || bad "vision uv.lock certifi is not pinned to 2026.10.18"
 import re, sys
 text = open(sys.argv[1]).read()
-certifi = None
-for m in re.finditer(r'\[\[package\]\]\nname = "([^"]+)"\nversion = "([^"]+)"', text):
-    if m.group(1) == "certifi":
-        certifi = m.group(2)
-        break
-if certifi != "2026.10.18":
-    print(f"certifi locked at {certifi!r}, expected 2026.10.18", file=sys.stderr)
+certifi = []
+# Match a whole `[[package]]` block and read its top-level keys, so a
+# re-serialized lockfile with `version` before `name` (or extra keys between
+# them) is still understood. Every certifi block is inspected (not just the
+# first), so a stale block cannot hide behind a pinned one, and a block with
+# no top-level `version` key is skipped rather than shadowing a later block.
+for block in re.finditer(r'(?ms)^\[\[package\]\][ \t]*\n(.*?)(?=^\[|\Z)', text):
+    body = block.group(1)
+    name = re.search(r'(?m)^name = "([^"]+)"', body)
+    if name is None or name.group(1) != "certifi":
+        continue
+    version = re.search(r'(?m)^version = "([^"]+)"', body)
+    if version is not None:
+        certifi.append(version.group(1))
+if not certifi or any(v != "2026.10.18" for v in certifi):
+    print(f"certifi locked at {certifi or None!r}, expected 2026.10.18", file=sys.stderr)
     sys.exit(1)
+PY
+# The pillow security bump (GHSA-p4wg-p73j-c528 and friends) must stay locked
+# at a >=13.0.0 release, and the lock's own requires-dist specifier must still
+# exclude every release below 13.0.0 — a future lower-bound rollback in
+# pyproject.toml would otherwise re-resolve onto a vulnerable pillow while the
+# pin check silently passed. The upper bound may stay open or sit above 13.0.0.
+python3 "$script_dir/check_vision_pillow_pin.py" "$vision_lock" || bad "vision uv.lock pillow is not pinned to >=13.0.0"
+# Run the guard's own regression tests here too: the lockfile-version test in
+# forge/tests is the only other place the pin is asserted, and nothing else in
+# this repo's verify path executes it. Without this the guard could regress
+# (or a rollback pass) with only the version pin still checked. The runner
+# fails closed when discovery finds no tests: an older unittest exits 0 for a
+# zero-test discover, so a moved tests directory (or a pattern that matches
+# nothing) must not turn this step into a silent pass.
+python3 - "$skill/references/img2threejs/forge/tests" <<'PY' || bad "vision pillow lockfile guard tests failed or discovered none"
+import sys, unittest
+
+loader = unittest.TestLoader()
+suite = loader.discover(sys.argv[1], pattern="test_vision_lockfile_pin*.py")
+if suite.countTestCases() == 0:
+    print(f"no vision pillow guard tests discovered under {sys.argv[1]}", file=sys.stderr)
+    sys.exit(1)
+result = unittest.TextTestRunner(verbosity=1).run(suite)
+if not result.wasSuccessful():
+    print(
+        "vision pillow guard tests failed: "
+        f"{len(result.failures)} failure(s), {len(result.errors)} error(s)",
+        file=sys.stderr,
+    )
+    sys.exit(1)
+sys.exit(0)
 PY
 
 if [ "$fail" -eq 0 ]; then
