@@ -72,6 +72,17 @@ addEventListener('resize', set); document.fonts.ready.then(set); set();
 
 Sub-patterns seen: progress line fill (`scaleX` with `transform-origin: 0 50%` over `contain 4% → 96%`); per-panel dots lighting up with ranges `calc(var(--travel) * (0.06 + 0.84 * var(--i) / max(var(--n) - 1, 1)))`; background colour changing over the run (`switch-ground`); cards tilted/lifted by `calc((var(--i) - (var(--n)-1)/2) * ...)`; markers sliding along names.
 
+### 4b. GSAP variant in React (pinned track + static grid fallback)
+
+When the app already ships GSAP, a pinned horizontal rail is cleaner with ScrollTrigger than the CSS timeline, but the reduced-motion path must stay a plain grid:
+
+- Gate BOTH engines on the same condition: JS via `gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', …)` inside `useGSAP({ scope })`, CSS via `@media (min-width: 1024px) and (prefers-reduced-motion: no-preference)`. In the base CSS the track is `display: grid; gap: 16px` (1 col, `md:` 2 cols); inside the media query switch it to `display: flex; width: max-content` and make the pin stage `display: flex; height: 100svh; justify-content: center; overflow: hidden`. Reduced motion then gets the complete grid with no JS.
+- Pin the section (`pin: pinRef.current`, `scrub: true`, `end: () => '+' + (track.scrollWidth - window.innerWidth + gutter)`) and tween `x: -(track.scrollWidth - window.innerWidth + gutter)` on the track; recompute in `invalidateOnRefresh` / on resize.
+- Align the first card with the page gutter: `padding-left: calc(max(0px, (100vw - 1320px) / 2) + 32px)` (same on the right), matching the container's `max-w-[1320px] px-8`.
+- Soften cards cut at the viewport edges with `mask-image: linear-gradient(to right, transparent 0, #000 72px, #000 calc(100% - 72px), transparent 100%)` on the wrapper around the track (only in the pinned media query).
+- Drive the progress line and counter from `onUpdate: (self) => …`: `progress.style.transform = scaleX(self.progress)` and `current.textContent = String(Math.round(self.progress * (n - 1)) + 1).padStart(2, '0')` — the counter is what makes the scroll position legible.
+- Keep the track's cards equal height (`flex` default stretch) and push the lower block with `mt-auto` so dividers line up across cards.
+
 ## 5. Stacked cards that shrink
 
 Cards `position: sticky; top: <step>` in one column; each next card covers the previous, previous scales to 0.90 and dims:

@@ -42,13 +42,23 @@ the custom property re-skins the whole subtree instantly.
 `@custom-variant dark (&:is(.dark *));` stays as-is — it controls which utilities
 get a `dark:` variant, separate from the variable swap above.
 
-## Layout: no inline theme script — apply client-side
+## Layout: inline theme script vs client-side apply
 
 > See `references/tailwind-v4-theming/theme-toggle-component.md` for a complete, production-ready
 > `ThemeToggle` component + `@custom-variant` CSS pattern (Next.js App Router
 > + Tailwind v4).
 
-A `beforeInteractive` `<Script>` that touches `document.documentElement` classList can
+The "no inline script" rule below is **Next.js App Router hydration-specific**.
+In a server-rendered non-Next stack (Inertia/Laravel, Rails, Django) the opposite is
+better: put a tiny blocking inline script in the `<head>` before the bundle that
+adds `.dark` to `document.documentElement` from `localStorage.theme` or
+`prefers-color-scheme`, plus `<meta name="color-scheme" content="light dark">`.
+No FOUC, no hydration issue because there is no React hydration of `<html>`.
+The React toggle then only reads `document.documentElement.classList.contains('dark')`
+in an effect and flips class + localStorage. Do not apply either rule blindly —
+pick by stack. See `references/full-app-ui-rebuild.md`.
+
+In Next.js App Router, a `beforeInteractive` `<Script>` that touches `document.documentElement` classList can
 make React skip hydration/event attachment (dev-mode nav buttons go dead; hard to
 diagnose — no console errors, `window.next` exists but clicks do nothing). Apply the
 theme in a client `useEffect` instead:

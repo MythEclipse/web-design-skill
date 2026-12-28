@@ -153,4 +153,5 @@ glosarium inline, tanpa endpoint baru).
 | Ganti tema warna doang | `tailwind-v4-theming` |
 | A11y mendalam | `frontend-a11y` |
 | Rombak layout penuh (struktural) | **skill ini** |
+| Rombak UI seluruh aplikasi (semua halaman) di atas token semantik | `references/full-app-ui-rebuild.md` |
 | Dipahami orang awam (struktur tetap + lapisan narasi) | `references/dashboard-rombak/layperson-overhaul.md` |

@@ -52,6 +52,7 @@ Everything the skill teaches is in this folder: third-party skills are vendored 
 | anti-template-ui-composition | UI looks templated or card-heavy; reshape composition | `references/anti-template-ui-composition.md` |
 | baseline-ui | opinionated UI baseline to prevent AI slop | `references/baseline-ui.md` |
 | dashboard-rombak | rebuild a dashboard layout ground-up (Indonesian briefs) | `references/dashboard-rombak.md` |
+| full-app-ui-rebuild | rebuild the UI of every page in an existing app on a semantic-token system (Tailwind v4), responsive sweep | `references/full-app-ui-rebuild.md` |
 | popular-web-designs | 54 real design systems (Stripe, Linear, Vercel…) as tokens; templates in `templates/popular-web-designs/` | `references/popular-web-designs.md` |
 | ui-skills-root | routing layer for UI skill categories (bundled table) | `references/ui-skills-root.md` |
 
@@ -152,10 +153,16 @@ Before building: `references/patterns.md` tells you which pattern is idiomatic f
 ## Pitfalls
 
 - **Merged members are now references here, not standalone skills.** `skill_view("web-design", "references/<name>.md")` is how you load them; calling `skill_view` with an old member name (modern-web-guidance, nextjs, gsap, …) will fail.
+- **"Full rombak" means every page.** When the user asks for a full UI rebuild, touch every page and shared component (auth, settings, admin tables, forms, empty states, error pages), not just the shell — and verify responsive overflow at 390 and 1440 px on every route. See `references/full-app-ui-rebuild.md`.
 - **Adjectives are not decisions.** "Modern, clean, premium" → replace each with the fact behind it or cut it.
 - **One motion idea, held.** Fade-up on everything is tell #11. Scroll motion must be optional: gate on `@supports` + `prefers-reduced-motion`; the finished layout must read without it.
 - **Don't invent facts** (prices, hours, reviews, staff). Leave a TODO and ask.
 - **Forms send nothing** until wired; links to `#` or the demo's business are unfinished.
 - **Merged references use prefixed paths** (`references/<name>/…`, `scripts/<name>/…`) — resolve relative to this skill root. Impeccable's launcher lives at `scripts/impeccable/impeccable` (binary in `scripts/impeccable/bin/linux-x64/`).
 - **modern-web-guidance guides** are bundled in `references/modern-web-guidance/guides/` (210 files) — read them directly, no CLI or network needed.
+- **Third-party pack index**: `references/third-party/README.md` maps job → local file and lists what each pack gives you. Every rule is bundled locally — never fetch rules from the network; if a vendored file mentions a doc URL, use the bundled copy named in the index.
 - **Project-specific frontend skills stay separate**: `gmw-frontend-polish`, `gmw-frontend-design-system`, `mcpedia-frontend-patterns`, `dogfood`, `reticle` are not merged.
+- **A single-column grid auto track overflows on mobile.** `grid` with only `lg:grid-cols-[200px_minmax(0,1fr)]` sizes its implicit column to max-content, so a long `<pre>`/curl line pushes the page past 390px (`documentElement.scrollWidth > clientWidth`). Always write the base `grid-cols-1` and put `min-w-0` on the content column (plus `overflow-x-auto` on the `<pre>`).
+- **`pnpm add` inside one workspace package can leave sibling packages' `node_modules` stale.** The symptom is not an install error but cross-workspace inferred types collapsing to `{}` (e.g. an oRPC `queryOptions()` result) and sibling typechecks reporting missing modules. Run `pnpm install --frozen-lockfile` at the repo root before chasing those type errors.
+- **Restyling a dashboard is not only tokens and typography.** If the dashboard is auto-generated, audit the generated panel list in the same pass: a 30-panel wall of identical raw-metric line charts still reads as garbage after a visual redesign. Curate it into overview stats, service sections, rates/p95/uptime/stat queries and a dense grid, and verify every panel query returns data through the query API. When browser auth blocks visual QA, fetch the dashboard API JSON and run each panel query over the last hour; do not claim the page is verified from build success alone.
+- **Auth and error pages outside the main layout do not inherit shared layout props.** Pass props such as `version` and `storageMode` from the server for the login page, or guard them in the component; otherwise masthead/footer copy renders as `v` or `storage` with blank values. Check non-layout pages (login, error, welcome) after a shell rewrite, not only pages wrapped in `Layout`.
