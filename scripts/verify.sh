@@ -171,6 +171,55 @@ if not result.wasSuccessful():
 sys.exit(0)
 PY
 
+# 11. SVG assets stay well-formed and keep their internal references intact.
+#     Image optimizers (ImgBot) rewrite these files without a human looking;
+#     the failure modes are truncated XML and dangling url(#id) / href="#id"
+#     references.  A file that parses but points at a missing id renders
+#     blank, so both are checked.
+python3 - "$skill" <<'PY' || bad "SVG assets are malformed or contain dangling references"
+import os, re, sys
+import xml.etree.ElementTree as ET
+
+root = sys.argv[1]
+problems = []
+checked = 0
+for dirpath, _dirs, names in os.walk(root):
+    for name in sorted(names):
+        if not name.endswith(".svg"):
+            continue
+        path = os.path.join(dirpath, name)
+        try:
+            tree = ET.parse(path)
+        except ET.ParseError as exc:
+            problems.append(f"{path}: not well-formed XML: {exc}")
+            continue
+        checked += 1
+        ids = {el.get("id") for el in tree.iter() if el.get("id")}
+        refs = set()
+        for el in tree.iter():
+            for attr, value in el.attrib.items():
+                local = attr.split("}")[-1]
+                if local == "href" and value.startswith("#"):
+                    refs.add(value[1:])
+                if "url(#" in value:
+                    refs.update(re.findall(r"url\(#([^)]+)\)", value))
+            if el.text and "url(#" in el.text:
+                refs.update(re.findall(r"url\(#([^)]+)\)", el.text))
+        dangling = sorted(refs - ids)
+        if dangling:
+            problems.append(f"{path}: missing id(s) {', '.join(dangling[:5])}")
+
+if checked == 0:
+    problems.append(f"no SVG files found under {root}")
+if problems:
+    for p in problems[:20]:
+        print(p, file=sys.stderr)
+    if len(problems) > 20:
+        print(f"... and {len(problems) - 20} more", file=sys.stderr)
+    sys.exit(1)
+print(f"svg assets: {checked}")
+PY
+
 if [ "$fail" -eq 0 ]; then
   note "all checks passed"
 fi
