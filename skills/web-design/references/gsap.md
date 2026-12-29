@@ -5,13 +5,7 @@ description: "Animate with GSAP: tweens, timelines, ScrollTrigger."
 
 # gsap — umbrella skill
 
-GSAP toolkit: core tweens and easing, timelines, ScrollTrigger, plugins, framework integration (React, Vue, Svelte, Nuxt), gsap.utils helpers, and performance tips.
-
-This umbrella merges 8 former `gsap-*` skills. The old SKILL.md of each is now
-`references/<skill>.md`; any bundled files of that skill live under
-`references/<skill>/`, `scripts/<skill>/`, `templates/<skill>/`, `assets/<skill>/`.
-Load a member with `skill_view("web-design", "references/gsap/<slug>.md")`; paths inside
-member docs are relative to this skill root (`references/gsap/...`).
+GSAP toolkit: core tweens and easing, timelines, ScrollTrigger, plugins, framework integration (React, Vue, Svelte, Nuxt), `gsap.utils` helpers, and performance tips. Load the sub-guide you need below.
 
 ## Routing table
 

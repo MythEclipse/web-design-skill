@@ -112,14 +112,15 @@ How to use the counts: they tell you what is *idiomatic* for this kind of page a
 - Accent used across large fields or as a gradient (tells #1, #2)
 - Motion with no gate: no `prefers-reduced-motion`, no `@supports`, content hidden until JS runs
 
-## Picking a pattern in one minute
+## Synthesizing an Original Design (Using Patterns Without Being Monotonous)
 
-1. Name the trade and the first action (e.g. "book a table", "see the menu", "call a plumber").
-2. Take the section roles from the section table that answer the customer's questions, in that order (8-10 sections).
-3. Pick the layout row that matches the trade's shape: menu → alternating rows; portfolio → pile→deal or stacked cards; long list → sticky photo column; calm reading → container + two-column head.
-4. Pick **one** motion idea from the motion table whose example is the same trade; open `references/examples/<slug>.md` and read its `## Motion` bullets for the exact scene, then use the recipe in `motion-patterns.md`.
-5. Take type count (2 faces), display scale, colour count (8-10 tokens, one accent), radius (pill or square) and button height (48-52px) from the tables above instead of inventing them.
-6. Write the six decisions down (`copy-and-prompting.md` brief), then build static first.
+Corpus frequencies above are **empirical craft references, not a mandatory mold**. Never clone a single same-trade example verbatim, and never fall back to the same "safe" combo (`2 faces + 8–10 sections + pill buttons`) when the user's brief calls for something different.
+
+1. Start from the user's actual subject, surface mode, and primary action — not from a favorite slug.
+2. Pick **2–3 different examples for different jobs**: inspect one for layout/grid math, a second for typography proportion, and a third for a motion mechanism in `references/motion-patterns.md`.
+3. Study how the code works (`references/examples/<slug>.md` or `scripts/fetch_example.py <slug> <dir>`), then **close the examples** and write original code tuned to this project.
+4. Vary composition, section rhythm, shape language, and palette across projects so no two builds look stamped from the same mold.
+5. Write the six decisions down (`references/copy-and-prompting.md` brief), then build static first.
 
 ## Where each pattern is documented
 

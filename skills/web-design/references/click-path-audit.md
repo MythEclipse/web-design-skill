@@ -170,14 +170,13 @@ This audit is expensive. Scope it appropriately:
 ### Recommended agent split for full app:
 
 ```
-Agent 1: Map ALL state stores (Step 1) — this is shared context for all other agents
-Agent 2: Dashboard (Tasks, Notes, Journal, Ideas)
-Agent 3: Chat (DanteChatColumn, JustChatPage)
-Agent 4: Emails (ThreadList, DraftArea, EmailsPage)
-Agent 5: Projects (ProjectsPage, ProjectOverviewTab, NewProjectWizard)
-Agent 6: CRM (all sub-tabs)
-Agent 7: Profile, Settings, Vault, Notifications
-Agent 8: Management Suite (all pages)
+Agent 1: Map ALL state stores (Step 1) — shared context for all other agents
+Agent 2: Dashboard / Overview (KPIs, cards, notes, filters)
+Agent 3: Primary Workspace (lists, detail panes, editors)
+Agent 4: Messaging / Inbox (threads, compose, drafts)
+Agent 5: Projects / Workflows (overview tabs, wizards, forms)
+Agent 6: Profile, Settings, Notifications, Auth
+Agent 7: Admin / Data Tables (bulk actions, modals, exports)
 ```
 
 Agent 1 MUST complete first. Its output is input for all other agents.
@@ -200,11 +199,11 @@ Agent 1 MUST complete first. Its output is input for all other agents.
 
 ---
 
-## Integration with Other Skills
+## Integration with Other Workflows
 
-- Run AFTER `/superpowers:systematic-debugging` (which finds the other 54 bug types)
-- Run BEFORE `/superpowers:verification-before-completion` (which verifies fixes work)
-- Feeds into `/superpowers:test-driven-development` — every bug found here should get a test
+- Run AFTER systematic debugging finds no obvious runtime/type errors
+- Run BEFORE browser QA (`references/browser-qa.md`) verifies fixes in the rendered UI
+- Turn every bug found here into an automated regression test (`references/playwright-testing.md`)
 
 ---
 

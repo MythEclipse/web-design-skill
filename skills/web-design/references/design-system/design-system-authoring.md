@@ -358,9 +358,8 @@ Never use red-green as the sole differentiator. Always add icons/patterns/labels
 ### ❌ Overwriting old docs instead of creating new structure
 Keep old docs for reference history but mark `design/` as the canonical source. This allows rollback if needed.
 
-## Related Skills
+## Related References
 
-- `references/design-system/bete-design-system-case-study.md` — worked example of this workflow (BETE: 19 scattered docs → one cohesive `design/` folder)
-- `react-dashboard-theming` — Theme system implementation (narrower scope, covers the triple-bind pattern)
-- `excalidraw` — Visual diagram creation (complementary for architecture diagrams)
-- `design-md` — Google's DESIGN.md token spec format (different format, less comprehensive)
+- `references/design-system/design-system-case-study.md` — worked example of this workflow (BETE: 19 scattered docs → one cohesive `design/` folder)
+- `references/light-dark-theming.md` — theme system implementation (runtime light/dark switching & triple-bind pattern)
+- `references/design-tokens-spec.md` — Google's `DESIGN.md` token spec format, linter, and exporter

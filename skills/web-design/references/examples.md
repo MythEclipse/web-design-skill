@@ -1,13 +1,26 @@
 ---
 name: examples
-description: "Catalog of 106 8B DESIGN.md studies (slug, trade, idea)."
+description: "Catalog of 106 web code studies (learn craft, never clone)."
 ---
 
-# Study examples: 106 8B sites (DESIGN.md studies)
+# Code & Craft Study Examples: 106 Real-World Sites
 
-Source: https://8b.com/templates/ (106 free MIT templates, Dec 2026). Each has a full DESIGN.md study at `references/examples/<slug>.md` (tokens, colours with jobs, typography, layout, shapes, motion scene-by-scene, do's/don'ts) and source you can fetch with `scripts/fetch_example.py <slug> <dir>`.
+Source: https://8b.com/templates/ (106 MIT-licensed sites, Dec 2026). Each entry has a full `DESIGN.md` breakdown at `references/examples/<slug>.md` (tokens, colour jobs, typography scale, layout, shapes, motion per section) and source you can fetch with `scripts/fetch_example.py <slug> <dir>`.
 
-Use these as evidence for decisions (`design-principles.md`, `motion-patterns.md`): read the motion idea and the palette jobs, then build your own page. Never copy demo facts.
+## How to Study Code Examples (Never Clone Templates)
+
+Treat these 106 sites as a **code library to dissect and learn from**, not as cookie-cutter templates to reuse verbatim across projects:
+
+1. **Dissect mechanisms, not skins.** Open `references/examples/<slug>.md` or fetch its HTML/CSS source to understand *how* a problem is solved: scroll-timeline math, responsive grid collapse, contrast hierarchy, `clamp()` type scaling, or state transitions.
+2. **Cross-pollinate 2–3 sources, then close them.** Borrow at most one structural, motion, or typographic insight per source from *different* entries. Close the references before writing code so the result belongs 100% to the user's brief.
+3. **Anti-monotony rule.** Never repeat the same slug, layout skeleton, font pairing, or colour palette across unrelated tasks.
+
+| TAKE (learn & adapt) | LEAVE BEHIND (never copy verbatim) |
+|---|---|
+| CSS architecture, grid/flex collapse math | Full-page layout clones |
+| Motion mechanics (`view-timeline`, easing, gates) | Identical section order across projects |
+| Contrast ratios, spacing rhythm, token roles | Exact palette hex sets & font pairings |
+| Accessibility & responsive breakpoint patterns | Demo copy, invented facts, or brand identity |
 
 ## Catalog (slug | trade | motion / design idea | typefaces)
 
@@ -118,21 +131,12 @@ Use these as evidence for decisions (`design-principles.md`, `motion-patterns.md
 - `wrenfield` | Museum | a printed specimen label made into a website: pale engraved plates, tracked small capitals, thin vertical rules that content hangs on, and fields of teal, ice, amber and deep ink | Gabarito, Google Sans
 - `zenith` | Planetarium | a night sky that the page keeps opening: you arrive in violet dark, travel sideways through five space stops, watch a circle of sky turn open, and meet flat slabs of orange, blue-violet, rust and magenta where the practical facts live | Geist
 
-## Reading the DESIGN.md studies
+## Reading the studies (extracting transferable engineering lessons)
 
-- `## Overview` — the one idea in a sentence; the feeling it aims for.
-- `## Colors` — each colour token with its job. Note how few saturated colours there are and how small their territory.
-- `## Typography` — the role split (display / text / accent), sizes with clamp ranges, tracking.
-- `## Layout` — section shapes, grid, breakpoints; often the most business-specific part.
-- `## Elevation & Depth`, `## Shapes` — the shape language (radius, borders, shadows) by role.
-- `## Motion` — the one motion idea, then one bullet per section: the exact scene, what moves, in which direction, and the fixed counts that break it if changed.
-- `## Components`, `## Do's and Don'ts` — constraints worth carrying into a new page.
-
-## Collections beyond this list
-
-- `/templates/not-ai-generated/` — 30 anti-slop examples + 16 tells + pre-launch checklist
-- `/templates/css-scroll-animations/` — motion ideas with gzipped sizes
-- `/templates/prompts/` — design/agent prompts for 18 templates
-- `/templates/parallax/`, `/templates/brutalist/`, `/templates/one-page/` — other looks
-- `/templates/design-md/` — DESIGN.md format docs; `https://8b.com/templates/<slug>/DESIGN.md` for any slug
-- `/templates/for-claude-code/`, `/templates/for-codex/`, `/templates/for-cursor/`, `/templates/vibe-coding/`, `/templates/for-lovable/`, `/templates/for-v0/`, `/templates/for-bolt/` — agent workflows
+- `## Overview` — the single unifying idea; ask *why* it fits that subject (not whether to reuse it).
+- `## Colors` — how each colour token earns a job and how little territory saturated accents occupy.
+- `## Typography` — the role split (display / text / accent), `clamp()` fluid math, and tracking discipline.
+- `## Layout` — how grids, hairlines, and breakpoints solve that specific content shape.
+- `## Elevation & Depth`, `## Shapes` — how corners, borders, and shadows differentiate roles without card clutter.
+- `## Motion` — the underlying CSS/scroll mechanism, direction, and timing constraints worth adapting into fresh motion.
+- `## Components`, `## Do's and Don'ts` — engineering constraints worth carrying into your own original code.

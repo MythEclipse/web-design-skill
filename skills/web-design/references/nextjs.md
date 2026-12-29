@@ -1,28 +1,26 @@
 ---
 name: nextjs
-description: "Build Next.js apps: scaffold, CI, Turbopack, SSR live state."
+description: "Next.js scaffold, CI, Turbopack, SSR live state, vendoring."
 ---
 
-# nextjs — umbrella skill
+# Next.js Toolkit
 
-Next.js toolkit: production app scaffold, CI build setup, Turbopack development, SSR live-state fixes, and Aceternity UI component vendoring.
-
-This umbrella merges 5 former `nextjs-*` skills. The old SKILL.md of each is now
-`references/<skill>.md`; any bundled files of that skill live under
-`references/<skill>/`, `scripts/<skill>/`, `templates/<skill>/`, `assets/<skill>/`.
-Load a member with `skill_view("web-design", "references/nextjs/<slug>.md")`; paths inside
-member docs are relative to this skill root (`references/nextjs/...`).
+Production Next.js App Router patterns: app scaffold, CI builds, Turbopack dev server, SSR live-state fixes, component vendoring, hierarchical folder-tree docs, and slug/frontmatter routing fixes.
 
 ## Routing table
 
-| skill | use when | load |
-| --- | --- | --- |
-| nextjs-app-scaffold | Use when setting up a production Next.js app starter. | `references/nextjs/nextjs-app-scaffold.md` |
-| nextjs-ci-build | Use when setting up CI for a Next.js app. | `references/nextjs/nextjs-ci-build.md` |
-| nextjs-ssr-live-state | Use when SSR state won't update live after client mutation. | `references/nextjs/nextjs-ssr-live-state.md` |
-| nextjs-turbopack | Use when developing Next.js apps with Turbopack. | `references/nextjs/nextjs-turbopack.md` |
-| nextjs-ui-component-vendoring | Use when adding Aceternity UI components to a Next.js app. | `references/nextjs/nextjs-ui-component-vendoring.md` |
+| topic | use when | load |
+|---|---|---|
+| nextjs-app-scaffold | Setting up a production Next.js app starter | [nextjs-app-scaffold.md](references/nextjs/nextjs-app-scaffold.md) |
+| nextjs-ci-build | Setting up CI for a Next.js app | [nextjs-ci-build.md](references/nextjs/nextjs-ci-build.md) |
+| nextjs-ssr-live-state | SSR state won't update live after client mutation | [nextjs-ssr-live-state.md](references/nextjs/nextjs-ssr-live-state.md) |
+| nextjs-turbopack | Developing Next.js apps with Turbopack | [nextjs-turbopack.md](references/nextjs/nextjs-turbopack.md) |
+| nextjs-ui-component-vendoring | Adding Aceternity UI / registry components to Next.js | [nextjs-ui-component-vendoring.md](references/nextjs/nextjs-ui-component-vendoring.md) |
+| hierarchical-folder-structure | Recursive tree sidebar, client-safe config subpaths, doc badge keys | [hierarchical-folder-structure.md](references/nextjs/hierarchical-folder-structure.md) |
+| nextjs-slug-link-doubling+frontmatter | Catch-all slug link doubling & frontmatter parsing bugs | [nextjs-slug-link-doubling+frontmatter.md](references/nextjs/nextjs-slug-link-doubling+frontmatter.md) |
 
-## Members
+## Related References
 
-`nextjs-app-scaffold`, `nextjs-ci-build`, `nextjs-ssr-live-state`, `nextjs-turbopack`, `nextjs-ui-component-vendoring`
+- `references/react.md` — React component, SWR/SSR seeding, realtime, perf, testing
+- `references/light-dark-theming.md` — App Router hydration-safe light/dark theming
+- `references/accessibility/react-nextjs-patterns.md` — React/Next.js accessibility patterns

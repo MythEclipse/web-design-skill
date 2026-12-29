@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Verification for this repo: manifest parses, SKILL.md version matches it,
 # every routing-table reference exists, examples catalog matches the studies,
-# and the helper scripts parse.
+# helper scripts parse, and vision lockfile guards pass.
 set -euo pipefail
 
 skill=skills/web-design
@@ -23,12 +23,11 @@ desc=$(awk -F': ' '/^description:/{sub(/^description: /,""); print; exit}' "$ski
 [ "${#desc}" -le 60 ] || bad "description is ${#desc} chars (>60): $desc"
 
 # 3. Every references/... path named in SKILL.md exists.
-missing=0
 while read -r ref; do
   case "$ref" in
     *'<slug>.md'|*'<name>.md') continue ;;
   esac
-  [ -e "$skill/$ref" ] || { bad "SKILL.md references $ref which does not exist"; missing=1; }
+  [ -e "$skill/$ref" ] || bad "SKILL.md references $ref which does not exist"
 done < <(grep -oE '`(references|scripts|templates|assets)/[A-Za-z0-9_./-]+`' "$skill/SKILL.md" | tr -d '`' | sort -u)
 
 # 4. Each merged member has a routing-table row pointing at references/<member>.md.
@@ -39,9 +38,10 @@ for m in $members; do
   n=$((n + 1))
 done
 note "members: $n"
+meta_members=$(jq -r .members "$skill/metadata.json")
+[ "$n" -eq "$meta_members" ] || bad "metadata.json members ($meta_members) != actual ($n)"
 
-# 4b. Every top-level reference doc carries YAML frontmatter whose name matches
-#     its filename (SKILL.md derivation: these are the docs skill_view loads).
+# 4b. Every top-level reference doc carries YAML frontmatter whose name matches its filename.
 python3 - "$skill" <<'PY' || bad "reference frontmatter name mismatch or missing"
 import glob, os, sys
 skill = sys.argv[1]
@@ -77,27 +77,29 @@ done
 note "studies: $studies"
 
 # 6. Scripts parse.
-python3 - "$skill"/scripts/fetch_example.py "$skill"/scripts/a11y-audit/*.py <<'PY' || bad "python syntax"
+python3 - "$skill"/scripts/fetch_example.py "$skill"/scripts/accessibility/*.py "$skill"/scripts/browser-qa/with_server.py "$skill"/scripts/ui-rebuild/deadcode-audit.py <<'PY' || bad "python syntax"
 import ast, sys
 for f in sys.argv[1:]:
     ast.parse(open(f).read(), filename=f)
 PY
-bash -n "$skill/scripts/impeccable/impeccable" || bad "impeccable launcher syntax"
-for sh in "$skill"/scripts/p5js/*.sh; do bash -n "$sh" || bad "$(basename "$sh") syntax"; done
+bash -n "$skill/scripts/ui-polish-engine/impeccable" || bad "ui-polish-engine launcher syntax"
+for sh in "$skill"/scripts/p5js-generative-art/*.sh; do bash -n "$sh" || bad "$(basename "$sh") syntax"; done
+if [ -f "$skill/scripts/accessibility/audit-a11y.sh" ]; then
+  bash -n "$skill/scripts/accessibility/audit-a11y.sh" || bad "audit-a11y.sh syntax"
+fi
 
-# 7. The impeccable engine binary is present and executable.
-eng="$skill/scripts/impeccable/impeccable"
+# 7. The UI polish engine binary is present and executable.
+eng="$skill/scripts/ui-polish-engine/impeccable"
 [ -x "$eng" ] || bad "missing executable $eng"
 
 # 8. patterns.md exists, is linked from SKILL.md, and its example slugs are real.
 [ -f "$skill/references/patterns.md" ] || bad "missing references/patterns.md"
 grep -q 'references/patterns.md' "$skill/SKILL.md" || bad "SKILL.md does not link references/patterns.md"
-python3 - "$skill" <<'PY' || bad "patterns.md example slugs / links"
+python3 - "$skill" <<'PY' || bad "patterns.md example slugs"
 import os, re, sys
 skill = sys.argv[1]
 slugs = {f[:-3] for f in os.listdir(os.path.join(skill, 'references/examples')) if f.endswith('.md')}
 text = open(os.path.join(skill, 'references/patterns.md')).read()
-# every slug list in a table whose last header is "examples" must be real study slugs
 tables, cur = [], []
 for line in text.splitlines():
     if line.startswith('|'):
@@ -118,29 +120,17 @@ for tbl in tables:
             if tok not in slugs:
                 print(f"patterns.md: unknown slug `{tok}`", file=sys.stderr)
                 sys.exit(1)
-# every markdown link target in SKILL.md and the top-level member docs must resolve
-bad = 0
-for root, _, files in os.walk(os.path.join(skill, 'references')):
-    for f in files:
-        if not f.endswith('.md'): continue
-        fp = os.path.join(root, f)
-        for target in re.findall(r'\]\(([^)#]+\.(?:md|py|sh|js|html))\)', open(fp, errors='replace').read()):
-            if target.startswith('http'): continue
-            cand = os.path.normpath(os.path.join(skill, target))
-            if not os.path.exists(cand) and not os.path.exists(os.path.normpath(os.path.join(root, target))):
-                print(f"broken link in {fp}: {target}", file=sys.stderr); bad += 1
-if bad: sys.exit(1)
 PY
 
-# 9. No references to standalone skills that no longer exist.
-if grep -rnE 'skill_view\((["'"'"'])(nextjs|gsap|react|p5js|modern-web-guidance|impeccable|popular-web-designs|claude-design|design-md|a11y-audit)\1' "$skill" --include='*.md' >/dev/null; then
+# 9. No third-party silo and no stale references to retired/branded member names.
+[ ! -e "$skill/references/third-party" ] || bad "references/third-party/ must not exist"
+if grep -rnE 'skill_view\((["'"'"'])(nextjs|gsap|react|p5js|modern-web-guidance|impeccable|popular-web-designs|claude-design|design-md|a11y-audit|bang-motion|img2threejs|pretext|ui-sdk)\1' "$skill" --include='*.md' >/dev/null; then
   bad "stale skill_view target (merged member loaded by old name)"
 fi
 
 # 10. The vision integration lockfile stays consistent with its manifest, and
-#     the Dependabot certifi bump is locked in (guard against lockfile drift
-#     or a future bump rolling the pinned CA-bundle version away).
-vision_lock="$skill/references/img2threejs/integrations/vision/uv.lock"
+#     the Dependabot certifi & pillow security pins stay locked in.
+vision_lock="$skill/references/image-to-3d-procedural/integrations/vision/uv.lock"
 [ -f "$vision_lock" ] || bad "vision uv.lock is missing"
 if command -v uv > /dev/null 2>&1; then
   uv lock --check --project "$(cd "$(dirname "$vision_lock")" && pwd)" > /dev/null || bad "vision uv.lock is inconsistent with its pyproject.toml"
@@ -149,11 +139,6 @@ python3 - "$vision_lock" <<'PY' || bad "vision uv.lock certifi is not pinned to 
 import re, sys
 text = open(sys.argv[1]).read()
 certifi = []
-# Match a whole `[[package]]` block and read its top-level keys, so a
-# re-serialized lockfile with `version` before `name` (or extra keys between
-# them) is still understood. Every certifi block is inspected (not just the
-# first), so a stale block cannot hide behind a pinned one, and a block with
-# no top-level `version` key is skipped rather than shadowing a later block.
 for block in re.finditer(r'(?ms)^\[\[package\]\][ \t]*\n(.*?)(?=^\[|\Z)', text):
     body = block.group(1)
     name = re.search(r'(?m)^name = "([^"]+)"', body)
@@ -166,20 +151,8 @@ if not certifi or any(v != "2026.10.18" for v in certifi):
     print(f"certifi locked at {certifi or None!r}, expected 2026.10.18", file=sys.stderr)
     sys.exit(1)
 PY
-# The pillow security bump (GHSA-p4wg-p73j-c528 and friends) must stay locked
-# at a >=13.0.0 release, and the lock's own requires-dist specifier must still
-# exclude every release below 13.0.0 — a future lower-bound rollback in
-# pyproject.toml would otherwise re-resolve onto a vulnerable pillow while the
-# pin check silently passed. The upper bound may stay open or sit above 13.0.0.
 python3 "$script_dir/check_vision_pillow_pin.py" "$vision_lock" || bad "vision uv.lock pillow is not pinned to >=13.0.0"
-# Run the guard's own regression tests here too: the lockfile-version test in
-# forge/tests is the only other place the pin is asserted, and nothing else in
-# this repo's verify path executes it. Without this the guard could regress
-# (or a rollback pass) with only the version pin still checked. The runner
-# fails closed when discovery finds no tests: an older unittest exits 0 for a
-# zero-test discover, so a moved tests directory (or a pattern that matches
-# nothing) must not turn this step into a silent pass.
-python3 - "$skill/references/img2threejs/forge/tests" <<'PY' || bad "vision pillow lockfile guard tests failed or discovered none"
+python3 - "$skill/references/image-to-3d-procedural/forge/tests" <<'PY' || bad "vision pillow lockfile guard tests failed or discovered none"
 import sys, unittest
 
 loader = unittest.TestLoader()

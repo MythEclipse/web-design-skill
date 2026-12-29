@@ -556,7 +556,7 @@ When the project ships React Compiler, demote `rerender-*` manual memoization ru
 
 ## Related
 
-- Skills: `references/frontend/frontend-patterns.md`, `references/react/react-testing.md`, `references/accessibility.md`, `references/nextjs/nextjs-turbopack.md`
+- Skills: `references/react/component-and-state-patterns.md`, `references/react/react-testing.md`, `references/accessibility.md`, `references/nextjs/nextjs-turbopack.md`
 - Rules: the React performance rules (see above)
 - Agents: `react-reviewer` enforces these rules in code review; `react-build-resolver` handles related build failures
 - Commands: `/react-review`, `/react-build`, `/react-test`

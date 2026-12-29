@@ -145,9 +145,8 @@ Update feature-level code (`features/dashboard/`, `features/messages/`, etc.):
 
 ---
 
-## Related Skills
+## Related References
 
 - `references/design-system/solid-ui-registry-install.md` — no-CLI copy-paste recipe for solid-ui into an existing SolidJS + Vite + pnpm app (registry JSON extraction, import rewrites, Kobalte API differences).
-
-- `react-dashboard-theming` — dark mode theming with CSS variables (complementary; use on top of this when the DS requires dark mode)
-- `refraktor` — larger architectural refactoring (use when the migration is bundled with a code restructure)
+- `references/light-dark-theming.md` — runtime light/dark theming with CSS variables and Tailwind v4.
+- `references/ui-rebuild.md` — full-app semantic-token rebuild and migration workflow.

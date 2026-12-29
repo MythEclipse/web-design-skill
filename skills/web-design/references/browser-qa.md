@@ -1,6 +1,6 @@
 ---
 name: browser-qa
-description: Automate visual testing and UI interaction in a browser.
+description: "Visual/functional browser QA and local server testing."
 metadata:
   origin: ECC
 ---
@@ -169,11 +169,44 @@ ratio(getComputedStyle(document.querySelector('.prose p')).color, bg)   // 9.22 
 # verdict ∈ SHIP / SHIP WITH FIXES / DO NOT SHIP; use INCONCLUSIVE if no visual baseline
 ```
 
+## Local Server Lifecycle & Playwright Recon
+
+For testing local web applications of any stack with native Python Playwright scripts, use the bundled helper `scripts/browser-qa/with_server.py` (always run `--help` first instead of reading the script source).
+
+### Decision Tree
+- **Static HTML** → inspect the HTML file directly to find selectors, then write a Playwright script.
+- **Dynamic app (server already running)** → Reconnaissance-Then-Action: wait for `networkidle`, inspect rendered DOM / screenshot, identify selectors, then run assertions.
+- **Dynamic app (server not running)** → wrap your test command with `with_server.py`:
+
+```bash
+# Single server
+python3 scripts/browser-qa/with_server.py --server "npm run dev" --port 5173 -- python3 your_automation.py
+
+# Multiple servers (e.g., backend + frontend)
+python3 scripts/browser-qa/with_server.py \
+  --server "cd backend && python3 server.py" --port 3000 \
+  --server "cd frontend && npm run dev" --port 5173 \
+  -- python3 your_automation.py
+```
+
+```python
+from playwright.sync_api import sync_playwright
+
+with sync_playwright() as p:
+    browser = p.chromium.launch(headless=True)
+    page = browser.new_page()
+    page.goto("http://localhost:5173")
+    page.wait_for_load_state("networkidle")  # wait for JS before inspecting DOM
+    page.screenshot(path="/tmp/inspect.png", full_page=True)
+    browser.close()
+```
+
 ## Integration
 
-Works with any browser MCP:
-- `mChild__claude-in-chrome__*` tools (preferred — uses your actual Chrome)
-- Playwright via `mcp__browserbase__*`
-- Direct Puppeteer scripts
+Works with any browser automation MCP, Playwright, or Puppeteer.
+- For full Playwright test authoring, locators, fixtures, and CI sharding: `references/playwright-testing.md`
+- For WCAG/ARIA scanning and contrast checks: `references/accessibility.md`
 
-Pair with `/canary-watch` for post-deploy monitoring.
+## DevTools Browser Testing Guide
+
+- Structured DevTools inspection & debugging: `references/browser-qa/devtools-testing/SKILL.md`

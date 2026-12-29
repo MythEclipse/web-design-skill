@@ -1,6 +1,6 @@
 ---
 name: motion-patterns
-description: "CSS scroll-driven motion recipes, easing, gate, inline kit."
+description: "CSS scroll-driven motion recipes and performance fixes."
 ---
 
 # Motion patterns: CSS scroll-driven, no library
@@ -167,3 +167,50 @@ Inline SVG path with `pathLength="1"`, `stroke-dasharray: 1`, animate `stroke-da
 - Do not animate layout properties (width/height/top/left) on scroll; use transform/clip-path/filter/opacity.
 - Do not tie more than one *idea* to the same scroll moment; one held stage at a time.
 - Do not make motion the only way content appears: with reduced motion or no support the page must read in full.
+
+---
+
+## Performance Audit & Remediation (fixing motion jank)
+
+Apply these rules when adding, refactoring, or auditing UI animations (CSS, WAAPI, Motion, rAF, GSAP). When reviewing a file, report violations (exact snippet), why it matters (one sentence), and a concrete minimal fix — do not migrate animation libraries unless explicitly requested.
+
+### Rendering steps glossary
+
+- **composite**: `transform`, `opacity`
+- **paint**: `color`, borders, gradients, masks, images, filters
+- **layout**: size, position, flow, grid, flex
+
+### Rule categories by priority
+
+| Priority | Category | Impact | Core Rules |
+|---|---|---|---|
+| 1 | **Never patterns** | critical | Never interleave layout reads and writes in the same frame; never animate layout continuously on large surfaces; never drive animation from `scrollTop`/`scrollY`/scroll events; no `requestAnimationFrame` loops without a stop condition; never mix competing animation systems that both measure/mutate layout. |
+| 2 | **Choose the mechanism** | critical | Default to `transform` and `opacity`; use JS-driven animation only when interaction requires it; paint/layout animation is acceptable only on small, isolated surfaces; prefer downgrading technique over removing motion entirely. |
+| 3 | **Measurement** | high | Measure once, then animate via `transform`/`opacity`; batch all DOM reads before writes; prefer FLIP transitions for layout-like effects. |
+| 4 | **Scroll** | high | Prefer Scroll/View Timelines for scroll-linked motion; use `IntersectionObserver` for visibility and pausing; never poll scroll position; pause off-screen animations. |
+| 5 | **Paint** | medium-high | Paint-triggering animation only on small isolated elements; do not animate CSS variables for transform/opacity/position or inherited CSS variables; scope animated variables locally. |
+| 6 | **Layers** | medium | Use `will-change` temporarily and surgically; avoid many or large promoted layers; validate layer behavior with DevTools when performance matters. |
+| 7 | **Blur & filters** | medium | Keep blur animation small (`<=8px`), short, and one-time; never animate blur continuously or on large surfaces; prefer opacity and translate. |
+| 8 | **View transitions** | low | Use view transitions only for navigation-level changes; avoid for interaction-heavy or interruptible UI; treat size changes as layout-triggering. |
+| 9 | **Tool boundaries** | critical | Stay within the existing animation stack; never partially migrate APIs or mix styles inside the same component. |
+
+### Common fixes
+
+```css
+/* layout thrashing: animate transform instead of width */
+/* before */ .panel { transition: width 0.3s; }
+/* after */  .panel { transition: transform 0.3s; }
+
+/* scroll-linked: use scroll-timeline instead of JS */
+/* before */ window.addEventListener('scroll', () => el.style.opacity = scrollY / 500)
+/* after */  .reveal { animation: fade-in linear; animation-timeline: view(); }
+```
+
+```js
+// measurement: batch reads before writes (FLIP)
+const first = el.getBoundingClientRect();
+el.classList.add('moved');
+const last = el.getBoundingClientRect();
+el.style.transform = `translateX(${first.left - last.left}px)`;
+requestAnimationFrame(() => { el.style.transition = 'transform 0.3s'; el.style.transform = ''; });
+```

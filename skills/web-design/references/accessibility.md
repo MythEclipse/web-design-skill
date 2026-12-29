@@ -1,146 +1,138 @@
 ---
 name: accessibility
-description: Use when auditing or building accessible (WCAG) products.
-metadata:
-  origin: ECC
+description: "Build, audit, and fix web accessibility (WCAG 2.2 / ARIA)."
 ---
 
-# Accessibility (WCAG 2.2)
+# Accessibility (WCAG 2.2 & ARIA)
 
-This skill ensures that digital interfaces are Perceivable, Operable, Understandable, and Robust (POUR) for all users, including those using screen readers, switch controls, or keyboard navigation. It focuses on the technical implementation of WCAG 2.2 success criteria.
+Unified guide for building, auditing, and fixing web accessibility across HTML, React, Next.js, Vue, Angular, and Svelte. Grounded in WCAG 2.2 Level A/AA (POUR: Perceivable, Operable, Understandable, Robust).
 
-## When to Use
+Includes two bundled CLI tools under `scripts/accessibility/`:
+- `scripts/accessibility/a11y_scanner.py` — static scanner across `.html`, `.htm`, `.jsx`, `.tsx`, `.vue`, `.svelte`, `.css` (10 rule categories, severity filtering, text/JSON output)
+- `scripts/accessibility/contrast_checker.py` — WCAG 2.2 AA/AAA contrast checker (`--batch` for CSS files, `--suggest` for accessible pairs)
 
-- Defining UI component specifications for Web, iOS, or Android.
-- Auditing existing code for accessibility barriers or compliance gaps.
-- Implementing new WCAG 2.2 standards like Target Size (Minimum) and Focus Appearance.
-- Mapping high-level design requirements to technical attributes (ARIA roles, traits, hints).
+---
 
-## Core Concepts
+## Quick Start & CLI Tools
 
-- **POUR Principles**: The foundation of WCAG (Perceivable, Operable, Understandable, Robust).
-- **Semantic Mapping**: Using native elements over generic containers to provide built-in accessibility.
-- **Accessibility Tree**: The representation of the UI that assistive technologies actually "read."
-- **Focus Management**: Controlling the order and visibility of the keyboard/screen reader cursor.
-- **Labeling & Hints**: Providing context through `aria-label`, `accessibilityLabel`, and `contentDescription`.
+```bash
+# Scan a file or directory (text output by default)
+python3 scripts/accessibility/a11y_scanner.py /path/to/project
 
-## How It Works
+# Filter by severity or emit JSON for CI/tooling
+python3 scripts/accessibility/a11y_scanner.py /path/to/project --severity critical,serious
+python3 scripts/accessibility/a11y_scanner.py /path/to/project --format json
 
-### Step 1: Identify the Component Role
+# Check one foreground/background pair (AA + AAA)
+python3 scripts/accessibility/contrast_checker.py "#777777" "#ffffff"
 
-Determine the functional purpose (e.g., Is this a button, a link, or a tab?). Use the most semantic native element available before resorting to custom roles.
-
-### Step 2: Define Perceivable Attributes
-
-- Ensure text contrast meets **4.5:1** (normal) or **3:1** (large/UI).
-- Add text alternatives for non-text content (images, icons).
-- Implement responsive reflow (up to 400% zoom without loss of function).
-
-### Step 3: Implement Operable Controls
-
-- Ensure a minimum **24x24 CSS pixel** target size (WCAG 2.2 SC 2.5.8).
-- Verify all interactive elements are reachable via keyboard and have a visible focus indicator (SC 2.4.11).
-- Provide single-pointer alternatives for dragging movements.
-
-### Step 4: Ensure Understandable Logic
-
-- Use consistent navigation patterns.
-- Provide descriptive error messages and suggestions for correction (SC 3.3.3).
-- Implement "Redundant Entry" (SC 3.3.7) to prevent asking for the same data twice.
-
-### Step 5: Verify Robust Compatibility
-
-- Use correct `Name, Role, Value` patterns.
-- Implement `aria-live` or live regions for dynamic status updates.
-
-## Accessibility Architecture Diagram
-
-```mermaid
-flowchart TD
-  UI["UI Component"] --> Platform{Platform?}
-  Platform -->|Web| ARIA["WAI-ARIA + HTML5"]
-  Platform -->|iOS| SwiftUI["Accessibility Traits + Labels"]
-  Platform -->|Android| Compose["Semantics + ContentDesc"]
-
-  ARIA --> AT["Assistive Technology (Screen Readers, Switches)"]
-  SwiftUI --> AT
-  Compose --> AT
+# Check color pairs extracted from a CSS file
+python3 scripts/accessibility/contrast_checker.py --batch /path/to/styles.css
 ```
 
-## Cross-Platform Mapping
+Exit codes for `a11y_scanner.py`: `0` = pass, `1` = critical/serious found, `2` = moderate/minor only.
 
-| Feature            | Web (HTML/ARIA)          | iOS (SwiftUI)                        | Android (Compose)                                           |
-| :----------------- | :----------------------- | :----------------------------------- | :---------------------------------------------------------- |
-| **Primary Label**  | `aria-label` / `<label>` | `.accessibilityLabel()`              | `contentDescription`                                        |
-| **Secondary Hint** | `aria-describedby`       | `.accessibilityHint()`               | `Modifier.semantics { stateDescription = ... }`             |
-| **Action Role**    | `role="button"`          | `.accessibilityAddTraits(.isButton)` | `Modifier.semantics { role = Role.Button }`                 |
-| **Live Updates**   | `aria-live="polite"`     | `.accessibilityLiveRegion(.polite)`  | `Modifier.semantics { liveRegion = LiveRegionMode.Polite }` |
+---
 
-## Examples
+## Three-Phase Audit Workflow
 
-### Web: Accessible Search
+1. **Scan** — Walk the source tree and apply all 10 rule categories (images, forms, headings, landmarks, keyboard, ARIA, color/contrast, links, tables, media).
+2. **Fix** — Apply minimal, targeted fixes using native HTML first. Consult [framework-a11y-patterns.md](references/accessibility/framework-a11y-patterns.md) and [react-nextjs-patterns.md](references/accessibility/react-nextjs-patterns.md).
+3. **Verify** — Re-run the scanner until exit code is `0`, then complete manual keyboard/focus/screen-reader checks from [testing-checklist.md](references/accessibility/testing-checklist.md).
+
+### Severity Definitions
+
+| Severity | Definition | Example | SLA |
+|---|---|---|---|
+| **critical** | Blocks access for entire user groups | Missing alt text, no keyboard access to navigation | Fix before release |
+| **serious** | Significant barrier degrading experience | Insufficient contrast, missing form labels | Fix within current sprint |
+| **moderate** | Usability friction | Redundant ARIA roles, skipped heading levels | Fix within next 2 sprints |
+| **minor** | Low-impact cleanup | Minor markup/labeling inconsistencies | Backlog |
+
+---
+
+## Prioritized 9-Category Remediation Checklist
+
+When reviewing a file, report:
+- violations (quote the exact line or snippet)
+- why it matters (one short sentence)
+- a concrete fix (minimal, targeted code change)
+
+| Priority | Category | Impact | Core Rules |
+|---|---|---|---|
+| 1 | **Accessible names** | critical | Every interactive control has a name; icon-only buttons use `aria-label`/`aria-labelledby`; every input/select/textarea has a `<label>`; meaningful link text (no "click here"); decorative icons are `aria-hidden="true"`. |
+| 2 | **Keyboard access** | critical | Use native `<button>`/`<a>`, never bare `<div>`/`<span>` click handlers; all controls reachable via `Tab`; visible `:focus-visible` indicator; never `tabindex > 0`; `Escape` closes dialogs/overlays. |
+| 3 | **Focus & dialogs** | critical | Modals trap focus while open (WCAG SC 2.1.2); set initial focus inside dialog; restore focus to trigger on close; opening a dialog must not scroll the page unexpectedly. |
+| 4 | **Semantics** | high | Prefer native HTML over role hacks; if a role is used, supply all required ARIA attributes; lists use `<ul>`/`<ol>` + `<li>`; sequential heading levels (`h1` → `h2` → `h3`); tables use `<th>` with `scope`. |
+| 5 | **Forms & errors** | high | Link errors via `aria-describedby`; announce required fields; set `aria-invalid` on invalid fields; associate helper text with inputs; explain why disabled submit actions are blocked. |
+| 6 | **Announcements** | medium-high | Critical form errors use `aria-live`; loading states use `aria-busy` or status text; toasts are never the sole carrier of critical info; expandable controls use `aria-expanded` and `aria-controls`. |
+| 7 | **Contrast & states** | medium | Text contrast **≥4.5:1** (normal) / **≥3:1** (large & UI); target size **≥24×24 CSS px** (WCAG 2.2 SC 2.5.8, recommend 44px on touch); reflow up to 400% zoom; hover-only UI has keyboard equivalents; disabled states never rely on color alone. |
+| 8 | **Media & motion** | low-medium | Meaningful or empty `alt=""` on images; captions for speech video; respect `prefers-reduced-motion`; avoid autoplaying media with sound. |
+| 9 | **Tool boundaries** | critical | Minimal diffs only — do not refactor unrelated code, add redundant ARIA on native HTML, or migrate UI libraries unless requested. |
+
+### Common Targeted Fixes
 
 ```html
-<form role="search">
-  <label for="search-input" class="sr-only">Search products</label>
-  <input type="search" id="search-input" placeholder="Search..." />
-  <button type="submit" aria-label="Submit Search">
-    <svg aria-hidden="true">...</svg>
-  </button>
-</form>
+<!-- icon-only button -->
+<!-- before --> <button><svg>...</svg></button>
+<!-- after -->  <button aria-label="Close"><svg aria-hidden="true">...</svg></button>
+
+<!-- div as button -->
+<!-- before --> <div onclick="save()">Save</div>
+<!-- after -->  <button type="button" onclick="save()">Save</button>
+
+<!-- form error linked with aria-describedby -->
+<!-- before --> <input id="email" /> <span>Invalid email</span>
+<!-- after -->  <input id="email" aria-describedby="email-err" aria-invalid="true" /> <span id="email-err" role="alert">Invalid email</span>
 ```
 
-### iOS: Accessible Action Button
+---
 
-```swift
-Button(action: deleteItem) {
-    Image(systemName: "trash")
-}
-.accessibilityLabel("Delete item")
-.accessibilityHint("Permanently removes this item from your list")
-.accessibilityAddTraits(.isButton)
-```
+## Common Pitfalls
 
-### Android: Accessible Toggle
+| Pitfall | Correct Approach |
+|---|---|
+| `role="button"` on a `<div>` | Use native `<button>` — includes keyboard handling for free |
+| `tabindex="0"` on everything | Only interactive elements need focus; use native elements |
+| `aria-label` on non-interactive elements | Use `aria-labelledby` pointing to visible text |
+| `display: none` for screen-reader hiding | Use `.sr-only` class instead |
+| Color alone to convey meaning | Add icons, text labels, or patterns alongside color |
+| Placeholder as only label | Always provide a visible `<label>` |
+| `outline: none` without replacement | Always provide a visible focus indicator via `:focus-visible` |
+| Empty `alt=""` on informational images | Informational images need descriptive alt text |
+| Skipping heading levels (`h1` → `h3`) | Heading levels must be sequential |
+| `onClick` without `onKeyDown` | Add keyboard support or prefer native elements |
+| Ignoring `prefers-reduced-motion` | Gate animations with `@media (prefers-reduced-motion: no-preference)` |
+| Inputs whose only focus cue is a 1px border-color shift | Give inputs the same 2px ring as buttons at 2px offset (WCAG 2.4.11 focus appearance) |
+| Router auto-marking every active link with `aria-current` | Keep exactly one `aria-current` per page; demote wordmark and `#fragment` links |
+| Horizontally scrollable table wrapper with no keyboard entry | Add `role="region"`, `aria-label`, and `tabindex="0"` to the wrapper |
+| `<th>` with no `scope` | Set `scope="col"`/`scope="row"`, and give each table a `<caption>` |
+| Placeholder text inheriting user-agent grey | Set `::placeholder { color: <quiet ink token>; opacity: 1 }` |
 
-```kotlin
-Switch(
-    checked = isEnabled,
-    onCheckedChange = { onToggle() },
-    modifier = Modifier.semantics {
-        contentDescription = "Enable notifications"
-    }
-)
-```
+---
 
-## Anti-Patterns to Avoid
+## Deep Reference Library
 
-- **Div-Buttons**: Using a `<div>` or `<span>` for a click event without adding a role and keyboard support.
-- **Color-Only Meaning**: Indicating an error or status _only_ with a color change (e.g., turning a border red).
-- **Uncontained Modal Focus**: Modals that don't trap focus, allowing keyboard users to navigate background content while the modal is open. Focus must be contained _and_ escapable via the `Escape` key or an explicit close button (WCAG SC 2.1.2).
-- **Redundant Alt Text**: Using "Image of..." or "Picture of..." in alt text (screen readers already announce the role "Image").
+| Reference | Description |
+|---|---|
+| [wcag-quick-ref.md](references/accessibility/wcag-quick-ref.md) | WCAG 2.2 Level A & AA criteria quick reference |
+| [wcag-22-new-criteria.md](references/accessibility/wcag-22-new-criteria.md) | New WCAG 2.2 success criteria (Focus Appearance, Target Size, etc.) |
+| [aria-patterns.md](references/accessibility/aria-patterns.md) | ARIA patterns, keyboard interaction, and live regions |
+| [framework-a11y-patterns.md](references/accessibility/framework-a11y-patterns.md) | Framework-specific fix patterns (React, Vue, Angular, Svelte, HTML) |
+| [react-nextjs-patterns.md](references/accessibility/react-nextjs-patterns.md) | Deep React/Next.js form, ARIA, keyboard, focus, and reduced-motion patterns |
+| [color-contrast-guide.md](references/accessibility/color-contrast-guide.md) | Contrast checker details, Tailwind palette mapping, `.sr-only` class |
+| [ci-cd-integration.md](references/accessibility/ci-cd-integration.md) | GitHub Actions, GitLab CI, Azure DevOps, pre-commit hook configs |
+| [audit-report-template.md](references/accessibility/audit-report-template.md) | Stakeholder-ready audit report template |
+| [testing-checklist.md](references/accessibility/testing-checklist.md) | Manual testing checklist (keyboard, screen reader, visual, forms) |
+| [examples-by-framework.md](references/accessibility/examples-by-framework.md) | Full audit examples for Vue, Angular, Next.js, and Svelte |
 
-## Best Practices Checklist
+## Related References
 
-- [ ] Interactive elements meet the **24x24px** (Web) or **44x44pt** (Native) target size.
-- [ ] Focus indicators are clearly visible and high-contrast.
-- [ ] Modals **contain focus** while open, and release it cleanly on close (`Escape` key or close button).
-- [ ] Dropdowns and menus restore focus to the trigger element on close.
-- [ ] Forms provide text-based error suggestions.
-- [ ] All icon-only buttons have a descriptive text label.
-- [ ] Content reflows properly when text is scaled.
+- `references/browser-qa.md`, `references/playwright-testing.md` — automated browser checks & assertions
+- `references/motion-patterns.md` — reduced-motion gating & animation performance
+- `references/accessibility/engineering-guide/` — production a11y engineering rules & review guidance
 
-## References
+## Engineering Guide & Shell Audit Script
 
-- [WCAG 2.2 Guidelines](https://www.w3.org/TR/WCAG22/)
-- [WAI-ARIA Authoring Practices](https://www.w3.org/TR/wai-aria-practices/)
-- [iOS Accessibility Programming Guide](https://developer.apple.com/documentation/accessibility)
-- [iOS Human Interface Guidelines - Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility)
-- [Android Accessibility Developer Guide](https://developer.android.com/guide/topics/ui/accessibility)
-
-## Related Skills
-
-- `frontend-patterns`
-- `design-system`
-- `liquid-glass-design`
-- `swiftui-patterns`
+- Production accessibility engineering guide: `references/accessibility/engineering-guide/SKILL.md`
+- Automated shell audit script: `scripts/accessibility/audit-a11y.sh`

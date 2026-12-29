@@ -1,37 +1,33 @@
 # web-design-skill
 
-An [Agent Skill](https://agentskills.io) for designing, building and auditing web pages and
-UIs. It has two layers:
+An [Agent Skill](https://agentskills.io) for designing, building, auditing, and shipping web
+UIs. All guidance is unpacked into **brand-free, purpose-named modules** with zero nested
+`third-party/` silos:
 
-1. **A design method** distilled from 106 one-page sites at <https://8b.com/templates/>
-   (MIT, source-readable): decide type, colour, layout, one motion idea, section order and
-   facts *before* writing code. Full `DESIGN.md` studies of all 106 templates ship in
-   `skills/web-design/references/examples/`.
-2. **The web-dev skills merged in from Hermes**: design process and critique, design
-   tokens, accessibility and browser QA, platform guidance, frameworks (React, Next.js,
-   Vue, Nuxt, Angular, Vite, Leptos, Astro, Tailwind) and motion/creative code (GSAP,
-   p5.js, Three.js, Pretext).
+1. **A design method** distilled from 106 real-world sites (<https://8b.com/templates/>,
+   MIT, source-readable): decide type, colour, layout, one motion idea, section order, and
+   facts *before* writing code. All 106 `DESIGN.md` studies ship in
+   `skills/web-design/references/examples/` as **code & craft study examples to learn
+   mechanisms from** — never monotonous templates to clone verbatim.
+2. **35 purpose-named reference modules** covering visual direction, UI critique/polish,
+   design systems & tokens, light/dark theming, accessibility, SEO metadata, performance,
+   browser QA, Playwright testing, frameworks (React, Next.js, Vue/Nuxt, Vite, Angular,
+   Leptos), headless UI, motion craft, motion graphics/video, generative art, canvas text
+   layout, and procedural 3D.
 
 ## What's inside
 
 | path | contents |
 |---|---|
-| `skills/web-design/SKILL.md` | design method + routing table for all merged skills |
-| `skills/web-design/references/design-principles.md` | the six decisions, type/colour/layout rules, 16 AI-slop tells, pre-launch check |
-| `skills/web-design/references/patterns.md` | what the 106 sites actually do: layout, section, type, colour, shape, component and motion patterns with counts and example slugs |
-| `skills/web-design/references/libraries.md` | curated web libraries by job: version, license, gzip size, stars (verified 2026-12-18) |
-| `skills/web-design/references/third-party/` | vendored third-party skills (13 packs, 3,700+ files): Anthropic frontend-design, Vercel agent-skills, Emil Kowalski skills, taste-skill, ui-ux-pro-max, jakubkrehel better-*, addyosmani, Gemini demolab, ibelick UI Skills, iart motion, mengto 117 technique cards + no-ai-design-slop, sleek-design-mobile-apps, extract-design-system |
-| `skills/web-design/references/motion-patterns.md` | CSS scroll-driven motion recipes (no library) |
-| `skills/web-design/references/architecture.md` | single-file page structure, `data-*` contract, inline kit |
-| `skills/web-design/references/copy-and-prompting.md` | copy rules, brief / DESIGN.md / AGENTS.md / prompt templates |
-| `skills/web-design/references/examples.md` | catalog of the 106 studies (slug, trade, design idea, typefaces) |
-| `skills/web-design/references/examples/<slug>.md` | full DESIGN.md study per template |
-| `skills/web-design/references/<name>.md` | one merged skill each (impeccable, claude-design, modern-web-guidance, nextjs, gsap, a11y-audit, …) |
-| `skills/web-design/scripts/fetch_example.py` | download one 8B template's source + docs |
-| `skills/web-design/scripts/<name>/` | bundled scripts of merged skills (impeccable engine, a11y scanner, p5js helpers, …) |
-| `skills/web-design/templates/<name>/` | bundled templates (popular-web-designs, design-md, nextjs, p5js, pretext) |
-| `skills/web-design/metadata.json` | version pins / sources |
-| `scripts/verify.sh` | repo checks (manifest, links, frontmatter, catalog, script syntax) |
+| `skills/web-design/SKILL.md` | design method + routing table for all 35 purpose-named modules & 5 core docs |
+| `skills/web-design/references/<name>.md` | 35 purpose-named modules (visual-direction, ui-critique-and-polish, ui-rebuild, accessibility, browser-qa, playwright-testing, react, nextjs, vue-nuxt, motion-graphics-video, visual-techniques, …) |
+| `skills/web-design/references/examples/` | 106 full 8B `DESIGN.md` studies |
+| `skills/web-design/scripts/<name>/` | bundled scripts & polish engine (`ui-polish-engine`, `accessibility`, `browser-qa`, `ui-rebuild`, `motion-graphics-video`, `p5js-generative-art`, `image-to-3d-procedural`) |
+| `skills/web-design/templates/<name>/` | bundled templates (`reference-design-systems`, `design-tokens-spec`, `nextjs`, `p5js-generative-art`, `canvas-text-layout`) |
+| `skills/web-design/assets/<name>/` | bundled starter assets (`motion-graphics-video`, `image-to-3d-procedural`) |
+| `skills/web-design/THIRD_PARTY_NOTICES.md` | upstream provenance and license texts |
+| `skills/web-design/metadata.json` | version pins & counts |
+| `scripts/verify.sh` | repo checks (manifest, links, frontmatter, catalog, script syntax, vision lockfile guards) |
 
 ## Install the skill
 
@@ -45,35 +41,12 @@ Manual:
 cp -r skills/web-design ~/.hermes/skills/web-design
 ```
 
-Or track this checkout instead of copying it:
-
-```bash
-ln -s "$PWD/skills/web-design" ~/.hermes/skills/web-design
-```
-
-## Fetch a template for study
-
-```bash
-python3 skills/web-design/scripts/fetch_example.py dillys ./dillys
-```
-
-Downloads `index.html`, `index.gsap.html`, `AGENTS.md`, `DESIGN.md`, `CREDITS.md`, `LICENSE`.
-
 ## Verify
 
 ```bash
 bash scripts/verify.sh
 ```
 
-The same script runs in CI on every push and pull request
-(`.github/workflows/verify.yml`), so a green local run is what the check will see.
-
-## Sources
-
-- 8B templates: <https://8b.com/templates/> · <https://8b.com/templates/animated/> ·
-  <https://8b.com/templates/not-ai-generated/> · <https://8b.com/templates/design-md/>
-- Merged skills: Hermes skill tree (see the routing table in `SKILL.md`)
-
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT — see [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](skills/web-design/THIRD_PARTY_NOTICES.md).

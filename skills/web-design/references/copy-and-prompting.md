@@ -1,6 +1,6 @@
 ---
 name: copy-and-prompting
-description: "Copy rules plus brief, DESIGN.md, AGENTS.md templates."
+description: "UI/docs writing rules, brief, DESIGN.md, prompt templates."
 ---
 
 # Copy and prompting
@@ -121,3 +121,11 @@ Open index.html, AGENTS.md and DESIGN.md. Replace the demo text with the facts b
 ## Demo text: what to strip
 
 Everything in an example that is a *fact about a fictional business*: name, address, phone, email, hours, prices, staff, reviews, stats ("94 lenders"), years, policies, social handles, legal line. Keep the structure and the tone; replace the content.
+
+
+## Bundled Writing & Microcopy Guides
+
+| Topic | Load |
+|---|---|
+| Technical & docs writing rules (active voice, plain verbs, sentence length) | `references/copy-and-prompting/technical-writing-rules/SKILL.md` |
+| UI microcopy review rules (buttons, labels, errors, empty states) | `references/copy-and-prompting/ui-microcopy-rules/SKILL.md` |

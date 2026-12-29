@@ -7,7 +7,7 @@ description: "Six design decisions, AI-slop tells, pre-launch checklist."
 
 Distilled from 8b.com/templates/not-ai-generated/ (16 tells) and the 106-site corpus. A page reads generic when nobody made its decisions; the model fills each gap with the most-seen option. Fix the decisions and the page becomes specific.
 
-What the corpus actually does for each decision — layout, type, colour, shape, component and motion frequencies with example slugs — is in `references/patterns.md`. Read it before choosing.
+What the corpus actually does for each decision — layout, type, colour, shape, component and motion frequencies with example slugs — is in `references/patterns.md`. **Treat every corpus study as a code & craft example to learn mechanisms from**, never as a monotonous template to clone verbatim across projects.
 
 ## The six decisions
 
@@ -101,9 +101,9 @@ Five or more hits → visitors read it as generic before they read a word.
 8. Send a test through each form and confirm it arrives.
 9. Show the first screen to someone for ten seconds; ask what you do and where. If they can't say, fix the screen.
 
-## Review pass with numbers (from third-party skills)
+## Review pass with numbers
 
-When the page is built, run this before shipping. Sources: `third-party/jakubkrehel-skills/better-*`, `third-party/vercel-agent-skills/web-design-guidelines`, `third-party/emilkowalski-skill/review-animations`, `third-party/mengto-web-design/ui/no-ai-design-slop`.
+When the page is built, run this before shipping. Sources: `references/ui-critique-and-polish/exact-value-review/`, `references/ui-baseline-and-review/`, `references/ui-animation-craft/`, `references/visual-direction/design-philosophy.md`.
 
 **Exact values (not preferences)**
 - Outer radius = inner radius + padding + border; past 24px padding treat layers as separate surfaces.
@@ -118,7 +118,7 @@ When the page is built, run this before shipping. Sources: `third-party/jakubkre
 - Buttons: `:active` scale 0.96-0.97; never `scale(0)` — start at 0.95 + opacity 0; `transform-origin` from the trigger for popovers, centred for modals.
 - Easing: ease-out on enter (ease-in only on exit); transitions not keyframes for reversible state; duration by size: tooltip 150ms, dropdown/menu 250ms, modal/drawer 350-450ms.
 - Never animate keyboard-initiated actions; an animation that is the only feedback fails (pair with colour/icon/label).
-- Three-size body discipline (gemini-frontend-design): at most 3 body sizes, ≤2 font families, no text <13px above the fold, sentence case labels.
+- Three-size body discipline (`references/visual-direction/design-philosophy.md`): at most 3 body sizes, ≤2 font families, no text <13px above the fold, sentence case labels.
 - Hero-or-not: news, blogs, dashboards, docs, search and tools open straight into content, not behind a 100vh banner.
 - Accessibility review cites WCAG 2.2 A/AA criteria by number; a finding needs a concrete location (component, line, copy), not a tendency.
 - Slop gate: a choice is suspect when it could be pasted into an unrelated product unchanged, repeats a known generated pattern, conflicts with the local system, or carries no information. Judge the visible result; do not guess who made it.
