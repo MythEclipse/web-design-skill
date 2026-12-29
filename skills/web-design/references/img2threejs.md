@@ -1,6 +1,6 @@
 ---
 name: img2threejs
-description: Use when converting images to Three.js scenes. Rebuild the object visible in a reference image as a code-only procedural Three.js model via the staged sculpting pipeline, agent-vision self-correction loop, gates, and domain plugins.
+description: "Rebuild a reference image as a procedural Three.js model."
 license: Apache-2.0
 version: 2.0.0
 ---
@@ -32,6 +32,7 @@ read the named file at the moment you reach that stage, not before.
 | GLB-mediated v2 render-fidelity track (1.5 alpha) | `references/img2threejs/glb-render-fidelity.md` |
 | Gates (do not skip), self-correction, transparency, left/right, hair | `references/img2threejs/gates-and-self-correction.md` |
 | Domain plugins, img2 harness, forge runtime contracts, implementation rules, output | `references/img2threejs/domain-plugins-and-implementation.md` |
+| Historical lab note: three intake steps expressed as plugin rows (`lab/pipeline-as-data`, v1.5.1) — background only, not part of the v2 contract | `references/img2threejs/LAB-FINDINGS.md` |
 
 ## Non-negotiables
 

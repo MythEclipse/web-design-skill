@@ -1,6 +1,7 @@
 # Server-authoritative realtime state (multi-user convergence)
 
 Pattern for realtime state that MULTIPLE users must see identically (voice
+speaker state in a multi-user room). Observed on the dashboard frontend
 (2026-08-07, commit `f208898`): before, each browser accumulated its own
 voice-speaker state from WS deltas; late joiners saw an empty room.
 

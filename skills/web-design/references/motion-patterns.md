@@ -1,3 +1,8 @@
+---
+name: motion-patterns
+description: "CSS scroll-driven motion recipes, easing, gate, inline kit."
+---
+
 # Motion patterns: CSS scroll-driven, no library
 
 Every animated page in the 8B corpus runs its scroll scenes on native CSS scroll-driven animations, plus one small inline script for what CSS cannot know (measured distances, enter triggers, splitting text, smooth wheel). This file is the recipe book.

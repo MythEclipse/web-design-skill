@@ -13,7 +13,7 @@ Satu-satunya skill desain FE yang kamu butuhkan: pendekatan desain-lead studio k
 | Filosofi dalam: relationship/agentic UX, human-architect, renaissance (threshold angka, protokol, quotes) | bencium marketplace (REFERENCE/CHECKLIST/EXAMPLES) | `references/frontend/frontend-design/bencium-philosophy.md` |
 | Craft tipografi (Practical Typography) | bencium typography skill | `references/frontend/frontend-design/typography-craft.md` |
 | Protokol audit UI (3 fase, reduction filter) | bencium design-audit | `references/frontend/frontend-design/design-audit.md` |
-| Intelijen desain: 84 style, 192 palet, 74 pairing font, 99 UX guidelines, charts, landing patterns | ui-ux-pro-max | `references/frontend/frontend-design/uupm-intelligence.md` + `scripts/frontend/frontend-design/uupm/search.py` |
+| Intelijen desain: 89 style (80 searchable, 51 active), 194 palet, 74 pairing font, 141 UX guidelines, charts, landing patterns | ui-ux-pro-max | `references/frontend/frontend-design/uupm-intelligence.md` + `references/third-party/ui-ux-pro-max/scripts/search.py` |
 | Checklist kualitas implementasi web | vercel-labs web-interface-guidelines | `references/frontend/frontend-design/web-interface-guidelines.md` |
 | Token system 3-layer + pre-delivery checklist | ui-ux-pro-max design-system | `references/frontend/frontend-design/uupm-intelligence.md` |
 
@@ -47,22 +47,23 @@ Pass 2 — tinjau rencana terhadap brief SEBELUM build: kalau ada bagian yang te
 > Semuanya sah untuk sebagian brief, tapi itu *default*, bukan *pilihan*. Kalau brief mematok arah visual, ikuti persis kata-kata brief. Kalau brief membiarkan sumbu bebas, jangan habiskan kebebasan itu untuk salah satu default ini.
 
 ### 4. Bangun dengan referensi data (kalau perlu)
-Pakai engine pencarian uupm untuk panduan spesifik:
+Pakai engine pencarian ui-ux-pro-max (data & script di `references/third-party/ui-ux-pro-max/`):
 
 ```bash
-python3 scripts/frontend/frontend-design/uupm/search.py "<query>" --domain style      # cari style UI (84 style)
-python3 scripts/frontend/frontend-design/uupm/search.py "<query>" --domain color      # cari palet warna (192 palet)
-python3 scripts/frontend/frontend-design/uupm/search.py "<query>" --domain typography # cari pairing font (74 pairing)
-python3 scripts/frontend/frontend-design/uupm/search.py "<query>" --domain ux         # cari guideline UX (98 rules)
-python3 scripts/frontend/frontend-design/uupm/search.py "<query>" --domain landing    # cari landing page pattern
-python3 scripts/frontend/frontend-design/uupm/search.py "<query>" --domain chart      # cari chart type
-python3 scripts/frontend/frontend-design/uupm/search.py "<query>" --domain product    # cari rekomendasi per tipe produk
-python3 scripts/frontend/frontend-design/uupm/search.py "<query>" --stack nextjs      # cari guidance per framework
-python3 scripts/frontend/frontend-design/uupm/search.py "<query>" --design-system -p "<Project>"   # generate full design system
-python3 scripts/frontend/frontend-design/uupm/search.py "<query>" --design-system --variance 7 --motion 5 --density 6 -p "<Project>"
+S=references/third-party/ui-ux-pro-max/scripts/search.py
+python3 "$S" "<query>" --domain style      # cari style UI (89 style, 80 searchable)
+python3 "$S" "<query>" --domain color      # cari palet warna (194 palet)
+python3 "$S" "<query>" --domain typography # cari pairing font (74 pairing)
+python3 "$S" "<query>" --domain ux         # cari guideline UX (141 rules)
+python3 "$S" "<query>" --domain landing    # cari landing page pattern (34)
+python3 "$S" "<query>" --domain chart      # cari chart type (25)
+python3 "$S" "<query>" --domain product    # cari rekomendasi per tipe produk (194)
+python3 "$S" "<query>" --stack nextjs      # cari guidance per framework (23 stack)
+python3 "$S" "<query>" --design-system -p "<Project>"   # generate full design system
+python3 "$S" "<query>" --design-system --variance 7 --motion 5 --density 6 -p "<Project>"
 ```
 
-Domain yang tersedia: `style, color, chart, landing, product, ux, typography, google-fonts, icons, gsap, react, web`. Stack: `react, nextjs, vue, svelte, astro, swiftui, react-native, flutter, nuxtjs, nuxt-ui, html-tailwind, shadcn, jetpack-compose, threejs, angular, laravel`.
+Domain yang tersedia: `style, color, chart, landing, product, ux, typography, google-fonts, icons, gsap, react, web`. Stack: `react, nextjs, vue, svelte, astro, swiftui, react-native, flutter, nuxtjs, nuxt-ui, html-tailwind, shadcn, jetpack-compose, threejs, angular, laravel, javafx, wpf, winui, avalonia, uno, uwp, pyside6-qss`.
 
 ### 5. Prinsip desain (dari anthropics + bencium)
 - **Hero adalah tesis.** Buka dengan hal paling karakteristik dari dunia subjek, dalam bentuk apa pun yang masuk akal: headline, gambar, animasi, demo live, momen interaktif. Angka besar dengan label kecil, statistik pendukung, dan aksen gradien adalah jawaban template — hanya pakai kalau itu benar-benar pilihan terbaik.
@@ -113,5 +114,6 @@ Kata-kata muncul dalam desain untuk satu alasan: membuatnya lebih mudah dipahami
 | Audit kesesuaian dengan Figma | `figma-design-conformance` |
 | Light/dark mode runtime di Tailwind v4 | `tailwind-v4-theming` |
 | Accessibility mendalam (React/Next) | `frontend-a11y` |
+| Feed chat/log ala Discord (urutan, scroll, mobile) | `references/frontend/frontend-design/discord-style-chat-feed.md` |
 
 Semua terkait: skill ini memberi proses + taste + data; skill lain memberi referensi visual spesifik, spec format, atau audit target.

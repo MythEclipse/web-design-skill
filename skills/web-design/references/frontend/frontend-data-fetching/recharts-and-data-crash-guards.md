@@ -1,4 +1,6 @@
 
+# Recharts and data crash guards (chart sizing, local repro)
+
 ## Recharts 3 `ResponsiveContainer` — "width(-1) and height(-1) of chart" warning
 
 **Root cause (recharts 3.8, verified in `es6/component/ResponsiveContainer.js`):**

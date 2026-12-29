@@ -1,4 +1,6 @@
 
+# Holy Trinity trap — kenapa re-skin dianggap ampas
+
 ## Konteks
 User: "rombak fe nya lah masih belum beda layoutnya masih boring layout, padahal
 dari plan juga saya sudah bilang rombak, malah hanya style saja yg diubah."

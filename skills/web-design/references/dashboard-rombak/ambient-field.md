@@ -1,4 +1,6 @@
 
+# Ambient field — background generatif (bukan template)
+
 Working code pattern untuk background ambient generative yang BUKAN template.
 
 ## AmbientField.tsx (full-bleed canvas haze)

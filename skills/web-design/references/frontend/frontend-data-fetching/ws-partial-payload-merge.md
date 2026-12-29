@@ -1,4 +1,6 @@
 
+# WS partial-payload merge (never replace a record with a partial event)
+
 Session: found + fixed the real cause of the `/messages` blank-card /
 `reading 'channel_id'` crash class that a previous canned fix (`ec89d64`,
 `?.` guards) had only papered over.

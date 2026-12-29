@@ -1,6 +1,6 @@
 ---
 name: design-system
-description: "Use when authoring, migrating, or auditing a design system: tokens, visual audit, DESIGN.md, migration."
+description: "Author, migrate, or audit a design system and its tokens."
 ---
 
 # design-system — Design system authoring, migration & audit

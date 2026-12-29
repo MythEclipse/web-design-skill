@@ -1,3 +1,8 @@
+---
+name: design-principles
+description: "Six design decisions, AI-slop tells, pre-launch checklist."
+---
+
 # Design principles: making decisions instead of averaging
 
 Distilled from 8b.com/templates/not-ai-generated/ (16 tells) and the 106-site corpus. A page reads generic when nobody made its decisions; the model fills each gap with the most-seen option. Fix the decisions and the page becomes specific.

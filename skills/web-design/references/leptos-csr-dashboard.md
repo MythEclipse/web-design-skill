@@ -1,6 +1,6 @@
 ---
 name: leptos-csr-dashboard
-description: Use when building Leptos CSR dashboards. Covers Leptos 0.6 CSR + Trunk + Tailwind project structure, build/check, card grids, CSS variables, API fetch, page/endpoint checklists, card and icon components, closure ownership, and pitfalls.
+description: "Build Leptos 0.6 CSR dashboards with Trunk and Tailwind."
 ---
 # Leptos CSR Dashboard
 

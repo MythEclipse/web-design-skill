@@ -1,3 +1,8 @@
+---
+name: patterns
+description: "What the 106 sites do: layout, type, colour, shape, motion."
+---
+
 # Patterns in the corpus (what 106 sites actually do)
 
 Counts are from the 106 `DESIGN.md` studies in `references/examples/`. They come from keyword-matching each study's `## Motion` (motion table) and `## Layout` / `## Shapes` / YAML tokens (other tables) — treat them as approximate frequencies, not exact audits. Each pattern lists the example slugs that use it — open one with `references/examples/<slug>.md` (motion per section) or fetch the source with `scripts/fetch_example.py <slug> <dir>`. Recipes for the motion ones are in `references/motion-patterns.md`.

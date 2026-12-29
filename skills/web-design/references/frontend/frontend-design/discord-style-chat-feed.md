@@ -1,7 +1,7 @@
 # Discord-style chat feed: ordering, scroll, and mobile hardening
 
-a chat/log/message feed that should feel like Discord (oldest at top, newest at
-bottom, scroll up = history, live messages append at bottom).
+When you build a chat/log/message feed that should feel like Discord (oldest at
+top, newest at bottom, scroll up = history, live messages append at bottom):
 
 ## Ordering — match Discord, not the API
 

@@ -1,8 +1,7 @@
 # Error-State UX, Retry Semantics & WS-Sync Consistency (2026-08 audit)
 
-(error handling audit + state cleanup). These are app-level patterns that
-apply to any SWR + WS dashboard; the SKILL.md should gain pointers to this
-file once a foreground session can patch it.
+Notes from an error-handling audit plus the state cleanup that followed.
+These are app-level patterns that apply to any SWR + WS dashboard.
 
 ## 1. Every ErrorState gets an onRetry
 

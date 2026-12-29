@@ -360,6 +360,7 @@ Keep old docs for reference history but mark `design/` as the canonical source. 
 
 ## Related Skills
 
+- `references/design-system/design-system-authoring/bete-design-system-case-study.md` — worked example of this workflow (BETE: 19 scattered docs → one cohesive `design/` folder)
 - `react-dashboard-theming` — Theme system implementation (narrower scope, covers the triple-bind pattern)
 - `excalidraw` — Visual diagram creation (complementary for architecture diagrams)
 - `design-md` — Google's DESIGN.md token spec format (different format, less comprehensive)

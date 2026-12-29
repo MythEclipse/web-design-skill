@@ -1,7 +1,8 @@
 
 # Frontend Data Fetching — SWR idioms & migration recipes
 
-pnpm). The dashboard data layer migrated TanStack Query → SWR (commit
+Stack: Next.js (App Router) + SWR + Tailwind v4 + biome, package manager
+pnpm. The dashboard data layer migrated TanStack Query → SWR (commit
 `01c18b2`) **and then from static export to SSR** (`commit f208898`, 2026-08-07)
 — pages are now React Server Components that fetch the backend at render-time
 and seed the client hooks. The SWR idioms below are what stay in use in the
@@ -64,6 +65,10 @@ When turning a client-only dashboard into server-rendered:
 > wiping card fields + channel-filter leak): `references/frontend/frontend-data-fetching/ws-partial-payload-merge.md`.
 > Image lazy-loading sweep, Lightbox component, biome a11y rules for overlays,
 > hooks-after-early-return, and live chunk-verification: `references/frontend/frontend-data-fetching/image-lazy-loading-lightbox.md`.
+> Error-state UX, retry semantics and WS-sync consistency audit:
+> `references/frontend/frontend-data-fetching/error-state-retry-and-ws-consistency.md`.
+> Server-authoritative realtime state (multi-user convergence):
+> `references/frontend/frontend-data-fetching/server-authoritative-realtime-state.md`.
 
 - **Dependent-key fetcher race (page-killing crash).** When one SWR key
   depends on another hook's data — `useSWR(id && detail.data?.channel_id

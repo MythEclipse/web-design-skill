@@ -1,6 +1,6 @@
 ---
 name: bang-motion
-description: "Use when building cinematic web motion graphics: explainer, opener/promo, kartun panggung, GSAP scenes, AE/Higgsfield bridge — laws, workflow, checklist."
+description: "Cinematic web motion graphics: explainer, opener, GSAP."
 license: MIT
 metadata: {'author': 'Bang Tutorial', 'author_url': 'https://youtube.com/bangtutorial', 'version': '1.19.0', 'updated': '2026-09-14', 'homepage': 'https://github.com/bangtutorial/bang-motion'}
 version: "1.19.0"

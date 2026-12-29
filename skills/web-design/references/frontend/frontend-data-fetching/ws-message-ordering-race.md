@@ -1,6 +1,8 @@
 
+# WS message ordering race (out-of-order frames scramble the feed)
+
 ## Symptom
-order — newer messages sometimes render below older ones, or items "jump"
+Out of order — newer messages sometimes render below older ones, or items "jump"
 positions when live WS frames arrive.
 
 ## Root cause

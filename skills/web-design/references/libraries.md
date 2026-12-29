@@ -1,3 +1,8 @@
+---
+name: libraries
+description: "Which web library to reach for, and when to reach for none."
+---
+
 # Web libraries: what to reach for, and when not to
 
 A curated map of web libraries worth knowing, verified 2026-12-18 against npm (latest version, license, last publish), Bundlephobia (min+gzip size of the whole package) and GitHub (stars). Sizes are whole-package min+gzip — a single icon or one utility is far smaller when tree-shaken; `@fontsource-variable/*` sizes only count CSS.

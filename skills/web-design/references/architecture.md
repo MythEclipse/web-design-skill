@@ -1,3 +1,8 @@
+---
+name: architecture
+description: "Single-file animated page: layers, tokens, data-* contract."
+---
+
 # Architecture of a robust single-file animated page
 
 Observed across the 8B corpus: every site is one `index.html` (85-180 KB raw, 19-53 KB gzipped) with inline CSS and one inline script, no build step, no libraries. A GSAP twin (`index.gsap.html`) and a `nextjs/` project (Tailwind v4) may sit beside it. This file describes the structure that makes such a page maintainable by an agent.

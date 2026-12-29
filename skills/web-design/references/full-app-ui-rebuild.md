@@ -1,6 +1,6 @@
 ---
 name: full-app-ui-rebuild
-description: Rombak UI seluruh aplikasi (semua halaman) di atas token semantik; migrasi Tailwind v4 + verifikasi responsif.
+description: "Rebuild every app page on semantic tokens, responsive QA."
 ---
 
 # Full-app UI rebuild (semantic-token migration across every page)

@@ -1,3 +1,8 @@
+---
+name: copy-and-prompting
+description: "Copy rules plus brief, DESIGN.md, AGENTS.md templates."
+---
+
 # Copy and prompting
 
 ## Copy rules

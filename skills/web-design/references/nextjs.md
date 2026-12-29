@@ -1,6 +1,6 @@
 ---
 name: nextjs
-description: "Use when building Next.js apps — scaffold, CI, Turbopack, SSR live state, UI component vendoring."
+description: "Build Next.js apps: scaffold, CI, Turbopack, SSR live state."
 ---
 
 # nextjs — umbrella skill

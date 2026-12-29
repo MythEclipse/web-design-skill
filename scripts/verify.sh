@@ -40,6 +40,33 @@ for m in $members; do
 done
 note "members: $n"
 
+# 4b. Every top-level reference doc carries YAML frontmatter whose name matches
+#     its filename (SKILL.md derivation: these are the docs skill_view loads).
+python3 - "$skill" <<'PY' || bad "reference frontmatter name mismatch or missing"
+import glob, os, sys
+skill = sys.argv[1]
+bad = 0
+for p in sorted(glob.glob(os.path.join(skill, 'references', '*.md'))):
+    text = open(p, errors='replace').read()
+    base = os.path.basename(p)[:-3]
+    if not text.startswith('---'):
+        print(f"missing frontmatter: {p}", file=sys.stderr); bad += 1; continue
+    fm = text.split('---', 2)[1]
+    name = ''
+    desc = ''
+    for line in fm.splitlines():
+        if line.startswith('name:'):
+            name = line.split(':', 1)[1].strip().strip('"\''); break
+    for line in fm.splitlines():
+        if line.startswith('description:'):
+            desc = line.split(':', 1)[1].strip().strip('"\''); break
+    if name != base:
+        print(f"frontmatter name {name!r} != filename {base!r}: {p}", file=sys.stderr); bad += 1
+    if not desc or len(desc) > 60:
+        print(f"frontmatter description is {len(desc)} chars (want 1..60): {p}", file=sys.stderr); bad += 1
+sys.exit(1 if bad else 0)
+PY
+
 # 5. Every study in references/examples/ is listed in examples.md.
 studies=$(ls "$skill"/references/examples/*.md | wc -l)
 for f in "$skill"/references/examples/*.md; do

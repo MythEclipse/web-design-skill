@@ -1,6 +1,6 @@
 ---
 name: create-design-md
-description: "Use when writing a DESIGN.md spec for UI — creating or reconstructing a design-system spec in repository or URL mode, tracing evidence, writing schema-shaped frontmatter and Markdown, and linting/exporting with @google/design.md."
+description: "Write or reconstruct a DESIGN.md spec from evidence."
 ---
 # Create DESIGN.md
 

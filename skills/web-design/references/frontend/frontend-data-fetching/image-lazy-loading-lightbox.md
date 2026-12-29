@@ -1,5 +1,7 @@
 
-base-ui + Tailwind v4, biome). Verified 2026-08-03.
+# Image lazy-loading, lightbox, and overlay a11y (Next.js + SWR dashboard)
+
+App stack: Next.js (App Router) + SWR + base-ui + Tailwind v4 + biome. Verified 2026-08-03.
 
 ## Lazy-load sweep
 

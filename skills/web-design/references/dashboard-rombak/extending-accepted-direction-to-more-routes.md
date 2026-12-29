@@ -6,12 +6,7 @@ radical navigation metaphor got rejected). This file covers the FOLLOW-UP
 task: user says "rombak route X juga" / "lanjutin ke route lain" after a
 tactical-HUD + GSAP + monochrome direction is ALREADY accepted on some routes.
 
-**PENDING**: this content should be pointer-linked from SKILL.md's "Relasi"
-section (a one-line "Extend accepted direction to more routes → this file")
-but the skill_view read-before-write gate was dedup-locked this session
-(content_returned:false persists for the rest of the turn with no recovery —
-see `hermes-agent` memory notes on this quirk). Apply that SKILL.md pointer
-patch next time this skill is loaded in a fresh turn.
+This is a follow-up guide for extending an already-approved dashboard direction to additional routes. See the **Relasi** table in `references/dashboard-rombak.md` for its routing entry.
 
 ## Principle: this is an EXTENSION, not a new design decision
 

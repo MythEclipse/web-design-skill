@@ -1,6 +1,6 @@
 ---
 name: gsap
-description: "Use when animating with GSAP — core tweens, timelines, ScrollTrigger, plugins, React/Vue/Svelte, utils, performance."
+description: "Animate with GSAP: tweens, timelines, ScrollTrigger."
 ---
 
 # gsap — umbrella skill

@@ -1,7 +1,7 @@
 ---
 name: web-design
 description: Design, build or audit web UI using 8B patterns.
-version: 3.4.0
+version: 3.4.1
 author: asepharyana, Hermes Agent
 license: MIT
 platforms: [linux, macos, windows]
@@ -114,7 +114,7 @@ Everything the skill teaches is in this folder: third-party skills are vendored 
 | vercel-agent-skills | Vercel's `web-design-guidelines` (UI review rules), `react-best-practices` (70 rules), `composition-patterns`, `react-view-transitions`, `writing-guidelines` | `references/third-party/vercel-agent-skills/` |
 | emilkowalski-skill | Emil Kowalski's design engineering: `emil-design-eng`, `animate`, `animate-expo`, `review-animations`, `improve-animations`, `find-animation-opportunities`, `remove-animations`, `learn-taste`, `gestures`, `interrupt-ui`, `fix-layout-shift`, `pick-ui-library`, `apple-design`, `animation-vocabulary`, `animation-performance`, `choreograph`, `break-ui`, `ui-research`, `prototype`, `ask-emil`, `ask-sonner` | `references/third-party/emilkowalski-skill/` |
 | taste-skill | `design-taste-frontend` 2.6: brief-specific art direction, references, library of palettes/directions/blocks/patterns, scripts, 43 references | `references/third-party/taste-skill/SKILL.md` |
-| ui-ux-pro-max | searchable UI/UX data: 80 styles, 194 palettes, 74 font pairings, 141 UX guidelines, 105 icons, GSAP presets, chart types, stacks | `references/third-party/ui-ux-pro-max/SKILL.md` |
+| ui-ux-pro-max | searchable UI/UX data: 89 styles (80 searchable, 51 active), 194 palettes, 74 font pairings, 141 UX guidelines, 105 icons, GSAP presets, chart types, 23 stacks | `references/third-party/ui-ux-pro-max/SKILL.md` |
 | sleek-design-mobile-apps | mobile app screens via Sleek API (needs `SLEEK_API_KEY`) | `references/third-party/sleek-design-mobile-apps/SKILL.md` |
 | extract-design-system | extract tokens from a public website into starter files | `references/third-party/extract-design-system/SKILL.md` |
 | jakubkrehel-skills | 18 "better-*" review skills with exact values: better-typography, better-colors, better-motion, better-accessibility, better-layout, better-ui, better-interface, better-writing, interface-review, viewport-audit, build-design | `references/third-party/jakubkrehel-skills/` |

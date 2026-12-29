@@ -14,7 +14,7 @@ All the skills written by other people are copied into this folder in full; thei
 | docs/prose review rules | `vercel-agent-skills/writing-guidelines/SKILL.md` + `references/command.md` |
 | frontend visual direction, typography restraint, writing in design | `anthropic-frontend-design/SKILL.md` |
 | Gemini-style frontend design (3-size body, hero-or-not, colour beyond beige) + parallax | `gemini-demolab/gemini-frontend-design.md`, `gemini-demolab/nano-banana-parallax/` |
-| searchable UI/UX data: 80 styles, 194 palettes, 74 font pairs, 141 UX guidelines, 105 icons, GSAP presets, chart types, stacks | `ui-ux-pro-max/SKILL.md`, `data/*.csv`, `scripts/search.py` |
+| searchable UI/UX data: 89 styles (80 searchable, 51 active), 194 palettes, 74 font pairs, 141 UX guidelines, 105 icons, 23 stacks | `ui-ux-pro-max/SKILL.md`, `data/*.csv`, `scripts/search.py` |
 | distinctive-direction library: palettes, directions, blocks, patterns, moves, sites + 43 references + scripts + demo HTML | `taste-skill/SKILL.md`, `library/*.json`, `references/`, `subskills/`, `scripts/`, `assets/` |
 | production UI engineering, a11y audit script, perf patterns, DevTools testing | `addyosmani-agent-skills/frontend-ui-engineering/`, `accessibility-engineering/` (+ `scripts/audit-a11y.sh`), `performance-optimization/`, `browser-testing-with-devtools/` |
 | taste extraction → refine; improve-ui; DESIGN.md reconstruction; device frames; filming/photographing software; canvases; session reels | `ibelick-skills/<name>/SKILL.md` |
@@ -60,3 +60,5 @@ These packs are copied in whole. Where an upstream file told the agent to fetch 
 | `mengto-web-design/` | mengto/skills `agent-skills/web-design/` + `agent-skills/ui/` (demo media + bundled three.js not copied) | main @ 2026-12-17 | MIT |
 
 Changes made on import: install instructions and "fetch the rules" steps removed (rules bundled locally); links between bundled skills re-pointed to local paths; `aiforui.dev` promo lines dropped; READMEs trimmed to the content index. Keep the upstream LICENSE file when copying any of these out.
+
+License files: 10 of the 13 packs ship the upstream `LICENSE`. `vercel-agent-skills` declares `license: MIT` in each bundled skill's frontmatter instead of a single file; `sleek-design-mobile-apps` and `extract-design-system` ship no license file upstream — their license is recorded in the provenance table above and applies to the copies here.

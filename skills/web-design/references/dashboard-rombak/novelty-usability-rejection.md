@@ -1,4 +1,6 @@
 
+# Novelty vs usability — arah radikal yang ditolak user
+
 ## Kronologi
 1. User pilih arah via clarify: **Constellation Node Graph** (three.js force
    layout, navigasi = terbang antar node), semua 9 route sekali jalan,

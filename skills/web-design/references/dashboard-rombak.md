@@ -155,3 +155,5 @@ glosarium inline, tanpa endpoint baru).
 | Rombak layout penuh (struktural) | **skill ini** |
 | Rombak UI seluruh aplikasi (semua halaman) di atas token semantik | `references/full-app-ui-rebuild.md` |
 | Dipahami orang awam (struktur tetap + lapisan narasi) | `references/dashboard-rombak/layperson-overhaul.md` |
+| Lanjutkan arah yang sudah disetujui ke route lain | `references/dashboard-rombak/extending-accepted-direction-to-more-routes.md` |
+| Pola HUD taktis + lifecycle GSAP | `references/dashboard-rombak/tactical-hud-gsap-pattern.md` |

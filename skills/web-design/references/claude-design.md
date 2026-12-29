@@ -17,7 +17,7 @@ Use this skill when the user asks for design work that would normally fit Claude
 
 The goal is to preserve Claude Design's useful design behavior and taste while removing hosted-tool plumbing that does not exist in normal agent environments.
 
-**Before starting, check the sibling references in this skill: `references/popular-web-designs.md` (ready-to-paste design systems for Stripe, Linear, Vercel, Notion, etc.) and `references/design-md.md` (Google's DESIGN.md token spec format).** If the user wants a known brand's look, load `references/popular-web-designs.mdular-web-designs` alongside this one and let it supply the visual vocabulary. If the deliverable is a token spec file rather than a rendered artifact, use `design-md` instead. Full decision table below.
+**Before starting, check the sibling references in this skill: `references/popular-web-designs.md` (ready-to-paste design systems for Stripe, Linear, Vercel, Notion, etc.) and `references/design-md.md` (Google's DESIGN.md token spec format).** If the user wants a known brand's look, load `references/popular-web-designs.md` alongside this one and let it supply the visual vocabulary. If the deliverable is a token spec file rather than a rendered artifact, use `design-md` instead. Full decision table below.
 
 ## When To Use This Skill vs `popular-web-designs` vs `design-md`
 

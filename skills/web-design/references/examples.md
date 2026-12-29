@@ -1,3 +1,8 @@
+---
+name: examples
+description: "Catalog of 106 8B DESIGN.md studies (slug, trade, idea)."
+---
+
 # Study examples: 106 8B sites (DESIGN.md studies)
 
 Source: https://8b.com/templates/ (106 free MIT templates, Dec 2026). Each has a full DESIGN.md study at `references/examples/<slug>.md` (tokens, colours with jobs, typography, layout, shapes, motion scene-by-scene, do's/don'ts) and source you can fetch with `scripts/fetch_example.py <slug> <dir>`.

@@ -1,6 +1,6 @@
 ---
 name: frontend
-description: "Use when building, redesigning, or reviewing frontend UI: visual direction, React/Next patterns, SWR data fetching, accessibility, rebuild anti-patterns."
+description: "Build, redesign, or review frontend UI and React/Next."
 ---
 
 # frontend — Frontend design & implementation

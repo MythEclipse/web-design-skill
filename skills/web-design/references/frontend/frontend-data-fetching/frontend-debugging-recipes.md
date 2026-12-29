@@ -1,4 +1,6 @@
 
+# Frontend debugging recipes (client crashes, CORS proxy, shell pitfalls)
+
 ## Reproduce a client-side crash locally
 
 1. Start the dev server against the live backend:

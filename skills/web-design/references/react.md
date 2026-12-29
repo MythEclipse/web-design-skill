@@ -1,6 +1,6 @@
 ---
 name: react
-description: "Use when building or optimizing React — performance, testing, React Native patterns, dashboard theming."
+description: "Optimize React: performance, testing, RN patterns, theming."
 ---
 
 # react — umbrella skill

@@ -134,8 +134,10 @@ light hex + dark hex).
 
 ## Related
 
-  layout.tsx drops inline theme script, top-nav client-side apply).
-- Nix deployments → the `nix-deployment` skill (`references/nix-flake-path-source-leaks.md` there) — if the themed
+- `references/tailwind-v4-theming/theme-toggle-component.md` — complete `ThemeToggle`
+  component + `@custom-variant` pattern (Next.js App Router; `layout.tsx` drops the
+  inline theme script, the top-nav applies the class client-side).
+- Nix deployments → the `nix-deployment` skill (its `nix-flake-path-source-leaks.md` guide) — if the themed
   frontend is built via Nix, filter build artifacts from `path:` sources so old
   chunks/UI stop being served.
 

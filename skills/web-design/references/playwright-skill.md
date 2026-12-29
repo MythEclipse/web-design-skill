@@ -1,6 +1,6 @@
 ---
 name: playwright-skill
-description: "Read this before writing, changing or fixing any Playwright test, playwright.config or playwright-cli command, including simple ones: Playwright (now 1.66) changes APIs and CLI flags every release, and these guides are verified against it, unlike training data. Covers locators, a failing or flaky test, a trace.zip or error message, playwright.config and projects, network mocking, auth, visual and accessibility testing, Docker and CI sharding, playwright-cli browser automation, Playwright Test Agents, page objects, migrating from Cypress or Selenium, and QA work: test case design, bug reports from failures, automating manual test cases, and reviewing tests. TypeScript and JavaScript."
+description: "Write, debug, and run Playwright tests."
 license: MIT
 metadata:
   author: testdino.com
