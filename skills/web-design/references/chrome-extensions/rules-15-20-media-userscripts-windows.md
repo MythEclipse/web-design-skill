@@ -15,7 +15,7 @@ chrome.notifications.create('reminder', {
 });
 
 // ✅ Generate a data URL at runtime via OffscreenCanvas — no file needed.
-// See `references/chrome-extensions/extensions/icons.md` for a reusable implementation.
+// See `references/chrome-extensions/extensions-icons.md` for a reusable implementation.
 const iconUrl = await getIconDataUrl();
 chrome.notifications.create('reminder', { type: 'basic', iconUrl, title: 'Reminder', message: 'Time is up!' });
 ```
@@ -69,7 +69,7 @@ chrome.action.onClicked.addListener(async (tab) => {
 
 This pattern applies to any chrome API that manages exclusive resources:
 `chrome.tabCapture`, `chrome.desktopCapture`, `chrome.offscreen.createDocument` (only one
-offscreen document allowed at a time). See `references/chrome-extensions/extensions/media-capture.md`.
+offscreen document allowed at a time). See `references/chrome-extensions/extensions-media-capture.md`.
 
 #### 17. `chrome.desktopCapture` requires a target tab with URL access
 
@@ -95,7 +95,7 @@ chrome.desktopCapture.chooseDesktopMedia(['screen', 'window'], tab, (streamId) =
 });
 ```
 
-**Note:** Prefer `chrome.tabCapture.getMediaStreamId()` for tab-only recording. Use `chrome.desktopCapture` only when the user should choose which screen/window to capture. See `references/chrome-extensions/extensions/media-capture.md`.
+**Note:** Prefer `chrome.tabCapture.getMediaStreamId()` for tab-only recording. Use `chrome.desktopCapture` only when the user should choose which screen/window to capture. See `references/chrome-extensions/extensions-media-capture.md`.
 
 #### 18. User scripts: four non-obvious pitfalls
 
@@ -107,7 +107,7 @@ user automation — not for extension-bundled scripts.
 - **Messaging requires explicit opt-in.** Call `configureWorld({ messaging: true })` first; listen on `runtime.onUserScriptMessage`, not `runtime.onMessage`.
 - **`ScriptSource` constraint:** each `js` entry must have exactly one of `code` or `file`. **`id` constraint:** cannot start with `_`.
 
-See `references/chrome-extensions/extensions/user-scripts.md`.
+See `references/chrome-extensions/extensions-user-scripts.md`.
 
 #### 19. `chrome.windows` has NO `.query()` method — use `getAll`, `getLastFocused`, or `getCurrent`
 
@@ -124,7 +124,7 @@ const current = await chrome.windows.getCurrent({ populate: true });
 const all     = await chrome.windows.getAll({ populate: true });
 ```
 
-**`chrome.windows` methods:** `getAll`, `getLastFocused`, `getCurrent`, `get(windowId)`, `create`, `update`, `remove`. See `references/chrome-extensions/extensions/tab-management.md`.
+**`chrome.windows` methods:** `getAll`, `getLastFocused`, `getCurrent`, `get(windowId)`, `create`, `update`, `remove`. See `references/chrome-extensions/extensions-tab-management.md`.
 
 #### 20. `chrome.permissions.request()` in the service worker must be called with no `await` before it in the message listener
 
@@ -133,4 +133,4 @@ to the service worker's `onMessage` listener — but only for that one synchrono
 listener does an `await` (even a short delay) before calling `chrome.permissions.request()`, the
 gesture is gone and the call throws `"This function must be called during a user gesture"`. Call
 it as the first thing in the listener, with nothing awaited before it — see
-`references/chrome-extensions/extensions/permissions.md`.
+`references/chrome-extensions/extensions-permissions.md`.

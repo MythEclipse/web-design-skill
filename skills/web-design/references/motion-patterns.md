@@ -9,6 +9,10 @@ Every animated page in the 8B corpus runs its scroll scenes on native CSS scroll
 
 Which motion pattern is idiomatic, how many of the 106 sites use it and which example to open: `references/patterns.md` (motion table). Pick one idea, then copy its recipe from here.
 
+Attribute names in these recipes are authoring shorthand (`data-items`, `data-enter`, `data-split`);
+shipped 8B `index.html` files prefix them with `data-8b-` (`data-8b-items`, `data-8b-enter`,
+`data-8b-split`). See the mapping in `references/architecture.md`.
+
 ## The gate (copy this into every page)
 
 ```css

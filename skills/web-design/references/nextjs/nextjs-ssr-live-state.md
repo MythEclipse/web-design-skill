@@ -91,11 +91,11 @@ General React hooks, composition, and form patterns live in `react-patterns` /
 its debugging.
 
 ## Related references (this skill dir)
-- `references/nextjs/nextjs-ssr-live-state/navigation-push-noop.md` — when `router.push`/`next/link` silently
+- `references/nextjs/navigation-push-noop.md` — when `router.push`/`next/link` silently
   fail in standalone builds (and the plain-`<a>` fix).
-- `references/nextjs/nextjs-ssr-live-state/standalone-local-verify.md` — how to actually run + verify a standalone
+- `references/nextjs/standalone-local-verify.md` — how to actually run + verify a standalone
   build locally (CSS 404 copy step, stale-server port trap, RSC 404 false positive).
-- `references/nextjs/nextjs-ssr-live-state/hierarchical-folder-structure.md` — content-driven folder index pages
+- `references/nextjs/hierarchical-folder-structure.md` — content-driven folder index pages
   for GitHub-style nested paths (`[section]/[...slug]` route classification).
 
 ---

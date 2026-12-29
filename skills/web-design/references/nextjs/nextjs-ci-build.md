@@ -76,7 +76,7 @@ See `templates/nextjs/nextjs-ci-build/ci-bun-nextjs.yml` for a copy-and-modify s
   between `/x` and `/x/` — restart the server after every `next build`.
 
 ## References
-- `references/nextjs/nextjs-ci-build/next16-build-traps.md` — a condensed real-world reproduction
+- `references/nextjs/next16-build-traps.md` — a condensed real-world reproduction
   (4 distinct CI failures + fixes) showing each rule above in practice.
 
 ---

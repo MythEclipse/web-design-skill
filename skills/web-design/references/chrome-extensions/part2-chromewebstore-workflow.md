@@ -21,7 +21,7 @@ Create it the moment any of these happen:
 - You're building a new extension that will clearly end up on the store
 - The user asks about store listing requirements
 
-Use the template in `references/chrome-extensions/webstore/chromewebstore-template.md` as your starting point. Read it
+Use the template in `references/chrome-extensions/webstore-chromewebstore-template.md` as your starting point. Read it
 before generating the file.
 
 #### When to update CHROMEWEBSTORE.md

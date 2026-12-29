@@ -1,44 +1,67 @@
 #!/usr/bin/env bash
-# Run every geometry gate against a live model and write a baseline you can diff against later.
+# Run every bundled geometry gate against a mesh snapshot and write a baseline you can diff later.
 #
 # The point of a baseline is that "before and after" becomes a number instead of an impression. Run
 # this once before touching a model, run it again after, and diff the JSON: 49 -> 0 vertices inside
 # the skull is an argument; "it looks better" is not.
 #
-# Usage:
-#   scripts/character_audit.sh <page-url> <output-dir> [mesh-name-regex] [--allow a,b]...
+# Usage (recommended — pass a meshes.json exported from the showcase):
+#   scripts/img2threejs/character_audit.sh <meshes.json> <output-dir> [--allow a,b]...
 #
-# Anything after the regex is forwarded to the penetration gate, which is where `--allow` belongs:
+# Usage (live export — requires IMG2THREEJS_SHOWCASE_ROOT with runtime/scripts/export_mesh_geometry.mjs):
+#   IMG2THREEJS_SHOWCASE_ROOT=/path/to/showcase \
+#     scripts/img2threejs/character_audit.sh --url <page-url> <output-dir> [--allow a,b]...
+#
+# The mesh exporter is NOT bundled with this skill (the showcase owns it). Use export_mesh_geometry.mjs
+# (world space, for geometry gates); rig parity uses export_mesh_buffers.mjs (raw buffers) instead --
+# see references/img2threejs/docs/GLB_ANIMATED_CHARACTER_PROMPT.md.
+# Arguments after <output-dir> are forwarded to the penetration gate, where --allow belongs:
 # parts that SHOULD share space (an ear root embedded in a skull, a rim wrapping the shell it binds,
 # a hand gripping a staff) are contact, not defects, and a gate without an exemption list flags them
 # forever until someone switches it off.
-#
-# Example:
-#   scripts/character_audit.sh \
-#     'http://localhost:5175/img2threejs-showcase/zbrush-mouse-warrior.html?view=front&clean=1' \
-#     baseline/ '' --allow ear-l-paper-thin-shell,craniofacial-unified-shell
 set -uo pipefail
 
-URL="${1:-}"
-OUT="${2:-baseline}"
-FILTER="${3:-}"
-shift 3 2>/dev/null || shift $#
-PENETRATION_ARGS=("$@")
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SKILL_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+ROOT="$SKILL_ROOT/references/img2threejs"
 
-if [ -z "$URL" ]; then
-  echo "usage: $0 <page-url> <output-dir> [mesh-name-regex]" >&2
+URL=""
+MESH_INPUT=""
+if [ "${1:-}" = "--url" ]; then
+  URL="${2:-}"
+  OUT="${3:-baseline}"
+  shift 3 2>/dev/null || shift $#
+else
+  MESH_INPUT="${1:-}"
+  OUT="${2:-baseline}"
+  shift 2 2>/dev/null || shift $#
+fi
+PENETRATION_ARGS=("$@")
+
+if [ -z "$MESH_INPUT" ] && [ -z "$URL" ]; then
+  echo "usage: $0 <meshes.json> <output-dir> [--allow a,b]..." >&2
+  echo "   or: $0 --url <page-url> <output-dir> [--allow a,b]... (needs IMG2THREEJS_SHOWCASE_ROOT)" >&2
   exit 2
 fi
 
 mkdir -p "$OUT"
 MESHES="$OUT/meshes.json"
 
-echo "== exporting meshes =="
-if [ -n "$FILTER" ]; then
-  node "$ROOT/runtime/scripts/export_mesh_geometry.mjs" --url "$URL" --out "$MESHES" --include "$FILTER" || exit 2
+if [ -n "$URL" ]; then
+  SHOWCASE="${IMG2THREEJS_SHOWCASE_ROOT:-}"
+  EXPORTER="$SHOWCASE/runtime/scripts/export_mesh_geometry.mjs"
+  if [ -z "$SHOWCASE" ] || [ ! -f "$EXPORTER" ]; then
+    echo "character_audit.sh: mesh exporter not found ($EXPORTER)." >&2
+    echo "Set IMG2THREEJS_SHOWCASE_ROOT to a showcase checkout, or export meshes.json yourself and pass it as the first argument." >&2
+    exit 2
+  fi
+  echo "== exporting meshes =="
+  node "$EXPORTER" --url "$URL" --out "$MESHES" || exit 2
 else
-  node "$ROOT/runtime/scripts/export_mesh_geometry.mjs" --url "$URL" --out "$MESHES" || exit 2
+  if [ ! -f "$MESH_INPUT" ]; then
+    echo "character_audit.sh: mesh snapshot not found: $MESH_INPUT" >&2
+    exit 2
+  fi
+  cp "$MESH_INPUT" "$MESHES"
 fi
 
 # Every gate's exit code is captured rather than allowed to abort the run. A failing gate is the

@@ -76,7 +76,7 @@ zero-warning and green.
 
 ## References
 
-- `references/nextjs/nextjs-ui-component-vendoring/serving-publicly.md` — blank-white-page debugging when the vendored
+- `references/nextjs/serving-publicly.md` — blank-white-page debugging when the vendored
   template is served publicly: dev-mode HMR WebSocket behind Caddy/Cloudflare proxy,
   hydration-probe diagnostics, DNS-only record fix, and the production-build
   workaround.

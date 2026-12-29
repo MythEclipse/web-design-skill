@@ -6,6 +6,7 @@
   "abstract": "Umbrella web-design skill: design method from 106 8B templates, plus merged web-dev skills (frontend, frameworks, a11y, tokens, motion, browser testing).",
   "skill": "web-design",
   "members": 42,
+  "members_definition": "top-level merged references/*.md (excluding the 5 core docs: design-principles, motion-patterns, architecture, copy-and-prompting, examples)",
   "patterns": "references/patterns.md",
   "libraries": "references/libraries.md",
   "third_party": "references/third-party/README.md",
@@ -16,5 +17,5 @@
     "design-md": "https://8b.com/templates/design-md/",
     "not-ai-generated": "https://8b.com/templates/not-ai-generated/"
   },
-  "content-verified": "2026-12-18"
+  "content-verified": "2026-12-29"
 }

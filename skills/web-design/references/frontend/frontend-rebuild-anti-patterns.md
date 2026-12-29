@@ -12,9 +12,9 @@
 Lessons from a full shadcn/ui → custom-primitives + Next.js SSR rebuild of a Discord moderation console. Each item below bit us in production; encode them so the next rebuild starts clean.
 
 **Related references:**
-- [references/frontend/frontend-rebuild-anti-patterns/ssr-snapshot-staleness.md](references/frontend/frontend-rebuild-anti-patterns/ssr-snapshot-staleness.md) — full repro + fix recipe for anti-pattern #1
-- [references/frontend/frontend-rebuild-anti-patterns/live-event-feed-ssr-seed.md](references/frontend/frontend-rebuild-anti-patterns/live-event-feed-ssr-seed.md) — synthetic-seed bridge pattern for anti-pattern #8 (live event feeds)
-- [references/frontend-rebuild-anti-patterns/nextjs-slug-link-doubling+frontmatter.md](references/frontend/frontend-rebuild-anti-patterns/nextjs-slug-link-doubling+frontmatter.md) — doubled section prefix in hrefs (404) + frontmatter leaking into rendered markdown (raw YAML visible)
+- [references/frontend/ssr-snapshot-staleness.md](references/frontend/ssr-snapshot-staleness.md) — full repro + fix recipe for anti-pattern #1
+- [references/frontend/live-event-feed-ssr-seed.md](references/frontend/live-event-feed-ssr-seed.md) — synthetic-seed bridge pattern for anti-pattern #8 (live event feeds)
+- [references/frontend/nextjs-slug-link-doubling+frontmatter.md](references/frontend/nextjs-slug-link-doubling+frontmatter.md) — doubled section prefix in hrefs (404) + frontmatter leaking into rendered markdown (raw YAML visible)
 
 ## 1. SSR snapshot vs live client state (UI freeze)
 
@@ -34,7 +34,7 @@ Requirements for the GOOD pattern:
 - Seed dependent hooks from the **live** value: `useSpeakers(status?.activeSpeakers ?? [])`, not `initialStatus.activeSpeakers`.
 - Add a `refreshInterval` (e.g. 4000ms) to the status hook so state converges even if invalidation is missed.
 
-Symptom: "UI shows disconnected even though I just connected" / "picker still there after connecting". Cause: view derived display from the prop, not the live hook. Full recipe in `references/frontend/frontend-rebuild-anti-patterns/ssr-snapshot-staleness.md`.
+Symptom: "UI shows disconnected even though I just connected" / "picker still there after connecting". Cause: view derived display from the prop, not the live hook. Full recipe in `references/frontend/ssr-snapshot-staleness.md`.
 
 ## 2. Stripping a UI lib without removing its import graph
 

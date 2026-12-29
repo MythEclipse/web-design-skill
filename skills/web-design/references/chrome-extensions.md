@@ -37,29 +37,29 @@ For detailed API patterns and publishing guidance, read the relevant file BEFORE
 
 | Topic | Reference |
 |-------|-----------|
-| Permissions | `references/chrome-extensions/extensions/permissions.md` |
-| Side panels | `references/chrome-extensions/extensions/side-panel.md` |
-| Content scripts & DOM | `references/chrome-extensions/extensions/content-scripts.md` |
-| Popups | `references/chrome-extensions/extensions/popup-ui.md` |
-| Service worker lifetime | `references/chrome-extensions/extensions/service-worker.md` |
-| Code execution & CSP | `references/chrome-extensions/extensions/csp-sandbox.md` |
-| API calls | `references/chrome-extensions/extensions/api-calling.md` |
-| Declarative Net Request | `references/chrome-extensions/extensions/declarative-net-request.md` |
-| Chrome Prompt API | `references/chrome-extensions/extensions/prompt-api.md` |
-| DevTools panels | `references/chrome-extensions/extensions/devtools.md` |
-| Authentication | `references/chrome-extensions/extensions/auth-identity.md` |
-| Context menus | `references/chrome-extensions/extensions/context-menus.md` |
-| Omnibox | `references/chrome-extensions/extensions/omnibox.md` |
-| Storage | `references/chrome-extensions/extensions/storage.md` |
-| Tab & window management | `references/chrome-extensions/extensions/tab-management.md` |
-| Tab/desktop capture | `references/chrome-extensions/extensions/media-capture.md` |
-| User scripts | `references/chrome-extensions/extensions/user-scripts.md` |
-| Message passing | `references/chrome-extensions/extensions/message-passing.md` |
-| Icons | `references/chrome-extensions/extensions/icons.md` |
-| CHROMEWEBSTORE.md template | `references/chrome-extensions/webstore/chromewebstore-template.md` |
-| Privacy policy guidance | `references/chrome-extensions/webstore/privacy-policy.md` |
-| Pre-publish review checklist | `references/chrome-extensions/webstore/review-checklist.md` |
-| Store listing tips & rejections | `references/chrome-extensions/webstore/store-listing.md` |
+| Permissions | `references/chrome-extensions/extensions-permissions.md` |
+| Side panels | `references/chrome-extensions/extensions-side-panel.md` |
+| Content scripts & DOM | `references/chrome-extensions/extensions-content-scripts.md` |
+| Popups | `references/chrome-extensions/extensions-popup-ui.md` |
+| Service worker lifetime | `references/chrome-extensions/extensions-service-worker.md` |
+| Code execution & CSP | `references/chrome-extensions/extensions-csp-sandbox.md` |
+| API calls | `references/chrome-extensions/extensions-api-calling.md` |
+| Declarative Net Request | `references/chrome-extensions/extensions-declarative-net-request.md` |
+| Chrome Prompt API | `references/chrome-extensions/extensions-prompt-api.md` |
+| DevTools panels | `references/chrome-extensions/extensions-devtools.md` |
+| Authentication | `references/chrome-extensions/extensions-auth-identity.md` |
+| Context menus | `references/chrome-extensions/extensions-context-menus.md` |
+| Omnibox | `references/chrome-extensions/extensions-omnibox.md` |
+| Storage | `references/chrome-extensions/extensions-storage.md` |
+| Tab & window management | `references/chrome-extensions/extensions-tab-management.md` |
+| Tab/desktop capture | `references/chrome-extensions/extensions-media-capture.md` |
+| User scripts | `references/chrome-extensions/extensions-user-scripts.md` |
+| Message passing | `references/chrome-extensions/extensions-message-passing.md` |
+| Icons | `references/chrome-extensions/extensions-icons.md` |
+| CHROMEWEBSTORE.md template | `references/chrome-extensions/webstore-chromewebstore-template.md` |
+| Privacy policy guidance | `references/chrome-extensions/webstore-privacy-policy.md` |
+| Pre-publish review checklist | `references/chrome-extensions/webstore-review-checklist.md` |
+| Store listing tips & rejections | `references/chrome-extensions/webstore-store-listing.md` |
 
 ## Always
 

@@ -1,4 +1,4 @@
-"""Rig karakter native untuk bridge AE (lihat references/ae-bridge-higgsfield.md).
+"""Rig karakter native untuk bridge AE (lihat references/bang-motion/ae-bridge-higgsfield.md).
 Setelah op ini: modify_layer "<p> ROOT" parentLayerName "CAM", lalu set ulang position/scale ROOT (parent ke CAM berkeyframe membakar transform).
 
 Rig manusia gua native (shape layer + null sendi) → daftar op ae_batch.

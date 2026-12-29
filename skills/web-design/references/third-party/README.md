@@ -27,7 +27,7 @@ All the skills written by other people are copied into this folder in full; thei
 - **anthropic-frontend-design** — five "AI design cluster" tells (cream + serif + terracotta; near-black + acid green; broadsheet hairline; SaaS card kit; template chrome) and the plan → review against brief → build → critique pass. Strong on typography restraint and copy.
 - **vercel-agent-skills** — the concrete review checklist (focus-visible, `transition: all`, curly quotes, `tabular-nums`, `min-w-0`, `autocomplete`, `text-wrap: balance`); 70 React/Next performance rules by impact (waterfalls, bundle, RSC, re-render, JS); composition patterns (compound components, lift state, no boolean prop proliferation, React 19 APIs); View Transitions pattern table (shared element → Suspense → list → state → route); writing rules (active voice, banned words easy/simple/quick/very/just/really, sentences under 20 words).
 - **emilkowalski-skill** — animation decision framework: frequency gate (100+/day: never animate; keyboard-initiated actions never animate), purpose, ease-out on enter, `scale(0)` banned (start 0.95 + opacity), interruptibility, `transform-origin` from trigger, reduced-motion and hover gating ship with the animation, tokens not invented curves. Plus `pick-ui-library`, `learn-taste`, `review-animations`, `improve-animations`.
-- **taste-skill** — reference library for "distinctive direction": `library/directions.json`, `palettes.json`, `patterns.json`, `moves.json`, `sites.json`, `studies.json`, `norms.json`; references on motion, effects, backgrounds, copy-tells, layouts, cards; runnable demo pages under `assets/`; 63 scripts.
+- **taste-skill** — reference library for "distinctive direction": `library/directions.json`, `palettes.json`, `patterns.json`, `moves.json`, `sites.json`, `stories.json`, `studied-moves.json`, `norms.json`; references on motion, effects, backgrounds, copy-tells, layouts, cards; runnable demo pages under `assets/`; 63 scripts.
 - **ui-ux-pro-max** — searchable CSVs (`data/ux-guidelines.csv`, `styles.csv`, `colors.csv`, `typography.csv`, `motion.csv`, `charts.csv`, `ui-reasoning.csv`) and `scripts/search.py --domain <ux|style|color|typography|gsap|chart|stack>`.
 - **jakubkrehel-skills (better-\*)** — the most exact review layer: outer radius = inner + padding, `oklch(0 0 0 / 0.1)` image outline, icon stroke 1.5px at 400 → 2.5px at 700, hit area 24×24 AA (44 touch / 40 desktop), `@media (hover: hover)`, `overscroll-behavior: contain`, focus ring 3:1, transitions not keyframes for reversible state, duration by size (tooltip 150ms → modal 350-450ms). Entry points: `better-interface/`, `interface-review/`, `viewport-audit/`.
 - **addyosmani-agent-skills** — `frontend-ui-engineering` (production UI, WCAG, responsive), `accessibility-engineering` (+ `scripts/audit-a11y.sh`), `performance-optimization` (`references/optimization-patterns.md`, `references/shared/performance-checklist.md`), `browser-testing-with-devtools`.
@@ -39,7 +39,7 @@ All the skills written by other people are copied into this folder in full; thei
 
 ## Local-only rule
 
-These packs are copied in whole. Where an upstream file told the agent to fetch rules or install a skill, the copy here carries the content inline: `modern-web-guidance` is 210 offline guides under `references/modern-web-guidance/guides/`; `ui-sdk` docs are bundled at `references/ui-sdk/web.md` + `docs/`; the Vercel review rules are `references/command.md` files; `extract-design-system` runs an in-page snippet instead of a CLI. Nothing in this folder asks the agent to download its own rules.
+These packs are copied in whole. Where an upstream file told the agent to fetch rules or install a skill, the copy here carries the content inline: `modern-web-guidance` is 210 offline guides under `references/modern-web-guidance/`; `ui-sdk` docs are bundled flat at `references/ui-sdk/`; the Vercel review rules are `references/command.md` files; `extract-design-system` runs an in-page snippet instead of a CLI. Nothing in this folder asks the agent to download its own rules.
 
 ## Provenance (attribution only — the content is local)
 
@@ -52,7 +52,7 @@ These packs are copied in whole. Where an upstream file told the agent to fetch 
 | `ui-ux-pro-max/` | nextlevelbuilder/ui-ux-pro-max-skill | 33026f9 (2026-12-18) | MIT |
 | `sleek-design-mobile-apps/` | sleekdotdesign/agent-skills `skills/design-mobile-apps` | main @ 2026-11-30 | MIT |
 | `extract-design-system/` | arvindrk/extract-design-system | main @ 2026-09-05 | MIT |
-| `jakubkrehel-skills/` | jakubkrehel/skills (18 skills) | f8457b0 (2026-12-12) | MIT |
+| `jakubkrehel-skills/` | jakubkrehel/skills (17 skills, 8 `better-*`) | f8457b0 (2026-12-12) | MIT |
 | `addyosmani-agent-skills/` | addyosmani/agent-skills (4 of 26 skills) | 57d90c8 (2026-12-02) | MIT |
 | `gemini-demolab/` | google-gemini/demolab | 482f4ef (2026-12-08) | Apache-2.0 |
 | `ibelick-skills/` | ibelick/skills (15 skills) | 9cbc21e (2026-12-11) | MIT |

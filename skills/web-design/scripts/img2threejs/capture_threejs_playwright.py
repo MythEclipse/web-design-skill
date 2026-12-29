@@ -17,7 +17,9 @@ import json
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+# Bundled forge tooling lives under references/img2threejs/, two levels up from
+# scripts/img2threejs/ via the skill root.
+ROOT = Path(__file__).resolve().parents[2] / "references" / "img2threejs"
 sys.path.insert(0, str(ROOT))
 from forge.stage4_review.render_bridge import (  # noqa: E402
     find_capture,

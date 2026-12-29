@@ -89,7 +89,7 @@ It runs under Claude Code, Codex, or OpenCode. It is agent-agnostic: wherever th
 - **Objects and characters.** Each subject is classified `object`, `character`, or `hybrid`. Objects follow the hard-surface pipeline; characters route through an anatomy-aware track (head-unit proportions, facial landmarks, pose) documented in `references/img2threejs/grimoire/character/reconstruction.md`.
 - **Detail-first analysis.** Before code generation the pipeline enumerates a `detailInventory` of identity-defining small details (gloss, bevel/rounding, screws/rivets, engraved or painted linework, contours, stains and wear). Every detail must map to a real component or material entry, and a strict-quality gate blocks generation until the inventory is complete. Taxonomy: `references/img2threejs/grimoire/intake/detail_inventory.md`.
 - **Maximum likeness for a specific person or character.** An opt-in projection-first path fits a parametric template to image landmarks, de-lights the photo, camera-matches the render, and projects the reference onto the mesh. A single image cannot guarantee 100 percent likeness, so the pipeline reports per-region confidence and asks for more views when it matters. Details: `references/img2threejs/grimoire/character/likeness_maximization.md`.
-- **Multi-view silhouette carving.** An opt-in `geometryDescriptor.visualHull` intersects at least two deterministic orthographic binary silhouettes into a bounded, welded voxel mesh. It records unseen areas as low-confidence rather than inventing hidden detail. Schema and runtime check: `references/img2threejs/grimoire/scripts.md`.
+- **Multi-view silhouette carving.** An opt-in `geometryDescriptor.visualHull` intersects at least two deterministic orthographic binary silhouettes into a bounded, welded voxel mesh. It records unseen areas as low-confidence rather than inventing hidden detail. Concept: `references/img2threejs/grimoire/build/visual_hull_reconstruction.md`; schema and runtime check: `references/img2threejs/grimoire/scripts.md`.
 - **CS2 weapon review gates.** Knife and Glock-18 routes use family-specific component contracts. The review records exactness tier, family identity, painted-region and projection coverage, per-region confidence, approximation notes, and versioned review-scene metadata; component-coverage and map-stripped blockout gates prevent a convincing texture from standing in for real structure. Ships with the CS2 domain plugin; see its `docs/cs2/review-gates.md`.
 - **Resumable local workflow.** `references/img2threejs/forge/state.py` records an ordered, evidence-backed intake/pass checklist for the generic profile and every registered domain (in-repo `character`, plus installed domain plugins such as CS2 and `animated-character` from plugin-character). `references/img2threejs/forge/next.py --state` resumes from that checklist while the existing spec, render, and review gates remain authoritative.
 - **Material reference pipeline.** Every visible material region can be cropped, analyzed, resolved against the versioned Three.js material registry, fitted into `ObjectSculptSpec`, rendered from controlled camera views, and accepted only after a per-region comparison gate. See [`references/img2threejs/docs/materials/README.md`](references/img2threejs/docs/materials/README.md).
@@ -418,9 +418,9 @@ render-vs-reference pass and every material fit spends tokens. These three pay f
     <td align="center" width="200">
       <a href="https://hyper3d.ai/" target="_blank" rel="noopener noreferrer">
         <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="assets/sponsors/hyper3d-logomark-white.png" />
-          <source media="(prefers-color-scheme: light)" srcset="assets/sponsors/hyper3d-logomark-black.png" />
-          <img alt="Hyper3D" src="assets/sponsors/hyper3d-logomark-black.png" width="68" height="68" />
+          <source media="(prefers-color-scheme: dark)" srcset="assets/img2threejs/sponsors/hyper3d-logomark-white.png" />
+          <source media="(prefers-color-scheme: light)" srcset="assets/img2threejs/sponsors/hyper3d-logomark-black.png" />
+          <img alt="Hyper3D" src="assets/img2threejs/sponsors/hyper3d-logomark-black.png" width="68" height="68" />
         </picture>
       </a>
       <br /><sub><b>Hyper3D</b></sub>
@@ -470,9 +470,9 @@ gates a second read that one reference photograph cannot settle on its own.
 ### Hyper3D
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/sponsors/hyper3d-logomark-white.png" />
-  <source media="(prefers-color-scheme: light)" srcset="assets/sponsors/hyper3d-logomark-black.png" />
-  <img alt="" src="assets/sponsors/hyper3d-logomark-black.png" width="38" height="38" align="right" />
+  <source media="(prefers-color-scheme: dark)" srcset="assets/img2threejs/sponsors/hyper3d-logomark-white.png" />
+  <source media="(prefers-color-scheme: light)" srcset="assets/img2threejs/sponsors/hyper3d-logomark-black.png" />
+  <img alt="" src="assets/img2threejs/sponsors/hyper3d-logomark-black.png" width="38" height="38" align="right" />
 </picture>
 
 **[Hyper3D](https://hyper3d.ai/)** builds **Rodin**, which generates a 3D asset from a prompt or an

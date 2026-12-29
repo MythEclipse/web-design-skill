@@ -9,84 +9,78 @@ WCAG 2.2 Accessibility Audit and Remediation Skill
 
 ## Description
 
-The a11y-audit skill provides a complete accessibility audit pipeline for modern web applications. It implements a three-phase workflow -- Scan, Fix, Verify -- that identifies WCAG 2.2 Level A and AA violations, generates exact fix code per framework, and produces stakeholder-ready compliance reports.
-
-For every violation it finds, it provides the precise before/after code fix tailored to your framework (React, Next.js, Vue, Angular, Svelte, or plain HTML).
+The `a11y-audit` skill provides an accessibility audit pipeline for modern web applications:
+a bundled static scanner (`scripts/a11y-audit/a11y_scanner.py`) and contrast checker
+(`scripts/a11y-audit/contrast_checker.py`), plus reference patterns for fixing findings in
+React, Next.js, Vue, Angular, Svelte, and plain HTML.
 
 **What this skill does:**
 
-1. **Scans** your codebase for every WCAG 2.2 Level A and AA violation, categorized by severity (Critical, Major, Minor)
-2. **Fixes** each violation with framework-specific before/after code patterns
-3. **Verifies** that fixes resolve the original violations and introduces no regressions
-4. **Reports** findings in a structured format suitable for developers, PMs, and compliance stakeholders
-5. **Integrates** into CI/CD pipelines to prevent accessibility regressions
+1. **Scans** `.html`, `.htm`, `.jsx`, `.tsx`, `.vue`, `.svelte` and `.css` files for WCAG 2.2
+   Level A and AA violations, categorized by severity (critical, serious, moderate, minor)
+2. **Fixes** each violation using the framework-specific before/after patterns in
+   `references/a11y-audit/framework-a11y-patterns.md` and `examples-by-framework.md`
+3. **Verifies** that fixes resolve the original violations by re-running the scanner
+   (exit codes: 0 = pass, 1 = critical/serious found, 2 = moderate/minor only)
+4. **Reports** findings as text or JSON (`--format`), with a report template and CI configs in
+   `references/a11y-audit/audit-report-template.md` and `ci-cd-integration.md`
 
 ## Features
 
 | Feature | Description |
 |---------|-------------|
-| **Full WCAG 2.2 Scan** | Checks all Level A and AA success criteria across your codebase |
-| **Framework Detection** | Auto-detects React, Next.js, Vue, Angular, Svelte, or plain HTML |
-| **Severity Classification** | Categorizes each violation as Critical, Major, or Minor |
-| **Fix Code Generation** | Produces before/after code diffs for every issue |
-| **Color Contrast Checker** | Validates foreground/background pairs against AA and AAA ratios |
-| **Compliance Reporting** | Generates stakeholder reports with pass/fail summaries |
-| **CI/CD Integration** | GitHub Actions, GitLab CI, Azure DevOps pipeline configs |
-| **Keyboard Navigation Audit** | Detects missing focus management and tab order issues |
-| **ARIA Validation** | Checks for incorrect, redundant, or missing ARIA attributes |
+| **Static WCAG 2.2 Scan** | 10 rule categories: images, forms, headings, landmarks, keyboard, ARIA, color/contrast, links, tables, media |
+| **Severity Classification** | Classifies each finding as critical, serious, moderate, or minor; filter with `--severity` |
+| **Fix Code Generation** | Every finding carries a rule ID, WCAG criterion, and fix hint; full framework diffs are in the reference docs |
+| **Color Contrast Checker** | Validates foreground/background pairs against AA and AAA ratios; `--batch` checks CSS files |
+| **Compliance Reporting** | Text/JSON output plus a stakeholder-ready report template |
+| **CI/CD Integration** | GitHub Actions, GitLab CI, Azure DevOps, pre-commit hook configs |
 
 ### Severity Definitions
 
 | Severity | Definition | Example | SLA |
 |----------|-----------|---------|-----|
-| **Critical** | Blocks access for entire user groups | Missing alt text, no keyboard access to navigation | Fix before release |
-| **Major** | Significant barrier that degrades experience | Insufficient color contrast, missing form labels | Fix within current sprint |
-| **Minor** | Usability issue that causes friction | Redundant ARIA roles, suboptimal heading hierarchy | Fix within next 2 sprints |
+| **critical** | Blocks access for entire user groups | Missing alt text, no keyboard access to navigation | Fix before release |
+| **serious** | Significant barrier that degrades experience | Insufficient color contrast, missing form labels | Fix within current sprint |
+| **moderate** | Usability issue that causes friction | Redundant ARIA roles, suboptimal heading hierarchy | Fix within next 2 sprints |
+| **minor** | Low-impact issue worth cleaning up | Minor markup or labelling inconsistencies | Backlog |
 
 ## Usage
 
 ### Quick Start
 
 ```bash
-# Scan entire project
-python scripts/a11y-audit/a11y_scanner.py /path/to/project
+# Scan a file or directory (text output by default)
+python3 scripts/a11y-audit/a11y_scanner.py /path/to/project
 
 # Scan with JSON output for tooling
-python scripts/a11y-audit/a11y_scanner.py /path/to/project --json
+python3 scripts/a11y-audit/a11y_scanner.py /path/to/project --json
 
-# Check color contrast for specific values
-python scripts/a11y-audit/contrast_checker.py --fg "#777777" --bg "#ffffff"
+# Check one foreground/background pair (AA + AAA)
+python3 scripts/a11y-audit/contrast_checker.py "#777777" "#ffffff"
 
-# Check contrast across a CSS/Tailwind file
-python scripts/a11y-audit/contrast_checker.py --file /path/to/styles.css
-```
-
-### Slash Command
-
-```
-/a11y-audit                    # Audit current project
-/a11y-audit --scope src/       # Audit specific directory
-/a11y-audit --fix              # Audit and auto-apply fixes
-/a11y-audit --report           # Generate stakeholder report
-/a11y-audit --ci               # Output CI-compatible results
+# Check color pairs extracted from a CSS file
+python3 scripts/a11y-audit/contrast_checker.py --batch /path/to/styles.css
 ```
 
 ### Three-Phase Workflow
 
-**Phase 1: Scan** -- Walk the source tree, detect framework, apply rule set.
+**Phase 1: Scan** -- Walk the source tree and apply all 10 rule categories.
 
 ```bash
-python scripts/a11y-audit/a11y_scanner.py /path/to/project --format table
+python3 scripts/a11y-audit/a11y_scanner.py /path/to/project --format text
+# Only critical and serious findings:
+python3 scripts/a11y-audit/a11y_scanner.py /path/to/project --severity critical,serious
 ```
 
 **Phase 2: Fix** -- Apply framework-specific fixes for each violation.
 
 > See [references/a11y-audit/framework-a11y-patterns.md](references/a11y-audit/framework-a11y-patterns.md) for the complete fix patterns catalog.
 
-**Phase 3: Verify** -- Re-run the scanner to confirm fixes and check for regressions.
+**Phase 3: Verify** -- Re-run the scanner; exit code 0 means no critical/serious findings remain.
 
 ```bash
-python scripts/a11y-audit/a11y_scanner.py /path/to/project --baseline audit-baseline.json
+python3 scripts/a11y-audit/a11y_scanner.py /path/to/project --format json
 ```
 
 ## Example: React Component Audit
@@ -132,34 +126,43 @@ function ProductCard({ product }) {
 
 ### a11y_scanner.py
 
-```
-Usage: python scripts/a11y-audit/a11y_scanner.py <path> [options]
+```text
+Usage: python3 scripts/a11y-audit/a11y_scanner.py [-h] [--json]
+                    [--format {text,json}] [--severity SEVERITY] path
 
-Options:
-  --json                  Output results as JSON
-  --format {table,csv}    Output format (default: table)
-  --severity {critical,major,minor}  Filter by minimum severity
-  --framework {react,vue,angular,svelte,html,auto}  Force framework (default: auto)
-  --baseline FILE         Compare against previous scan results
-  --report                Generate stakeholder report
-  --output FILE           Write results to file
-  --quiet                 Suppress output, exit code only
-  --ci                    CI mode: non-zero exit on critical issues
+Scan frontend codebases for WCAG 2.2 accessibility violations.
+
+positional arguments:
+  path                  File or directory to scan
+
+options:
+  --json                Output results as JSON (shorthand for --format json)
+  --format {text,json}  Output format: text (default) or json
+  --severity SEVERITY   Comma-separated severity filter (e.g. critical,serious)
+
+Supported file types: .html, .htm, .jsx, .tsx, .vue, .svelte, .css
+Exit codes: 0 = pass, 1 = critical/serious found, 2 = moderate/minor only
 ```
 
 ### contrast_checker.py
 
-```
-Usage: python scripts/a11y-audit/contrast_checker.py [options]
+```text
+Usage: python3 scripts/a11y-audit/contrast_checker.py [-h] [--suggest COLOR]
+                           [--batch CSS_FILE] [--json] [--demo] [--sample]
+                           [foreground] [background]
 
-Options:
-  --fg COLOR              Foreground color (hex)
-  --bg COLOR              Background color (hex)
-  --file FILE             Scan CSS file for color pairs
-  --tailwind DIR          Scan directory for Tailwind color classes
-  --json                  Output results as JSON
-  --suggest               Suggest accessible alternatives for failures
-  --level {aa,aaa}        Target conformance level (default: aa)
+WCAG 2.2 Color Contrast Checker. Checks foreground/background pairs against AA and AAA thresholds.
+
+positional arguments:
+  foreground        Foreground (text) color: #RRGGBB, #RGB, rgb(r,g,b), or named color
+  background        Background color: #RRGGBB, #RGB, rgb(r,g,b), or named color
+
+options:
+  --suggest COLOR   Suggest accessible background colors for the given foreground color
+  --batch CSS_FILE  Extract color pairs from a CSS file and check each
+  --json            Output results as JSON
+  --demo            Show example output with sample color pairs
+  --sample          Run with embedded sample color pairs (alias for --demo)
 ```
 
 ## Common Pitfalls
@@ -185,14 +188,13 @@ Options:
 
 ## Related Skills
 
-| Skill | Relationship |
+| Member in this skill | Relationship |
 |-------|-------------|
-| **senior-frontend** | Frontend patterns used in a11y fixes |
-| **code-reviewer** | Include a11y checks in code review workflows |
-| **senior-qa** | Integration of a11y testing into QA processes |
-| **playwright-pro** | Automated browser testing with accessibility assertions |
-| **epic-design** | WCAG 2.1 AA compliant animations and scroll storytelling |
-| **tdd-guide** | Test-driven development patterns for a11y test cases |
+| `references/accessibility.md` | Accessible product patterns (semantics, forms, focus, motion) |
+| `references/fixing-accessibility.md` | Fix workflow for WCAG violations |
+| `references/browser-qa.md`, `references/playwright-skill.md` | Automated browser and accessibility assertions |
+| `scripts/a11y-audit/` (`a11y_scanner.py`, `contrast_checker.py`) | Bundled source scanner and WCAG contrast checker used by this workflow |
+| `references/third-party/addyosmani-agent-skills/` | Production a11y engineering rules and review guidance |
 
 ## Reference Documentation
 

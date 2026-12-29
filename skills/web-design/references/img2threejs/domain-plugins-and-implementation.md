@@ -51,6 +51,15 @@ deterministic seeds for all procedural noise. Prefer primitives / `Shape` extrud
 instancing / displacement / generated canvas textures before any external art. Full geometry &
 material recipes + hard-won failure patterns: `references/img2threejs/grimoire/build/geometry_patterns.md`.
 
+### Optional geometry & material routes
+
+When the spec calls for a technique beyond primitives, read the matching contract before writing the
+factory: implicit SDF (`references/img2threejs/grimoire/build/implicit_sdf_modeling.md`),
+opt-in Catmull-Clark subdivision (`references/img2threejs/grimoire/build/subdivision_surfaces.md`),
+multi-view silhouette carving (`references/img2threejs/grimoire/build/visual_hull_reconstruction.md`),
+or skin/cloth material scalars for the pinned `three@0.169.0`
+(`references/img2threejs/grimoire/build/threejs_skin_and_cloth_materials.md`).
+
 ### Optional Python ↔ Three.js render bridge
 
 When Python is requested for character rendering, use it as a deterministic job/evidence layer

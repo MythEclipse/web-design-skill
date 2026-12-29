@@ -1,6 +1,6 @@
 ---
 name: click-path-audit
-description: Trace every user-facing button/touchpoint through its full.
+description: Trace buttons through handlers and state effects.
 metadata:
   origin: community
 ---

@@ -1,6 +1,6 @@
 ---
 name: browser-qa
-description: Use this skill to automate visual testing and UI.
+description: Automate visual testing and UI interaction in a browser.
 metadata:
   origin: ECC
 ---

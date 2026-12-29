@@ -13,10 +13,10 @@ A curated map of web libraries worth knowing, verified 2026-12-18 against npm (l
 
 | Job | First choice | Alternative | Notes |
 |---|---|---|---|
-| Scroll animation | native CSS (`animation-timeline`) | GSAP + ScrollTrigger (26.8 KB), Motion (70 KB), anime.js v4 (44.6 KB) | CSS is now Baseline (Chrome 138+, Safari 26.2+, Firefox 159+) |
+| Scroll animation | native CSS (`animation-timeline`) | GSAP + ScrollTrigger (26.8 KB), Motion (70 KB), anime.js 5.1.0 (44.6 KB) | CSS is now Baseline (Chrome 138+, Safari 26.2+, Firefox 159+) |
 | Smooth scroll | none (native) | Lenis (6.2 KB) | Lenis for mouse wheel only; never block touch/keys |
 | Page transitions | View Transitions API | Swup (4.10.0) for MPA | React: `<ViewTransition>` via `vercel-react-view-transitions` |
-| Component primitives (React) | Radix Primitives (dialog 16 KB) or Base UI 1.x (121 KB) | React Aria, Ark UI, Ariakit, Headless UI | Base UI is the successor to Radix (MUI-backed) |
+| Component primitives (React) | Radix Primitives (dialog 16 KB) or Base UI 1.0.0-rc.0 (121 KB) | React Aria, Ark UI, Ariakit, Headless UI | Base UI is the successor to Radix (MUI-backed) |
 | Styled React UI | shadcn/ui (copy-in, Radix/Base UI) | Mantine (200 KB), Chakra, MUI, AntD, HeroUI, daisyUI (CSS only) | shadcn is code you own, not a dependency |
 | Vue UI | PrimeVue, Vuetify, Element Plus, Quasar | shadcn-vue / reka-ui | |
 | Icons | Lucide (ISC) | Tabler (MIT), Phosphor, Heroicons, Remix, Iconoir, Iconify (any set) | Import per icon; never ship the whole set |
@@ -32,7 +32,7 @@ A curated map of web libraries worth knowing, verified 2026-12-18 against npm (l
 | Text split | SplitType (4.2 KB), Splitting (1.8 KB) | CSS + inline spans | |
 | Number / text transition | NumberFlow (0.6.2), Torph (0.2.0) | countUp.js (2.2 KB) | |
 | Shaders / creative | Paper Shaders (64 KB), OGL, curtains.js | hydra-synth, p5.js, Three.js | |
-| Animation engine | GSAP 3.15 (now 100% free, all plugins) | Motion 15, anime.js v4, react-spring, AutoAnimate (4 KB) | |
+| Animation engine | GSAP 3.15 (now 100% free, all plugins) | Motion 15, anime.js 5.1.0, react-spring, AutoAnimate (4 KB) | |
 | State / data | Zustand (0.5 KB), TanStack Query (13.2 KB), SWR (5.6 KB) | Redux Toolkit, Jotai | |
 | CSS tokens | Open Props (21.6 KB), Radix Colors | native `@property`, `oklch()` | |
 
