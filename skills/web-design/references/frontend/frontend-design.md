@@ -8,14 +8,14 @@ Satu-satunya skill desain FE yang kamu butuhkan: pendekatan desain-lead studio k
 
 | Layer | Sumber | File |
 |---|---|---|
-| Filosofi & proses desain | anthropics/skills `frontend-design` | `references/frontend/frontend-design/design-philosophy.md` |
-| Persona desainer & craft specs (a11y, responsive, motion, design-system template) | bencium marketplace | `references/frontend/frontend-design/bencium-craft.md` |
-| Filosofi dalam: relationship/agentic UX, human-architect, renaissance (threshold angka, protokol, quotes) | bencium marketplace (REFERENCE/CHECKLIST/EXAMPLES) | `references/frontend/frontend-design/bencium-philosophy.md` |
-| Craft tipografi (Practical Typography) | bencium typography skill | `references/frontend/frontend-design/typography-craft.md` |
-| Protokol audit UI (3 fase, reduction filter) | bencium design-audit | `references/frontend/frontend-design/design-audit.md` |
-| Intelijen desain: 89 style (80 searchable, 51 active), 194 palet, 74 pairing font, 141 UX guidelines, charts, landing patterns | ui-ux-pro-max | `references/frontend/frontend-design/uupm-intelligence.md` + `references/third-party/ui-ux-pro-max/scripts/search.py` |
-| Checklist kualitas implementasi web | vercel-labs web-interface-guidelines | `references/frontend/frontend-design/web-interface-guidelines.md` |
-| Token system 3-layer + pre-delivery checklist | ui-ux-pro-max design-system | `references/frontend/frontend-design/uupm-intelligence.md` |
+| Filosofi & proses desain | anthropics/skills `frontend-design` | `references/frontend/design-philosophy.md` |
+| Persona desainer & craft specs (a11y, responsive, motion, design-system template) | bencium marketplace | `references/frontend/bencium-craft.md` |
+| Filosofi dalam: relationship/agentic UX, human-architect, renaissance (threshold angka, protokol, quotes) | bencium marketplace (REFERENCE/CHECKLIST/EXAMPLES) | `references/frontend/bencium-philosophy.md` |
+| Craft tipografi (Practical Typography) | bencium typography skill | `references/frontend/typography-craft.md` |
+| Protokol audit UI (3 fase, reduction filter) | bencium design-audit | `references/frontend/design-audit.md` |
+| Intelijen desain: 89 style (80 searchable, 51 active), 194 palet, 74 pairing font, 141 UX guidelines, charts, landing patterns | ui-ux-pro-max | `references/frontend/uupm-intelligence.md` + `references/third-party/ui-ux-pro-max/scripts/search.py` |
+| Checklist kualitas implementasi web | vercel-labs web-interface-guidelines | `references/frontend/web-interface-guidelines.md` |
+| Token system 3-layer + pre-delivery checklist | ui-ux-pro-max design-system | `references/frontend/uupm-intelligence.md` |
 
 ## Proses (ikut urutan ini)
 
@@ -23,7 +23,7 @@ Satu-satunya skill desain FE yang kamu butuhkan: pendekatan desain-lead studio k
 Kalau brief tidak mematok produk/subjeknya, patok sendiri sebelum desain: nama satu subjek konkret, audiensnya, dan satu pekerjaan utama halaman itu — dan nyatakan pilihanmu. Kalau ada memori soal preferensi user atau konteks yang sedang dibangun, pakai sebagai petunjuk. Dunia subjeknya sendiri — material, instrumen, artefak, vernakular — adalah sumber pilihan desain yang khas. Bangun dengan konten dan materi nyata dari brief sepanjang proses.
 
 ### 2. Pilih persona desain (bencium)
-Sebelum memulai, pilih mode desain — tiap persona punya filosofi, workflow, dan do/don't sendiri (detail di `references/frontend/frontend-design/bencium-craft.md`):
+Sebelum memulai, pilih mode desain — tiap persona punya filosofi, workflow, dan do/don't sendiri (detail di `references/frontend/bencium-craft.md`):
 - **Controlled UX Designer** — default yang aman: unik tapi terkontrol, material honesty, functional layering (bukan shadow/depth), obsessive detail, ALWAYS present trade-offs. Cocok untuk hampir semua brief.
 - **Impact Designer** — untuk halaman yang harus menonjol di keramaian (marketing, landing, portfolio): bold, editorial, emotional. Risiko lebih tinggi, aksesibilitas tetap dijaga.
 - **Innovative UX Designer** — untuk produk yang butuh kebaruan interaksi (dashboard kompleks, tools): pola interaksi baru, tapi tetap accessible.
@@ -81,7 +81,7 @@ Domain yang tersedia: `style, color, chart, landing, product, ux, typography, go
 - Screenshot karya sendiri kalau environment mendukung — gambar bernilai 1000 token.
 
 ### 7. Verifikasi: checklist kualitas web (vercel)
-Sebelum selesai, periksa `references/frontend/frontend-design/web-interface-guidelines.md` — checklist konkret per kategori: accessibility, focus states, forms, animation, typography, content handling, images, performance, navigation & state, touch, safe areas, dark mode, locale/i18n, hydration safety, hover states, copy. Plus daftar anti-pattern yang wajib diflag. Ini juga dipakai saat user minta "review UI", "audit design", "check accessibility".
+Sebelum selesai, periksa `references/frontend/web-interface-guidelines.md` — checklist konkret per kategori: accessibility, focus states, forms, animation, typography, content handling, images, performance, navigation & state, touch, safe areas, dark mode, locale/i18n, hydration safety, hover states, copy. Plus daftar anti-pattern yang wajib diflag. Ini juga dipakai saat user minta "review UI", "audit design", "check accessibility".
 
 ### 8. Pre-delivery checklist (uupm)
 - [ ] Tidak ada emoji sebagai icon — pakai SVG (Heroicons/Lucide)
@@ -111,9 +111,8 @@ Kata-kata muncul dalam desain untuk satu alasan: membuatnya lebih mudah dipahami
 | "Bikin kayak Stripe/Linear/Vercel" | `popular-web-designs` (54 design system siap-pakai) |
 | Spec token formal (DESIGN.md) yang hidup di repo | `design-md` |
 | 2-3 varian mockup cepat untuk dibandingkan | `sketch` |
-| Audit kesesuaian dengan Figma | `figma-design-conformance` |
 | Light/dark mode runtime di Tailwind v4 | `tailwind-v4-theming` |
-| Accessibility mendalam (React/Next) | `frontend-a11y` |
-| Feed chat/log ala Discord (urutan, scroll, mobile) | `references/frontend/frontend-design/discord-style-chat-feed.md` |
+| Accessibility mendalam (React/Next) | `fixing-accessibility`, `a11y-audit` |
+| Feed chat/log ala Discord (urutan, scroll, mobile) | `references/frontend/discord-style-chat-feed.md` |
 
 Semua terkait: skill ini memberi proses + taste + data; skill lain memberi referensi visual spesifik, spec format, atau audit target.

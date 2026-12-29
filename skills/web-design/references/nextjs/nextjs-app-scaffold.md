@@ -85,7 +85,7 @@ client, syntax highlighting, CI, Docker, E2E. Version-verified 2026-09.
   may appear only while loading. Search gallery files for `loading`/`open`
   literals after adding any overlay-component demo.
 - **Vendoring registry UI components (Aceternity-style)**: see
-  `references/nextjs/nextjs-app-scaffold/registry-component-vendoring.md` — registry JSON endpoint,
+  `references/nextjs/registry-component-vendoring.md` — registry JSON endpoint,
   @tsparticles major pin, motion/react + cn import fixes, scoped eslint
   override for the vendored dir, and the re-run-gate-after-every-add rule.
 
@@ -105,7 +105,7 @@ client, syntax highlighting, CI, Docker, E2E. Version-verified 2026-09.
 
 ## References
 
-- `references/nextjs/nextjs-app-scaffold/auth-and-api-starter.md` — exact file skeletons: providers.tsx,
+- `references/nextjs/auth-and-api-starter.md` — exact file skeletons: providers.tsx,
   lib/auth.ts, auth route, openapi route, Dockerfile stages, CI yml, e2e spec.
 
 ---

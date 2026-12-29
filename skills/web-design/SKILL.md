@@ -80,7 +80,7 @@ Everything the skill teaches is in this folder: third-party skills are vendored 
 ### Platform guidance and extensions
 | skill | use when | load |
 |---|---|---|
-| modern-web-guidance | modern HTML/CSS/JS best practices; 210 guides bundled in `references/modern-web-guidance/guides/` | `references/modern-web-guidance.md` |
+| modern-web-guidance | modern HTML/CSS/JS best practices; 210 guides bundled in `references/modern-web-guidance/` | `references/modern-web-guidance.md` |
 | chrome-extensions | build/debug/publish Chrome MV3 extensions | `references/chrome-extensions.md` |
 
 ### Frameworks and stacks
@@ -112,16 +112,16 @@ Everything the skill teaches is in this folder: third-party skills are vendored 
 | libraries | what to reach for and when not to: motion, UI kits, icons, fonts, colour, charts, DnD, 3D, creative, state, testing — version/license/size/stars, verified 2026-12-18 | `references/libraries.md` |
 | anthropic-frontend-design | Anthropic's `frontend-design`: visual direction, typography, avoiding templated defaults, writing in design | `references/third-party/anthropic-frontend-design/SKILL.md` |
 | vercel-agent-skills | Vercel's `web-design-guidelines` (UI review rules), `react-best-practices` (70 rules), `composition-patterns`, `react-view-transitions`, `writing-guidelines` | `references/third-party/vercel-agent-skills/` |
-| emilkowalski-skill | Emil Kowalski's design engineering: `emil-design-eng`, `animate`, `animate-expo`, `review-animations`, `improve-animations`, `find-animation-opportunities`, `remove-animations`, `learn-taste`, `gestures`, `interrupt-ui`, `fix-layout-shift`, `pick-ui-library`, `apple-design`, `animation-vocabulary`, `animation-performance`, `choreograph`, `break-ui`, `ui-research`, `prototype`, `ask-emil`, `ask-sonner` | `references/third-party/emilkowalski-skill/` |
+| emilkowalski-skill | Emil Kowalski's design engineering: `emil-design-eng`, `animate`, `animate-expo`, `review-animations`, `improve-animations`, `find-animation-opportunities`, `remove-animations`, `learn-taste`, `gestures`, `interrupt-ui`, `fix-layout-shift`, `pick-ui-library`, `apple-design`, `animation-vocabulary`, `animation-performance`, `choreograph`, `break-ui`, `ui-research`, `prototype`, `ask-emil`, `ask-sonner`, `mobile-native`, `write-swift` | `references/third-party/emilkowalski-skill/` |
 | taste-skill | `design-taste-frontend` 2.6: brief-specific art direction, references, library of palettes/directions/blocks/patterns, scripts, 43 references | `references/third-party/taste-skill/SKILL.md` |
 | ui-ux-pro-max | searchable UI/UX data: 89 styles (80 searchable, 51 active), 194 palettes, 74 font pairings, 141 UX guidelines, 105 icons, GSAP presets, chart types, 23 stacks | `references/third-party/ui-ux-pro-max/SKILL.md` |
 | sleek-design-mobile-apps | mobile app screens via Sleek API (needs `SLEEK_API_KEY`) | `references/third-party/sleek-design-mobile-apps/SKILL.md` |
 | extract-design-system | extract tokens from a public website into starter files | `references/third-party/extract-design-system/SKILL.md` |
-| jakubkrehel-skills | 18 "better-*" review skills with exact values: better-typography, better-colors, better-motion, better-accessibility, better-layout, better-ui, better-interface, better-writing, interface-review, viewport-audit, build-design | `references/third-party/jakubkrehel-skills/` |
+| jakubkrehel-skills | 17 review skills (8 `better-*` with exact values: better-typography, better-colors, better-motion, better-accessibility, better-layout, better-ui, better-interface, better-writing), plus interface-review, viewport-audit, build-design | `references/third-party/jakubkrehel-skills/` |
 | addyosmani-agent-skills | frontend-ui-engineering, accessibility-engineering (+ audit-a11y.sh), performance-optimization, browser-testing-with-devtools | `references/third-party/addyosmani-agent-skills/` |
 | gemini-demolab | Gemini frontend-design (3-size body, hero-or-not, colour beyond beige, verify visually) + nano-banana-parallax | `references/third-party/gemini-demolab/` |
-| ibelick-skills | UI Skills: extract-taste, refine-taste, improve-ui, create-design-md, device-frames, filming-software, photographing-software, component-canvas, session-reels | `references/third-party/ibelick-skills/` |
-| iart-motion-skills | motion craft for video/Remotion: animation-principles, motion-art-direction, color-motion, shot-composition, beat-sync-editing, logo-animation, remotion-video | `references/third-party/iart-motion-skills/` |
+| ibelick-skills | 15 UI Skills, including: extract-taste, refine-taste, improve-ui, create-design-md, device-frames, filming-software, photographing-software, component-canvas, session-reels | `references/third-party/ibelick-skills/` |
+| iart-motion-skills | 9 motion craft skills for video/Remotion, including: animation-principles, motion-art-direction, color-motion, shot-composition, beat-sync-editing, logo-animation, remotion-video | `references/third-party/iart-motion-skills/` |
 | mengto-web-design | 117 technique cards (dither-background, gooey-blob-system, threejs scroll worlds, editorial layouts, build-awwwards-quality-sites) + 9 `ui/` skills (no-ai-design-slop, audit-ai-design-slop, liquid glass) | `references/third-party/mengto-web-design/` |
 
 ### Study corpus (8B)
@@ -129,7 +129,7 @@ Everything the skill teaches is in this folder: third-party skills are vendored 
 |---|---|
 | `references/design-principles.md` | six decisions in depth, type/colour/layout rules, 16 AI-slop tells, pre-launch checklist |
 | `references/patterns.md` | **what the 106 sites actually do**: layout / section / type / colour / shape / component / motion patterns with counts and example slugs, plus anti-patterns |
-| `references/motion-patterns.md` | ~25 scroll-motion CSS recipes, easing, the gate, inline kit |
+| `references/motion-patterns.md` | 10 scroll-motion CSS recipes (+ kit), easing, the gate, inline kit |
 | `references/architecture.md` | single-file structure: layers, tokens, `data-*` contract, measurement script, GSAP/Next variants |
 | `references/copy-and-prompting.md` | copy rules, brief / DESIGN.md / AGENTS.md / prompt templates |
 | `references/examples.md` | 106-template catalog + how to read the studies |
@@ -140,15 +140,15 @@ Before building: `references/patterns.md` tells you which pattern is idiomatic f
 
 ## Patterns at a glance (from the 106 studies; full tables in `references/patterns.md`)
 
-**Layout**: full-bleed ground bands with a side gutter (66) or one max-width container (46); two-column section head — title left, lead right (16); asymmetric photo/text split 5:7 or 7:5 (45); alternating menu-board rows (23); sticky photo column beside a list (17); breakpoints ~900px then ~760px (95); fluid spacing `clamp(20px, 4.6vw, 72px)` (57); 8-10 sections per page.
+**Layout**: full-bleed ground bands with a side gutter (66) or one max-width container (46); two-column section head — title left, lead right (16); asymmetric photo/text split 5:7 or 7:5 (45); alternating menu-board rows (23); sticky photo column beside a list (17); breakpoints ~900px then ~760px (95); fluid spacing `clamp(20px, 4.6vw, 72px)` (57); 8-10 sections per page (median 9, 74 studies).
 
-**Type**: 2 faces is the default (60), 1 face 30, 3 faces 16; display ~65px median (up to 300-420px for one word) with line-height 0.9-1.0 and tracking −0.01 to −0.05em; body 17px; labels 13px caps only where informative; Inter is used 0 times. Top faces: Host Grotesk 26, TikTok Sans 15, Gabarito 13, Geist 12, Instrument Sans 9, Bricolage Grotesque 8.
+**Type**: 2 faces is the default (60), 1 face 30, 3 faces 16; display ~100px median (up to 340px for one word) with line-height 0.9-1.0 and tracking −0.01 to −0.05em; body 17px; labels 13px caps only where informative; Inter is used 0 times. Top faces: Host Grotesk 26, TikTok Sans 15, Gabarito 13, Geist 12, Instrument Sans 9, Bricolage Grotesque 8.
 
-**Colour**: 90 light grounds, 16 dark; 8-10 tokens per page (`primary`, `secondary`, `surface`, `on-surface`, `neutral`, `tertiary`, `caption`, `hairline`, named `accent-*`); one saturated accent in small territory; 1px hairlines instead of cards.
+**Colour**: 84 light grounds, 16 dark (of 100 studies with a hex `colors.surface` token); 8-10 tokens per page (`primary`, `secondary`, `surface`, `on-surface`, `neutral`, `tertiary`, `caption`, `hairline`, named `accent-*`); one saturated accent in small territory; 1px hairlines instead of cards.
 
-**Shapes / components**: pill buttons (85 sites, height 48-52px, padding `0 24px`) or square (54); hard shadow or none (soft shadow: 1 site); `button-primary` + `input-field` (underline, 44px) on every site; `nav-bar` 76px that hides on scroll down and returns on scroll up (59); cards only when the business's own shape is a card/cell/ticket.
+**Shapes / components**: pill buttons (`rounded.full` = 999px, 89 studies) or square (0px); hard shadow or none (soft shadow in ~25 studies, usually one); `button-primary` + `input-field` (~48px high, 98 sites) on most sites; `nav-bar` 64px most common that hides on scroll down and returns on scroll up (59); cards only when the business's own shape is a card/cell/ticket.
 
-**Motion (one idea, held)**: opening load animation (100); highlight / mark / ink / strike (96); draw a line or hairline (68); image scale-settle 1.1-1.3→1 (59); header hide on scroll (59); pile → deal / fan out (53); split words or letters (51); sticky stage + sideways track (50); cards stack and shrink (49); wipe / clip-path reveal (45); giant word fills screen then shrinks (39); headline lines rise (37); quarter turn / flip (34); grid wave (27); count-up (22); sticky photo frame swapping per row (17); ground colour shift (10); marquee loop (71).
+**Motion (one idea, held)**: opening load animation (100); highlight / mark / ink / strike (96); draw a line or hairline (68); image scale-settle 1.1-1.3→1 (59); header hide on scroll (59); pile → deal / fan out (53); split words or letters (51); sticky stage + sideways track (50); cards stack and shrink (49); wipe / clip-path reveal (45); giant word fills screen then shrinks (10); headline lines rise (37); quarter turn / flip (34); sticky photo frame swapping per row (17); ground colour shift (10); endless CSS loop (~50; "marquee" appears in 0 studies).
 
 ## Pitfalls
 
@@ -159,7 +159,7 @@ Before building: `references/patterns.md` tells you which pattern is idiomatic f
 - **Don't invent facts** (prices, hours, reviews, staff). Leave a TODO and ask.
 - **Forms send nothing** until wired; links to `#` or the demo's business are unfinished.
 - **Merged references use prefixed paths** (`references/<name>/…`, `scripts/<name>/…`) — resolve relative to this skill root. Impeccable's launcher lives at `scripts/impeccable/impeccable` (binary in `scripts/impeccable/bin/linux-x64/`).
-- **modern-web-guidance guides** are bundled in `references/modern-web-guidance/guides/` (210 files) — read them directly, no CLI or network needed.
+- **modern-web-guidance guides** are bundled in `references/modern-web-guidance/` (210 files) — read them directly, no CLI or network needed.
 - **Third-party pack index**: `references/third-party/README.md` maps job → local file and lists what each pack gives you. Every rule is bundled locally — never fetch rules from the network; if a vendored file mentions a doc URL, use the bundled copy named in the index.
 - **Project-specific frontend skills stay separate**: `gmw-frontend-polish`, `gmw-frontend-design-system`, `mcpedia-frontend-patterns`, `dogfood`, `reticle` are not merged.
 - **A single-column grid auto track overflows on mobile.** `grid` with only `lg:grid-cols-[200px_minmax(0,1fr)]` sizes its implicit column to max-content, so a long `<pre>`/curl line pushes the page past 390px (`documentElement.scrollWidth > clientWidth`). Always write the base `grid-cols-1` and put `min-w-0` on the content column (plus `overflow-x-auto` on the `<pre>`).

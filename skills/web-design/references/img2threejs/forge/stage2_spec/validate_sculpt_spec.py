@@ -80,8 +80,8 @@ VALID_TOPOLOGY_CLASSES = {
     # part had to be routed through `implicit`, but an SDF is a distance field to a
     # *volume boundary* and cannot represent true zero thickness -- it is forced to
     # thicken the membrane into a thin solid. This is the same field-representation limit
-    # TRELLIS.2's O-Voxel format removes; see docs/RESEARCH_TRELLIS2_TO_IMG2THREEJS.md
-    # section 1.1 and section 4. See validate_open_shell_topology below for what this forbids.
+    # TRELLIS.2's O-Voxel format removes. See validate_open_shell_topology below for what
+    # this forbids.
     "open-shell",
 }
 CS2_ROUTES = {"reference-projection", "authored-texture", "procedural-finish"}

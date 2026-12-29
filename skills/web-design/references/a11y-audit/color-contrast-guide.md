@@ -5,22 +5,25 @@
 The `contrast_checker.py` script validates color pairs against WCAG 2.2 contrast requirements.
 
 ```bash
-# Check a single color pair
-python scripts/a11y-audit/contrast_checker.py --fg "#777777" --bg "#ffffff"
+# Check a single color pair (positional foreground, background)
+python3 scripts/a11y-audit/contrast_checker.py "#777777" "#ffffff"
 
-# Output:
-# Foreground: #777777 | Background: #ffffff
-# Contrast Ratio: 4.48:1
-# AA Normal Text (4.5:1): FAIL
-# AA Large Text (3.0:1):  PASS
-# AAA Normal Text (7.0:1): FAIL
-# Suggested alternative: #767676 (4.54:1 - passes AA)
+# Output (abridged):
+# Foreground : #777777
+# Background : #ffffff
+# Contrast   : 4.48:1
+#   [FAIL] AA Normal Text        (requires 4.5:1)
+#   [PASS] AA Large Text         (requires 3.0:1)
+#   [FAIL] AAA Normal Text       (requires 7.0:1)
 
-# Scan a CSS file for all color pairs
-python scripts/a11y-audit/contrast_checker.py --file src/styles/globals.css
+# Suggest accessible background colors for a foreground color
+python3 scripts/a11y-audit/contrast_checker.py --suggest "#777777"
 
-# Scan Tailwind classes in components
-python scripts/a11y-audit/contrast_checker.py --tailwind src/components/
+# Scan a CSS file for color pairs
+python3 scripts/a11y-audit/contrast_checker.py --batch src/styles/globals.css
+
+# Show sample output
+python3 scripts/a11y-audit/contrast_checker.py --demo
 ```
 
 ## Common Contrast Fixes

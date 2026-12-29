@@ -21,7 +21,7 @@ await chrome.action.setBadgeText({ text: '5' });
 `activeTab` grants temporary access to the current tab ONLY on a direct user gesture (action
 icon click, context menu item, keyboard shortcut, omnibox suggestion) — NOT from a button click
 inside a side panel or popup. Use `tabs` + `host_permissions` instead. See
-`references/chrome-extensions/extensions/permissions.md` and `references/chrome-extensions/extensions/side-panel.md`.
+`references/chrome-extensions/extensions-permissions.md` and `references/chrome-extensions/extensions-side-panel.md`.
 
 #### 13. DevTools panel URLs are relative to the extension root
 
@@ -36,7 +36,7 @@ chrome.devtools.panels.create("My Panel", "", "panel/panel.html");
 chrome.devtools.panels.create("My Panel", "", "devtools/panel/panel.html");
 ```
 
-See `references/chrome-extensions/extensions/devtools.md`.
+See `references/chrome-extensions/extensions-devtools.md`.
 
 #### 14. Offscreen documents have NO access to most chrome.* APIs
 
@@ -56,4 +56,4 @@ chrome.action.setBadgeText({ text: 'REC' }); // TypeError
 - `chrome.runtime.getURL`
 - Standard Web APIs (DOM, fetch, MediaRecorder, Canvas, Web Audio, etc.)
 
-**Rule of thumb:** Offscreen documents do the Web API work (recording, parsing, audio). The service worker does all chrome.* API work (downloads, badge updates, notifications). Use `chrome.runtime.sendMessage` to bridge between them. See `references/chrome-extensions/extensions/message-passing.md`.
+**Rule of thumb:** Offscreen documents do the Web API work (recording, parsing, audio). The service worker does all chrome.* API work (downloads, badge updates, notifications). Use `chrome.runtime.sendMessage` to bridge between them. See `references/chrome-extensions/extensions-message-passing.md`.

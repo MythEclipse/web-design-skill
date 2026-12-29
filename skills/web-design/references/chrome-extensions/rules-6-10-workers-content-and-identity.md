@@ -17,7 +17,7 @@ async function highlightAll(elements) {
 }
 ```
 
-See `references/chrome-extensions/extensions/content-scripts.md`.
+See `references/chrome-extensions/extensions-content-scripts.md`.
 
 #### 7. Service workers are ephemeral — never store state in variables
 
@@ -35,7 +35,7 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo) => {
 });
 ```
 
-Use `chrome.alarms` instead of `setTimeout`/`setInterval`. See `references/chrome-extensions/extensions/service-worker.md`.
+Use `chrome.alarms` instead of `setTimeout`/`setInterval`. See `references/chrome-extensions/extensions-service-worker.md`.
 
 #### 8. chrome.identity: extension ID differs between dev and production
 
@@ -46,11 +46,11 @@ To stabilize the ID during development, add a `"key"` field to manifest.json:
 2. Extract the public key from the .crx
 3. Add `"key": "MIIBIjANBgkqh..."` to manifest.json
 
-Always document: "After publishing to the Chrome Web Store, update the OAuth client with the store-assigned extension ID." See `references/chrome-extensions/extensions/auth-identity.md`.
+Always document: "After publishing to the Chrome Web Store, update the OAuth client with the store-assigned extension ID." See `references/chrome-extensions/extensions-auth-identity.md`.
 
 #### 9. Context menus: show user feedback after action
 
-When a context menu item performs an action (save, copy, etc.), confirm it to the user. Use a notification, badge flash, or injected toast — don't let actions happen silently. See `references/chrome-extensions/extensions/context-menus.md` for a complete toast implementation.
+When a context menu item performs an action (save, copy, etc.), confirm it to the user. Use a notification, badge flash, or injected toast — don't let actions happen silently. See `references/chrome-extensions/extensions-context-menus.md` for a complete toast implementation.
 
 #### 10. Prompt API: available in service workers, popup, and side panel
 
@@ -61,4 +61,4 @@ const params = await LanguageModel.params();
 // { defaultTopK: 3, maxTopK: 128, defaultTemperature: 1, maxTemperature: 2 }
 ```
 
-For general Prompt API patterns (availability checks, session creation, streaming), use the `modern-web-guidance` skill. See `references/chrome-extensions/extensions/prompt-api.md` for the extension-specific wiring example.
+For general Prompt API patterns (availability checks, session creation, streaming), use the `modern-web-guidance` skill. See `references/chrome-extensions/extensions-prompt-api.md` for the extension-specific wiring example.

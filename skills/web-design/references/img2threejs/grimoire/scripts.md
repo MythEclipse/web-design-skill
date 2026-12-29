@@ -330,9 +330,10 @@ listed under `unmeasuredAttachments` instead of counting as passes — "0 violat
 never ran is the failure this repository keeps rediscovering. A spec with no attachment metadata
 passes cleanly, so existing specs are unaffected.
 
-### runtime/scripts/export_mesh_geometry.mjs
+### runtime/scripts/export_mesh_geometry.mjs (showcase-owned)
 `node runtime/scripts/export_mesh_geometry.mjs --url URL --out meshes.json [--include RE] [--exclude RE] [--max-triangles N] [--ready-flag F] [--viewer-handle H]`
-Dumps a running model's meshes as the JSON `self_intersection.py` reads. Vertices are emitted in
+Not bundled with this skill — set `IMG2THREEJS_SHOWCASE_ROOT` to a showcase checkout. Dumps a running
+model's meshes as the JSON `self_intersection.py` reads. Vertices are emitted in
 **world** space on purpose: a parent's non-uniform scale can fold a mesh through itself even when its
 local geometry is fine, and local space would hide exactly that. Normals go through the
 inverse-transpose. Every mesh it declines to emit — instanced, over the triangle cap, filtered out —
@@ -450,12 +451,16 @@ number, and the lateral/depth **centroid** as well as the width, which is what c
 the right size on the wrong side. Reads uncompressed `.glb` with the standard library only.
 
 ### scripts/img2threejs/character_audit.sh
-`scripts/img2threejs/character_audit.sh <page-url> <output-dir> [mesh-name-regex] [--allow a,b]...`
-Runs every geometry gate against a live model and writes a baseline to diff against later, so "before
-and after" is a number rather than an impression. Arguments after the regex are forwarded to the
-penetration gate, which is where `--allow` belongs: parts that *should* share space (an ear root in a
-skull, a hand gripping a staff) are contact, not defects, and a gate with no exemption list flags them
-until someone switches the gate off entirely.
+`scripts/img2threejs/character_audit.sh <meshes.json> <output-dir> [--allow a,b]...`
+(or `--url <page-url> <output-dir> [--allow a,b]...` with `IMG2THREEJS_SHOWCASE_ROOT` set to a
+showcase checkout that provides `runtime/scripts/export_mesh_geometry.mjs`).
+Runs the bundled geometry gates (`self_intersection.py`, `pairwise_penetration.py`, `uv_unwrap.py`)
+against the mesh snapshot and writes a baseline to diff against later, so "before and after" is a
+number rather than an impression. The mesh exporter is not bundled with this skill; pass an existing
+`meshes.json` or point `IMG2THREEJS_SHOWCASE_ROOT` at the showcase. Arguments after `<output-dir>`
+are forwarded to the penetration gate, where `--allow` belongs: parts that *should* share space (an
+ear root in a skull, a hand gripping a staff) are contact, not defects, and a gate with no exemption
+list flags them until someone switches the gate off entirely.
 
 ### references/img2threejs/integrations/mesh3d/generate_reference_mesh.py — optional, external
 `references/img2threejs/integrations/mesh3d/generate_reference_mesh.py <image>... --out-dir <dir> [--space S] [--hf-token T]`

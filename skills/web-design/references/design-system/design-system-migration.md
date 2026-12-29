@@ -147,7 +147,7 @@ Update feature-level code (`features/dashboard/`, `features/messages/`, etc.):
 
 ## Related Skills
 
-- `references/design-system/design-system-migration/solid-ui-registry-install.md` — no-CLI copy-paste recipe for solid-ui into an existing SolidJS + Vite + pnpm app (registry JSON extraction, import rewrites, Kobalte API differences).
+- `references/design-system/solid-ui-registry-install.md` — no-CLI copy-paste recipe for solid-ui into an existing SolidJS + Vite + pnpm app (registry JSON extraction, import rewrites, Kobalte API differences).
 
 - `react-dashboard-theming` — dark mode theming with CSS variables (complementary; use on top of this when the DS requires dark mode)
 - `refraktor` — larger architectural refactoring (use when the migration is bundled with a code restructure)

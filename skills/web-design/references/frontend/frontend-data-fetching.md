@@ -7,7 +7,7 @@ pnpm. The dashboard data layer migrated TanStack Query → SWR (commit
 — pages are now React Server Components that fetch the backend at render-time
 and seed the client hooks. The SWR idioms below are what stay in use in the
 hydrated client islands; the SSR seeding pattern is in
-`references/frontend/frontend-data-fetching/ssr-server-component-seeding.md`.
+`references/frontend/ssr-server-component-seeding.md`.
 
 ## Canonical mapping: TanStack Query → SWR
 
@@ -32,7 +32,7 @@ mutate`; where TanStack's `refetch` was used, alias `mutate: refetch`.
 
 > Full recipe — server data layer, RSC `page.tsx`, client `view.tsx`, fallback
 > seeding, CSS guard change, and how a backend WS snapshot reuses the same
-> pattern for shared realtime state: `references/frontend/frontend-data-fetching/ssr-server-component-seeding.md`.
+> pattern for shared realtime state: `references/frontend/ssr-server-component-seeding.md`.
 
 When turning a client-only dashboard into server-rendered:
 
@@ -60,15 +60,15 @@ When turning a client-only dashboard into server-rendered:
 ## Pitfalls (learned in production — commit `ec89d64`)
 
 > Full detail + fixes for the chart-sizing warning, the WS-partial-payload
-> crash class, and the local-repro workflow: `references/frontend/frontend-data-fetching/recharts-and-data-crash-guards.md`.
+> crash class, and the local-repro workflow: `references/frontend/recharts-and-data-crash-guards.md`.
 > Full merge-vs-replace recipe for partial WS payloads (message_updated
-> wiping card fields + channel-filter leak): `references/frontend/frontend-data-fetching/ws-partial-payload-merge.md`.
+> wiping card fields + channel-filter leak): `references/frontend/ws-partial-payload-merge.md`.
 > Image lazy-loading sweep, Lightbox component, biome a11y rules for overlays,
-> hooks-after-early-return, and live chunk-verification: `references/frontend/frontend-data-fetching/image-lazy-loading-lightbox.md`.
+> hooks-after-early-return, and live chunk-verification: `references/frontend/image-lazy-loading-lightbox.md`.
 > Error-state UX, retry semantics and WS-sync consistency audit:
-> `references/frontend/frontend-data-fetching/error-state-retry-and-ws-consistency.md`.
+> `references/frontend/error-state-retry-and-ws-consistency.md`.
 > Server-authoritative realtime state (multi-user convergence):
-> `references/frontend/frontend-data-fetching/server-authoritative-realtime-state.md`.
+> `references/frontend/server-authoritative-realtime-state.md`.
 
 - **Dependent-key fetcher race (page-killing crash).** When one SWR key
   depends on another hook's data — `useSWR(id && detail.data?.channel_id
@@ -88,10 +88,10 @@ When turning a client-only dashboard into server-rendered:
   (`?messageId=...`) — never fetch channel-level and filter client-side
   (the channel fetch's default limit can exclude the target, so the detail
   silently goes empty). Full fix + local E2E verification recipe:
-  `references/frontend/frontend-data-fetching/detail-scoped-endpoints.md`.
+  `references/frontend/detail-scoped-endpoints.md`.
 - **WS message ordering race** — multiple WS handlers prepend to the same SWR
   list; out-of-order frames scramble the feed. Fix via `sortMessages()`.
-  `references/frontend/frontend-data-fetching/ws-message-ordering-race.md`.
+  `references/frontend/ws-message-ordering-race.md`.
 - **Next dev overlay misattributes the crash site.** Errors thrown from a
   fetcher/effect in React 19 are attributed in the dev overlay to the
   hook CALL SITE (e.g. `use-messages.ts (130:5)` inside `useMessageDetail`
@@ -99,13 +99,13 @@ When turning a client-only dashboard into server-rendered:
   overlay's real error message; don't chase the attributed line.
 - **Reproduce client crashes locally**: run `next dev` with
   `NEXT_PUBLIC_API_URL` pointed at the deployed backend + a small CORS
-  proxy (see `references/frontend/frontend-data-fetching/frontend-debugging-recipes.md`), then drive it
+  proxy (see `references/frontend/frontend-debugging-recipes.md`), then drive it
   with the browser tool. `next.config` rewrites do NOT work with
   `output: "export"` — use the proxy instead.
 
 > Local-dev-vs-remote-backend proxy, Recharts 3 ResponsiveContainer
 > width(-1)/height(-1) fix, and the `pkill -f` self-match pitfall:
-> `references/frontend/frontend-data-fetching/frontend-debugging-recipes.md`.
+> `references/frontend/frontend-debugging-recipes.md`.
 
 ## useAction — the mutation helper
 
@@ -263,7 +263,7 @@ app/hooks/useQueueStatus.ts     # GET /api/queue/status (refreshInterval 5000)
 
 Thin API routes proxy to `@mcpedia/core` (never direct DB from `apps/web`), all `force-dynamic`: `/api/related`, `/api/revisions`, `/api/tags` (GROUP BY COUNT), `/api/queue/status` (BullMQ counts, Redis-unavailable → zeros), filtered `/api/docs`. Add new workspace deps to `serverExternalPackages` in `next.config.ts` (e.g. `@mcpedia/queue`).
 
-On mutations (`DocForm` create/update via `POST /api/docs`) invalidate with `mutate`: `mutate("/api/docs")` + `mutate("/api/sections")` + `mutate(k => Array.isArray(k) && (k as string[])[0]==="search")` so Sidebar/Header/search revalidate without hard refresh. Doc page `[section]/[...slug]` keeps hero+Markdown as RSC (SEO) and renders `RelatedGrid`/`RevisionList` as `"use client"` SWR islands — avoids blocking TTFB. Dashboard `/dashboard` is RSC aggregates (`listDocuments`+`listSections`) plus live islands `QueueStrip`+`TagCloud`. Search page is `"use client"` with `?q=&mode=` in URL and debounced SWR. See `references/frontend/frontend-data-fetching/mcpedia-swr-layer.md` for the full file map and cache keys.
+On mutations (`DocForm` create/update via `POST /api/docs`) invalidate with `mutate`: `mutate("/api/docs")` + `mutate("/api/sections")` + `mutate(k => Array.isArray(k) && (k as string[])[0]==="search")` so Sidebar/Header/search revalidate without hard refresh. Doc page `[section]/[...slug]` keeps hero+Markdown as RSC (SEO) and renders `RelatedGrid`/`RevisionList` as `"use client"` SWR islands — avoids blocking TTFB. Dashboard `/dashboard` is RSC aggregates (`listDocuments`+`listSections`) plus live islands `QueueStrip`+`TagCloud`. Search page is `"use client"` with `?q=&mode=` in URL and debounced SWR. See `references/frontend/mcpedia-swr-layer.md` for the full file map and cache keys.
 
 Pitfalls:
 - **`.next` owned by root → EACCES on `next build`** when a prior build ran as root/Docker. Symptom: `EACCES: permission denied, open '.../.next/trace'`. Fix: `sudo chmod -R u+w .next && sudo rm -rf .next` then rebuild; never commit `.next`.

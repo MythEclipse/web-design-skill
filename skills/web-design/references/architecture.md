@@ -18,13 +18,13 @@ Observed across the 8B corpus: every site is one `index.html` (85-180 KB raw, 19
 <style data-part="section:<id>">  one per section, plain @layer sections
 <style data-part="motion">   @property --i/--n, shared keyframes, [data-motion] enter rules
 <style data-part="scene:<id>">    one per animated section, inside the gate + @supports
-<script data-part="kit">     the inline motion kit
+<script data-8b-part="8b">  the inline motion kit
 <body>  <header>, <section id="opening"> ... <footer>, <script type="application/ld+json">
 ```
 
 - **Layers** keep cascade predictable: section styles in `sections` always beat atoms; scene animations in `scenes` win over static states.
 - **Tokens** are the only place colours and fonts are defined. Restyling = editing tokens; body text contrast ≥ 4.5:1.
-- **Type scale** as reusable classes (`m-text-1..10`: display 124px / 92px / 52-128px, heading 36px, price 30px, quote 27px, body 20/17/15px, label 13px uppercase tracked). Build once, reuse in every section.
+- **Type scale** as reusable classes (display ~62-340px, heading 36px, price 30px, quote 27px, body 20/17/15px, label 13px uppercase tracked — check the template's own `typography` tokens for exact names; `.m-text-1..N` is an older kit naming convention not present in the 106 studies). Build once, reuse in every section.
 - **Fonts**: preconnect + `<link>` to Google Fonts (or self-hosted woff2) and a local fallback `@font-face` with `size-adjust`/`ascent-override` to limit layout shift.
 - **One `@property` per animated custom property** (`syntax: '<number>'`, `initial-value`, `inherits` as needed) so it can interpolate.
 - **Each scene is its own `<style>`** gated by the media+supports wrapper; deleting a section removes its scene block cleanly.
@@ -33,20 +33,28 @@ Observed across the 8B corpus: every site is one `index.html` (85-180 KB raw, 19
 
 ## The data-attribute contract (what the kit reads)
 
+In shipped 8B `index.html` files the attributes carry the `data-8b-` prefix — e.g.
+`data-8b-part="motion"`, `data-8b-section`, `data-8b-motion`, `data-8b-items`, `data-8b-split`,
+`data-8b-fixed`, `data-8b-enter`, and the inline kit script is `<script data-8b-part="8b">`.
+The table below uses the shorter authoring names (`data-*`); add the `data-8b-` prefix when
+reading or editing a downloaded 8B template. Attributes marked *kit-only* are capabilities of
+the kit described here but not used by the 106 `DESIGN.md` studies — verify against the actual
+template before relying on them.
+
 | Attribute | Meaning |
 |---|---|
-| `data-section="name"` / `data-part="section:<id>"` | section identity for box measurement base and styles |
-| `data-items` | children get `--i` (sibling-index − 1) and `--n` (sibling-count) |
-| `data-fixed="N"` | marks a group whose count CSS hardcodes (nth-child rules); changing count needs CSS updates |
-| `data-box="name"` / `name@section` / `name@html` | measure element (or its section / html) into CSS vars: `--name-x,y,w,h,cw,ch,sw,sh,px,py` plus `-n` unitless, relative to the section (or to html for `@html`) |
-| `data-motion="rise|stamp|deal|..."` | applies a named enter animation; `is-in` class starts it |
-| `data-enter="88%"` / `"60% toggle"` | viewport fraction where the enter fires; `toggle` reverses on leave |
-| `data-split="lines|words|chars"` | split text into spans with `--i`/`--n` (chars also gets a screen-reader copy) |
-| `data-copies="N"` | clone element (or its children) N times as aria-hidden/inert copies for echo effects |
-| `data-bar="hide"` | header hides on scroll down, shows on scroll up/focus |
-| `data-placeholder` | demo value to replace (phone, email, form, map, social) |
-| `data-off` / `data-hidden` | runtime states (paused loops, hidden bar) |
-| `data-credit` | "Design: 8B" footer link — keep unless the owner asks |
+| `data-section="name"` / `data-part="section:<id>"` | section identity for box measurement base and styles (`data-8b-section` / `data-8b-part`) |
+| `data-items` | children get `--i` (sibling-index − 1) and `--n` (sibling-count) (`data-8b-items`) |
+| `data-fixed="N"` | marks a group whose count CSS hardcodes (nth-child rules); changing count needs CSS updates (`data-8b-fixed`) |
+| `data-box="name"` / `name@section` / `name@html` | *kit-only*: measure element (or its section / html) into CSS vars: `--name-x,y,w,h,cw,ch,sw,sh,px,py` plus `-n` unitless, relative to the section (or to html for `@html`) |
+| `data-motion="rise|stamp|deal|..."` | applies a named enter animation; `is-in` class starts it (`data-8b-motion`) |
+| `data-enter="88%"` / `"60% toggle"` | viewport fraction where the enter fires; `toggle` reverses on leave (`data-8b-enter`) |
+| `data-split="lines|words|chars"` | split text into spans with `--i`/`--n` (chars also gets a screen-reader copy) (`data-8b-split`) |
+| `data-copies="N"` | *kit-only*: clone element (or its children) N times as aria-hidden/inert copies for echo effects |
+| `data-bar="hide"` | *kit-only*: header hides on scroll down, shows on scroll up/focus |
+| `data-placeholder` | *kit-only*: demo value to replace (phone, email, form, map, social) |
+| `data-off` / `data-hidden` | *kit-only*: runtime states (paused loops, hidden bar) |
+| `data-credit` | *kit-only*: "Design: 8B" footer link — keep unless the owner asks |
 
 The measured `data-box` variables feed CSS such as `translate: calc((var(--wall-w)/2 - var(--item-x) - var(--item-w)/2) * var(--p))` — the element knows its distance to the centre of its section without hardcoded pixels. Re-measure on `ResizeObserver(body)`, `document.fonts.ready`, and `load`.
 

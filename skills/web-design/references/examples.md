@@ -63,7 +63,7 @@ Use these as evidence for decisions (`design-principles.md`, `motion-patterns.md
 - `loam` | Landscaping | a garden seen as a set of cut-out plots: most panels are rounded with a notch bitten out of a corner, and a small tab sits in the notch to carry a label, a fact list or contact details | Host Grotesk
 - `loud-kettle` | Brewery | loud and warm: a near-black brown ground lit by cream paper tags and a single flood of amber, with each beer owning its own colour like a glass held to the light | Bricolage Grotesque, Onest
 - `mallow-house` | Daycare | squash and roll: things arrive like soft dough, overshoot and settle | Gabarito, Google Sans
-- `melty` | Ice cream shop | the sticker: every box, photo, button and tag is a flat shape with a 1 | Gabarito, Google Sans
+- `melty` | Ice cream shop | the sticker: every box, photo, button and tag is a flat shape with a 1.5px ink outline, most with a hard shadow, stuck onto a lemon page and tilted a degree or two | Gabarito, Google Sans
 - `merge` | Driving school | a colour code: five saturated hues sit on an off-white ground as flat tiles, and the same hues mark lesson stages, nav tiles, package cards, instructor cards and district zones, so a visitor learns the system once and then reads the page by colour | Pliant, Host Grotesk
 - `midblock` | Architecture | the street: flat square blocks of colour stand on a pale sky and step up and down like facades, a street photograph is smeared into vertical slabs that snap into focus, and thin coloured stripes act as pavement and kerb | Mozilla Headline, Mozilla Text
 - `misprint` | Graphic design studio | a print that is allowed to be a little off | Schibsted Grotesk
@@ -79,7 +79,7 @@ Use these as evidence for decisions (`design-principles.md`, `motion-patterns.md
 - `oriel` | Jewelry | a pale grey page cut into full-width, square-edged bands of different grounds (coral inside a rounded opening panel, then near-black, khaki and lilac between grey bands), so the scroll feels like opening a series of jewellery boxes | Instrument Sans, Source Serif 4
 - `ostro` | Boutique hotel | a house described by its hours, not by a list of features | Source Serif 4, Host Grotesk
 - `outre` | Fashion brand | colour on a quiet frame: the page is white and ink, with hairlines and huge type, and the only loud thing is the set of five season colours that arrive as full-width bands | Schibsted Grotesk, Host Grotesk
-- `overtone` | Music school | a printed programme: white paper, black ink drawn as an even 1 | Funnel Display, Host Grotesk
+- `overtone` | Music school | a printed programme: white paper, black ink drawn as an even 1.5px outline around everything, beige cards for variety and a single orange spark | Funnel Display, Host Grotesk
 - `pervenche` | Interior design | that colour and type carry the page | Roboto Serif, Google Sans
 - `pierhead` | Boat tour | a pale page that is cut by dark, rounded panels, with sea photographs doing the selling | National Park
 - `pinfall` | Bowling alley | a night out in poster colours | Bricolage Grotesque, Radio Canada Big

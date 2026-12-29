@@ -26,8 +26,8 @@ When an example imports a function, load it from the same release as `web.js`. W
 </script>
 ```
 
-- [Core](docs/core.md): build a component, compose behaviors, and explore the foundations, from defining a primitive to working with state, the browser and text.
-- [Agents](docs/agents.md): letting an agent operate a page, and WebMCP.
+- [Core](docs-core.md): build a component, compose behaviors, and explore the foundations, from defining a primitive to working with state, the browser and text.
+- [Agents](docs-agents.md): letting an agent operate a page, and WebMCP.
 
 ## Installation
 
@@ -56,7 +56,7 @@ A dialog has separate tags for its trigger, content, and title. One import regis
 import "@ui-sdk/web/dialog"
 ```
 
-Load these imports from your app's browser entry. The root entry, `@ui-sdk/web`, exports helpers and types but registers no elements. Each [component page](docs/web-components/components.md) shows the tags you can use.
+Load these imports from your app's browser entry. The root entry, `@ui-sdk/web`, exports helpers and types but registers no elements. Each [component page](docs-web-components-components.md) shows the tags you can use.
 
 ### Without a Build Step
 
@@ -146,11 +146,11 @@ To host the files yourself, copy the `browser` folder from the `@ui-sdk/web` pac
 </my-sheet>
 ```
 
-Selected cells get `aria-selected` and `data-selected` to style. [Compose Behaviors](docs/core/compose-behaviors.md) walks through building a primitive, and [Rendering Primitives](docs/web-components/rendering.md) covers `createParts`. `core.js` shares its files with the components, so a page that uses both loads that code once.
+Selected cells get `aria-selected` and `data-selected` to style. [Compose Behaviors](docs-core-compose-behaviors.md) walks through building a primitive, and [Rendering Primitives](docs-web-components-rendering.md) covers `createParts`. `core.js` shares its files with the components, so a page that uses both loads that code once.
 
 ### Add Your Styles
 
-Components use light DOM and are unstyled, so you style them with your app's CSS or with Tailwind CSS. [Styling and Animation](docs/web-components/styling-and-animation.md) covers both.
+Components use light DOM and are unstyled, so you style them with your app's CSS or with Tailwind CSS. [Styling and Animation](docs-web-components-styling-and-animation.md) covers both.
 
 For a default look to start from, import `@ui-sdk/core/web.css` once, in your app's browser entry:
 
@@ -158,7 +158,7 @@ For a default look to start from, import `@ui-sdk/core/web.css` once, in your ap
 import "@ui-sdk/core/web.css"
 ```
 
-With Tailwind CSS, import it in your global stylesheet instead, after Tailwind. `layer(components)` puts it above Tailwind's base styles, so they don't reset it, and below its utilities, so a class still wins. Import [the ui-sdk layer](docs/web-components/styling-and-animation.md#the-ui-sdk-layer) above both:
+With Tailwind CSS, import it in your global stylesheet instead, after Tailwind. `layer(components)` puts it above Tailwind's base styles, so they don't reset it, and below its utilities, so a class still wins. Import [the ui-sdk layer](docs-web-components-styling-and-animation.md#the-ui-sdk-layer) above both:
 
 ```css
 @import "@ui-sdk/core/layer.css";
@@ -168,7 +168,7 @@ With Tailwind CSS, import it in your global stylesheet instead, after Tailwind. 
 
 You can render your first component without setting up a provider or a portal root. CSS Modules need a bundler that imports a class-name map.
 
-For right-to-left layouts, set `dir="rtl"` on the page or a container. Use logical CSS properties, such as `padding-inline-start`, in your styles. [Server Rendering](docs/web-components/server-rendering.md) covers markup before the elements upgrade.
+For right-to-left layouts, set `dir="rtl"` on the page or a container. Use logical CSS properties, such as `padding-inline-start`, in your styles. [Server Rendering](docs-web-components-server-rendering.md) covers markup before the elements upgrade.
 
 ### Editor Support
 
@@ -182,13 +182,13 @@ For HTML completion in VS Code, add this to your workspace settings:
 
 Component imports also register element types with TypeScript. For example, importing `@ui-sdk/web/toggle` gives `document.querySelector("ui-toggle")` its element type.
 
-Continue with [First Component](docs/web-components/first-component.md) to add a working toggle to your page.
+Continue with [First Component](docs-web-components-first-component.md) to add a working toggle to your page.
 
 ## First Component
 
 Let's add a Bookmark toggle. Press it once to turn it on, then again to turn it off.
 
-If you haven't installed the packages yet, start with [Installation](docs/web-components/installation.md).
+If you haven't installed the packages yet, start with [Installation](docs-web-components-installation.md).
 
 This example uses a bundler that resolves package imports and compiles TypeScript, such as Vite. Keep `index.html` and `bookmark-button.ts` in the same folder.
 
@@ -265,11 +265,11 @@ Keep the label the same in both states. `aria-pressed` tells a screen reader whe
 
 ### Keep Going
 
-- [Toggle](docs/web-components/components/toggle.md) covers disabled states, controlled state, and groups of toggles.
-- [Components](docs/web-components/components.md) lists the other components you can add with the same install.
-- [Parts and Composition](docs/web-components/parts-and-composition.md) shows how to put a component with several parts together.
-- [State and Events](docs/web-components/state-and-events.md) shows how to read changes and control state from your app.
-- [Styling and Animation](docs/web-components/styling-and-animation.md) covers state attributes, CSS variables, and transitions.
+- [Toggle](docs-web-components-components-toggle.md) covers disabled states, controlled state, and groups of toggles.
+- [Components](docs-web-components-components.md) lists the other components you can add with the same install.
+- [Parts and Composition](docs-web-components-parts-and-composition.md) shows how to put a component with several parts together.
+- [State and Events](docs-web-components-state-and-events.md) shows how to read changes and control state from your app.
+- [Styling and Animation](docs-web-components-styling-and-animation.md) covers state attributes, CSS variables, and transitions.
 
 ## Parts and Composition
 
@@ -296,7 +296,7 @@ import "@ui-sdk/web/popover"
 
 Triggers and Close parts wrap your own `<button>`. These wrappers use `display: contents`, so the button participates in layout directly. Put the `<button>` straight inside, not in a `<ui-button>`: the trigger already gives it everything a button needs.
 
-Parts find their root by looking up the DOM. You can put your own layout elements between them. An external part can name its root with `for="id"`; [Controllers](docs/web-components/controllers.md) shows an example.
+Parts find their root by looking up the DOM. You can put your own layout elements between them. An external part can name its root with `for="id"`; [Controllers](docs-web-components-controllers.md) shows an example.
 
 ### Choose the Element
 
@@ -325,7 +325,7 @@ Parts write the attributes they manage, including roles, IDs, and ARIA state. Ot
 
 ### Respond to State
 
-Use data attributes for styling and DOM events for changes to content. [State and Events](docs/web-components/state-and-events.md) shows how to listen and cancel a change.
+Use data attributes for styling and DOM events for changes to content. [State and Events](docs-web-components-state-and-events.md) shows how to listen and cancel a change.
 
 ## State and Events
 
@@ -454,7 +454,7 @@ toolbar.addEventListener(
 
 Select, Tabs, and Radio Group report `null` when nothing is selected. A multiple Select or Combobox uses an array. Accordion and Toggle Group always use arrays. In attributes, lists are comma-separated, such as `default-value="bold,italic"`.
 
-Add `debug` to a root to log changes while you work. [Controllers](docs/web-components/controllers.md) covers changing state from elsewhere.
+Add `debug` to a root to log changes while you work. [Controllers](docs-web-components-controllers.md) covers changing state from elsewhere.
 
 ### Move an Element
 
@@ -547,7 +547,7 @@ The popup stays shown until its exit transition or animation finishes, then beco
 
 An exit animation you start from script is waited for too, when it starts in the same task that closes the popup, like in an `openchange` listener. One started later, from an observer, isn't.
 
-Popups provide `--anchor-width` and `--available-height` for sizing. Use those and `data-slot` rather than generated IDs. [Popups](docs/web-components/popups.md) covers placement and containers.
+Popups provide `--anchor-width` and `--available-height` for sizing. Use those and `data-slot` rather than generated IDs. [Popups](docs-web-components-popups.md) covers placement and containers.
 
 ### The ui-sdk Layer
 
@@ -638,7 +638,7 @@ const result = await editor.api.open({ payload: "Notes" })
 console.log(result.reason, result.returnValue)
 ```
 
-For confirmations, [Alert Dialog](docs/web-components/components/alert-dialog.md) provides `createConfirm()`, which gives you a function you can await.
+For confirmations, [Alert Dialog](docs-web-components-components-alert-dialog.md) provides `createConfirm()`, which gives you a function you can await.
 
 ## Popups
 
@@ -681,7 +681,7 @@ The popup flips or shifts when there isn't enough room.
 
 Set `dismissible="false"` on the root to stop Escape, outside presses, focus leaving, Back, and sheet swipes from closing it. The trigger, Close part, and controller can still close it.
 
-The `dismissattempt` event reports refused dismissals through `event.detail.reason`. [State and Events](docs/web-components/state-and-events.md) shows how to cancel just one reason.
+The `dismissattempt` event reports refused dismissals through `event.detail.reason`. [State and Events](docs-web-components-state-and-events.md) shows how to cancel just one reason.
 
 Escape reaches the elements inside a popup first. One that handles the key and calls `preventDefault()`, like a search field clearing its text, keeps the popup open. To close it on that Escape anyway, listen for `keydown` on the content in the capture phase, before the element inside hears it, and close the popup there with the root's `api.close()`.
 
@@ -718,7 +718,7 @@ Closed content stays in your markup, hidden. The `openchangecomplete` event fire
 
 `container` takes a selector for the element to render into, looked up in the popup's own tree, so a popup in a shadow root finds it in that shadow root. Inside an iframe, a popup handles focus, Escape, and scroll locking in the iframe's own document. Keep a dialog containing a form outside a surrounding form, or move its content with `container`, to avoid nested forms.
 
-[Styling and Animation](docs/web-components/styling-and-animation.md) covers transitions.
+[Styling and Animation](docs-web-components-styling-and-animation.md) covers transitions.
 
 ### Toasts and Confirms
 
@@ -737,7 +737,7 @@ document
   .addEventListener("click", () => toast.success("Saved"))
 ```
 
-See [Toast](docs/web-components/components/toast.md) and [Alert Dialog](docs/web-components/components/alert-dialog.md) for complete examples.
+See [Toast](docs-web-components-components-toast.md) and [Alert Dialog](docs-web-components-components-alert-dialog.md) for complete examples.
 
 ### Overlays From Other Packages
 
@@ -787,15 +787,15 @@ const plans: ListData = [
 ]
 ```
 
-For object values, set the `itemToValue` and `itemToLabel` properties, and write the type as `ListData<Plan>`. [Select](docs/web-components/components/select.md) has complete examples.
+For object values, set the `itemToValue` and `itemToLabel` properties, and write the type as `ListData<Plan>`. [Select](docs-web-components-components-select.md) has complete examples.
 
-Trigger Menu uses a `triggers` property for its trigger definitions; see [Trigger Menu](docs/web-components/components/trigger-menu.md).
+Trigger Menu uses a `triggers` property for its trigger definitions; see [Trigger Menu](docs-web-components-components-trigger-menu.md).
 
 ### Search and Load Items
 
-The `filter` attribute chooses a matching mode, such as `filter="startsWith"`. Assign a function to the `filter` property for your own matching. [Async Options](docs/web-components/utilities/async-options.md) covers loading from a server.
+The `filter` attribute chooses a matching mode, such as `filter="startsWith"`. Assign a function to the `filter` property for your own matching. [Async Options](docs-web-components-utilities-async-options.md) covers loading from a server.
 
-For a large list, set the `items` property to every option and render only the visible rows. [Select](docs/web-components/components/select.md#virtualized) and [Combobox](docs/web-components/components/combobox.md#virtualized) show how.
+For a large list, set the `items` property to every option and render only the visible rows. [Select](docs-web-components-components-select.md#virtualized) and [Combobox](docs-web-components-components-combobox.md#virtualized) show how.
 
 ### Define a Menu
 
@@ -824,7 +824,7 @@ menu.items = fileMenu
 menu.addEventListener("action", (event) => console.log(event.detail.value))
 ```
 
-A plain string is an action whose value and label are the string. [Menu](docs/web-components/components/menu.md) covers checkbox items and radio groups. Commands use `CommandData` and trigger menus `TriggerMenuData`, the same entries with fields of their own, and trees `TreeItemData[]`.
+A plain string is an action whose value and label are the string. [Menu](docs-web-components-components-menu.md) covers checkbox items and radio groups. Commands use `CommandData` and trigger menus `TriggerMenuData`, the same entries with fields of their own, and trees `TreeItemData[]`.
 
 ### Style Parts from Data
 
@@ -906,7 +906,7 @@ A tree copies its items, indicators, checkboxes, labels and groups. A branch get
 
 `loop` controls whether arrow keys wrap around a list. Components that support `orientation` use it to choose the navigation axis.
 
-A trigger's `shortcut="mod+k"` opens it from elsewhere on the page. Data menus run item shortcuts while closed; a menu item written in HTML only displays its shortcut. [Shortcuts](docs/web-components/utilities/shortcuts.md) covers registering your own.
+A trigger's `shortcut="mod+k"` opens it from elsewhere on the page. Data menus run item shortcuts while closed; a menu item written in HTML only displays its shortcut. [Shortcuts](docs-web-components-utilities-shortcuts.md) covers registering your own.
 
 ## Forms
 
@@ -983,7 +983,7 @@ import "@ui-sdk/web/input"
 </ui-field>
 ```
 
-The control is one of ours, such as `ui-input`, `ui-textarea`, `ui-checkbox` or `ui-select`. [Field](docs/web-components/components/field.md) shows the supported controls.
+The control is one of ours, such as `ui-input`, `ui-textarea`, `ui-checkbox` or `ui-select`. [Field](docs-web-components-components-field.md) shows the supported controls.
 
 ### Handle a Submission
 
@@ -1030,7 +1030,7 @@ form.addEventListener("input", () => {
 
 An empty `<ui-field-error>` shows the browser's own message, so clearing the text brings it back. Without a listener, the native form submits normally.
 
-For a form that must work before component scripts load, see [Server Rendering](docs/web-components/server-rendering.md#before-upgrade).
+For a form that must work before component scripts load, see [Server Rendering](docs-web-components-server-rendering.md#before-upgrade).
 
 ## Server Rendering
 
@@ -1073,7 +1073,7 @@ Run this after the markup exists. `whenDefined` waits for the tag's registration
 
 ### Saved Preferences and Storage
 
-Preferences like a color scheme or an emoji skin tone are saved in the browser, so your server can't render them. [`createPreference`](docs/core/behaviors/create-preference.md) covers the preferences themselves; this is how they fit server-rendered HTML.
+Preferences like a color scheme or an emoji skin tone are saved in the browser, so your server can't render them. [`createPreference`](docs-core-behaviors-create-preference.md) covers the preferences themselves; this is how they fit server-rendered HTML.
 
 #### Show Them Before the Scripts Load
 
@@ -1147,11 +1147,11 @@ To run before the page's content at all, write `preferencesScript([...])` into `
 
 Component modules skip registration when `customElements` is unavailable. Importing one on the server doesn't upgrade markup. Load it again in the browser.
 
-Popups render in place, so your server template doesn't need a portal root. [Popups](docs/web-components/popups.md) covers placement, and [Forms](docs/web-components/forms.md) covers submission.
+Popups render in place, so your server template doesn't need a portal root. [Popups](docs-web-components-popups.md) covers placement, and [Forms](docs-web-components-forms.md) covers submission.
 
 ## Rendering Primitives
 
-This page renders the rating from [Compose Behaviors](docs/core/compose-behaviors.md). Start with that guide's [complete `rating.ts`](docs/core/compose-behaviors.md#complete-primitive): it already handles selection, arrow keys, and focus. Here we'll connect its `root` and `star` slots to custom elements.
+This page renders the rating from [Compose Behaviors](docs-core-compose-behaviors.md). Start with that guide's [complete `rating.ts`](docs-core-compose-behaviors.md#complete-primitive): it already handles selection, arrow keys, and focus. Here we'll connect its `root` and `star` slots to custom elements.
 
 ### Define the Elements
 
@@ -1197,7 +1197,7 @@ Load `rating-web.ts` from your app's module entry, then use the registered tags:
 
 The primitive's schema parses `default-value` as a number and each star's `value` as a string. Put the star's accessible label and styles on its button. The button receives `data-filled` when it contributes to the rating.
 
-[Styling and Animation](docs/web-components/styling-and-animation.md) covers styling those attributes. The native buttons remain in the HTML before the elements upgrade; their rating behavior starts when the module loads.
+[Styling and Animation](docs-web-components-styling-and-animation.md) covers styling those attributes. The native buttons remain in the HTML before the elements upgrade; their rating behavior starts when the module loads.
 
 ### Listen to Changes
 
@@ -1213,15 +1213,15 @@ element.addEventListener("valuechange", (event) => {
 })
 ```
 
-Call `event.preventDefault()` to cancel a change. These events don't bubble, so listen on the root itself. [State and Events](docs/web-components/state-and-events.md) explains the details and controlled values.
+Call `event.preventDefault()` to cancel a change. These events don't bubble, so listen on the root itself. [State and Events](docs-web-components-state-and-events.md) explains the details and controlled values.
 
 ### Add Logic to a Part
 
-[Custom Parts](docs/web-components/custom-parts.md) builds on these same elements: choose a part's binding target, and expose API methods or live properties.
+[Custom Parts](docs-web-components-custom-parts.md) builds on these same elements: choose a part's binding target, and expose API methods or live properties.
 
 ## Custom Parts
 
-Start with the rating elements from [Rendering Primitives](docs/web-components/rendering.md). Add configuration to `createParts` when you need a different target or a public API.
+Start with the rating elements from [Rendering Primitives](docs-web-components-rendering.md). Add configuration to `createParts` when you need a different target or a public API.
 
 ### Choose the Target
 
@@ -1339,62 +1339,62 @@ A custom root can contain `ui-popover` or `ui-dialog`. Keep its `open` property 
 
 Each page has the component's composition, examples, styling hooks and every prop.
 
-- [Accordion](docs/web-components/components/accordion.md): Show and hide sections of content from their headings.
-- [Alert Dialog](docs/web-components/components/alert-dialog.md): Ask someone to confirm an action before you continue.
-- [Autocomplete](docs/web-components/components/autocomplete.md): Suggest text while someone types, without limiting what they can enter.
-- [Avatar](docs/web-components/components/avatar.md): Show an image with a fallback while it loads or if it fails.
-- [Button](docs/web-components/components/button.md): Run an action, show that it's working, and keep it reachable when disabled.
-- [Calendar](docs/web-components/components/calendar.md): Choose one date, several dates, or a range from a month grid.
-- [Carousel](docs/web-components/components/carousel.md): Page through slides with native scrolling, keyboard controls, and optional rotation.
-- [Checkbox](docs/web-components/components/checkbox.md): Choose one or more options, individually or as a group.
-- [Collapsible](docs/web-components/components/collapsible.md): Show and hide a panel, preserve its contents, and animate its height.
-- [Color Picker](docs/web-components/components/color-picker.md): Choose a color by dragging across an area and along sliders, typing any CSS color, or picking a preset.
-- [Combobox](docs/web-components/components/combobox.md): Search a list of options and choose one or several values.
-- [Command](docs/web-components/components/command.md): Search commands, run actions, and open pages of more choices.
-- [Date Input](docs/web-components/components/date-input.md): Type a date one part at a time, in the order your user's language writes it.
-- [Date Picker](docs/web-components/components/date-picker.md): Type a date or choose one from a calendar, with support for ranges and forms.
-- [Dialog](docs/web-components/components/dialog.md): Open a focused task over the page.
-- [Drawer](docs/web-components/components/drawer.md): A sheet you can open, drag, and resize from an edge of the screen.
-- [Field](docs/web-components/components/field.md): Connect a form control to its label, description, and validation errors.
-- [File Input](docs/web-components/components/file-input.md): Choose, drop, or paste files, validate them, and submit them with a form.
-- [Hover Card](docs/web-components/components/hover-card.md): Preview a link on hover or keyboard focus while keeping its normal navigation.
-- [Image Cropper](docs/web-components/components/image-cropper.md): Choose the part of an image to keep by moving and resizing a selection, or by panning and zooming the image under it.
-- [Input](docs/web-components/components/input.md): Enter text, add a clear button, and connect the value to your form or state.
-- [Label](docs/web-components/components/label.md): Name any control with a label, and let a press on the label reach it.
-- [Listbox](docs/web-components/components/listbox.md): Choose one or several options from an always-visible list.
-- [Menu](docs/web-components/components/menu.md): Choose actions and settings from a button or a context menu.
-- [Menubar](docs/web-components/components/menubar.md): Move between an application’s menus with one tab stop.
-- [Meter](docs/web-components/components/meter.md): Show a measurement within a known range, such as storage used or an account quota.
-- [Navigation Menu](docs/web-components/components/navigation-menu.md): Groups site links into panels that open from a row of triggers.
-- [Number Input](docs/web-components/components/number-input.md): Enter numbers, step through values, and format them for a locale.
-- [OTP Input](docs/web-components/components/otp-input.md): Enter a one-time code with support for pasting, autofill, and native form validation.
-- [Pagination](docs/web-components/components/pagination.md): Navigate pages with buttons, links, or your router.
-- [Password Input](docs/web-components/components/password-input.md): Enter a password, show or hide it, and use it in a native form.
-- [Popover](docs/web-components/components/popover.md): Edit or explore something beside its trigger.
-- [Preferences](docs/web-components/components/preferences.md): Apply user preferences to data attributes so your styles can follow them.
-- [Progress](docs/web-components/components/progress.md): Show a task’s progress, or an indeterminate state while its progress is unknown.
-- [Radio](docs/web-components/components/radio.md): Choose one option, move the selection with arrow keys, and submit it with a form.
-- [Rating](docs/web-components/components/rating.md): Pick a score from a row of stars, whole or half, with a preview as the pointer moves over them.
-- [Resizable](docs/web-components/components/resizable.md): Resize, collapse, and save panel layouts with pointer and keyboard controls.
-- [Scroll Area](docs/web-components/components/scroll-area.md): Add styled scrollbars, edge indicators, and follow-to-end behavior to native scrolling.
-- [Segmented Control](docs/web-components/components/segmented-control.md): Pick one of a few options from a row of buttons, with an indicator that slides to the choice.
-- [Select](docs/web-components/components/select.md): Choose one value or several from a popup list.
-- [Separator](docs/web-components/components/separator.md): Divide groups of content with a horizontal or vertical line.
-- [Slider](docs/web-components/components/slider.md): Adjust a number or a range with draggable thumbs and keyboard controls.
-- [Stepper](docs/web-components/components/stepper.md): Lead people through a task in steps, like a checkout or an onboarding, with each step a button and the arrow keys between them.
-- [Switch](docs/web-components/components/switch.md): Turn a setting on or off.
-- [Tabs](docs/web-components/components/tabs.md): Switch between related panels with one tab selected at a time.
-- [Textarea](docs/web-components/components/textarea.md): Enter multiple lines of text, grow the field as you type, and connect it to a form.
-- [Time Input](docs/web-components/components/time-input.md): Type a time one part at a time, on the clock your user's language uses.
-- [Timeline](docs/web-components/components/timeline.md): Show dated events in order, like an activity feed, a changelog or an order's progress, with arrow keys between them.
-- [Toast](docs/web-components/components/toast.md): Show notifications with actions, timed dismissal, and screen reader announcements.
-- [Toggle](docs/web-components/components/toggle.md): Keep a button pressed, or group toggles with a shared value and arrow-key navigation.
-- [Token Input](docs/web-components/components/token-input.md): Mix editable text with tokens for files, people, tags, and other references.
-- [Toolbar](docs/web-components/components/toolbar.md): Give buttons, toggles, menus and fields one tab stop with arrow-key navigation.
-- [Tooltip](docs/web-components/components/tooltip.md): Name a control or add a short hint on hover and keyboard focus.
-- [Tree](docs/web-components/components/tree.md): Browse a hierarchy of files, pages, or choices with expandable branches.
-- [Trigger Menu](docs/web-components/components/trigger-menu.md): "Opens suggestions at the caret when you type a trigger such as @, /, or #."
-- [Waterfall](docs/web-components/components/waterfall.md): Show a trace or a page's requests as bars on a shared time axis, with spans that expand to show what they started.
+- [Accordion](docs-web-components-components-accordion.md): Show and hide sections of content from their headings.
+- [Alert Dialog](docs-web-components-components-alert-dialog.md): Ask someone to confirm an action before you continue.
+- [Autocomplete](docs-web-components-components-autocomplete.md): Suggest text while someone types, without limiting what they can enter.
+- [Avatar](docs-web-components-components-avatar.md): Show an image with a fallback while it loads or if it fails.
+- [Button](docs-web-components-components-button.md): Run an action, show that it's working, and keep it reachable when disabled.
+- [Calendar](docs-web-components-components-calendar.md): Choose one date, several dates, or a range from a month grid.
+- [Carousel](docs-web-components-components-carousel.md): Page through slides with native scrolling, keyboard controls, and optional rotation.
+- [Checkbox](docs-web-components-components-checkbox.md): Choose one or more options, individually or as a group.
+- [Collapsible](docs-web-components-components-collapsible.md): Show and hide a panel, preserve its contents, and animate its height.
+- [Color Picker](docs-web-components-components-color-picker.md): Choose a color by dragging across an area and along sliders, typing any CSS color, or picking a preset.
+- [Combobox](docs-web-components-components-combobox.md): Search a list of options and choose one or several values.
+- [Command](docs-web-components-components-command.md): Search commands, run actions, and open pages of more choices.
+- [Date Input](docs-web-components-components-date-input.md): Type a date one part at a time, in the order your user's language writes it.
+- [Date Picker](docs-web-components-components-date-picker.md): Type a date or choose one from a calendar, with support for ranges and forms.
+- [Dialog](docs-web-components-components-dialog.md): Open a focused task over the page.
+- [Drawer](docs-web-components-components-drawer.md): A sheet you can open, drag, and resize from an edge of the screen.
+- [Field](docs-web-components-components-field.md): Connect a form control to its label, description, and validation errors.
+- [File Input](docs-web-components-components-file-input.md): Choose, drop, or paste files, validate them, and submit them with a form.
+- [Hover Card](docs-web-components-components-hover-card.md): Preview a link on hover or keyboard focus while keeping its normal navigation.
+- [Image Cropper](docs-web-components-components-image-cropper.md): Choose the part of an image to keep by moving and resizing a selection, or by panning and zooming the image under it.
+- [Input](docs-web-components-components-input.md): Enter text, add a clear button, and connect the value to your form or state.
+- [Label](docs-web-components-components-label.md): Name any control with a label, and let a press on the label reach it.
+- [Listbox](docs-web-components-components-listbox.md): Choose one or several options from an always-visible list.
+- [Menu](docs-web-components-components-menu.md): Choose actions and settings from a button or a context menu.
+- [Menubar](docs-web-components-components-menubar.md): Move between an application’s menus with one tab stop.
+- [Meter](docs-web-components-components-meter.md): Show a measurement within a known range, such as storage used or an account quota.
+- [Navigation Menu](docs-web-components-components-navigation-menu.md): Groups site links into panels that open from a row of triggers.
+- [Number Input](docs-web-components-components-number-input.md): Enter numbers, step through values, and format them for a locale.
+- [OTP Input](docs-web-components-components-otp-input.md): Enter a one-time code with support for pasting, autofill, and native form validation.
+- [Pagination](docs-web-components-components-pagination.md): Navigate pages with buttons, links, or your router.
+- [Password Input](docs-web-components-components-password-input.md): Enter a password, show or hide it, and use it in a native form.
+- [Popover](docs-web-components-components-popover.md): Edit or explore something beside its trigger.
+- [Preferences](docs-web-components-components-preferences.md): Apply user preferences to data attributes so your styles can follow them.
+- [Progress](docs-web-components-components-progress.md): Show a task’s progress, or an indeterminate state while its progress is unknown.
+- [Radio](docs-web-components-components-radio.md): Choose one option, move the selection with arrow keys, and submit it with a form.
+- [Rating](docs-web-components-components-rating.md): Pick a score from a row of stars, whole or half, with a preview as the pointer moves over them.
+- [Resizable](docs-web-components-components-resizable.md): Resize, collapse, and save panel layouts with pointer and keyboard controls.
+- [Scroll Area](docs-web-components-components-scroll-area.md): Add styled scrollbars, edge indicators, and follow-to-end behavior to native scrolling.
+- [Segmented Control](docs-web-components-components-segmented-control.md): Pick one of a few options from a row of buttons, with an indicator that slides to the choice.
+- [Select](docs-web-components-components-select.md): Choose one value or several from a popup list.
+- [Separator](docs-web-components-components-separator.md): Divide groups of content with a horizontal or vertical line.
+- [Slider](docs-web-components-components-slider.md): Adjust a number or a range with draggable thumbs and keyboard controls.
+- [Stepper](docs-web-components-components-stepper.md): Lead people through a task in steps, like a checkout or an onboarding, with each step a button and the arrow keys between them.
+- [Switch](docs-web-components-components-switch.md): Turn a setting on or off.
+- [Tabs](docs-web-components-components-tabs.md): Switch between related panels with one tab selected at a time.
+- [Textarea](docs-web-components-components-textarea.md): Enter multiple lines of text, grow the field as you type, and connect it to a form.
+- [Time Input](docs-web-components-components-time-input.md): Type a time one part at a time, on the clock your user's language uses.
+- [Timeline](docs-web-components-components-timeline.md): Show dated events in order, like an activity feed, a changelog or an order's progress, with arrow keys between them.
+- [Toast](docs-web-components-components-toast.md): Show notifications with actions, timed dismissal, and screen reader announcements.
+- [Toggle](docs-web-components-components-toggle.md): Keep a button pressed, or group toggles with a shared value and arrow-key navigation.
+- [Token Input](docs-web-components-components-token-input.md): Mix editable text with tokens for files, people, tags, and other references.
+- [Toolbar](docs-web-components-components-toolbar.md): Give buttons, toggles, menus and fields one tab stop with arrow-key navigation.
+- [Tooltip](docs-web-components-components-tooltip.md): Name a control or add a short hint on hover and keyboard focus.
+- [Tree](docs-web-components-components-tree.md): Browse a hierarchy of files, pages, or choices with expandable branches.
+- [Trigger Menu](docs-web-components-components-trigger-menu.md): "Opens suggestions at the caret when you type a trigger such as @, /, or #."
+- [Waterfall](docs-web-components-components-waterfall.md): Show a trace or a page's requests as bars on a shared time axis, with spans that expand to show what they started.
 
 ## Utilities
 
@@ -1465,7 +1465,7 @@ Keep `disconnect` and call it when removing this view. It removes listeners, uns
 
 Pass `signal` to `fetch` so a newer search can cancel the request. `filter="false"` leaves matching and result order to the server. Set `items` and `status` as properties, as shown above.
 
-Use the component's status and empty parts to show loading, error, and empty messages, as in the demo. The same pattern works with [Select](docs/web-components/components/select.md#async-search), [Autocomplete](docs/web-components/components/autocomplete.md#async-suggestions), and [Command](docs/web-components/components/command.md#async-results).
+Use the component's status and empty parts to show loading, error, and empty messages, as in the demo. The same pattern works with [Select](docs-web-components-components-select.md#async-search), [Autocomplete](docs-web-components-components-autocomplete.md#async-suggestions), and [Command](docs-web-components-components-command.md#async-results).
 
 #### Choose When to Load
 

@@ -20,7 +20,7 @@ These address the most common causes of broken extensions. Violating any produce
    (just remove the "icons" and "default_icon" fields — Chrome uses a default icon)
 ```
 
-**If you include icon references, you MUST create the actual image files.** Generate them with a script (see `references/chrome-extensions/extensions/icons.md`) or leave them out. Never reference non-existent files.
+**If you include icon references, you MUST create the actual image files.** Generate them with a script (see `references/chrome-extensions/extensions-icons.md`) or leave them out. Never reference non-existent files.
 
 #### 2. Side panel: you MUST provide a way to open it
 
@@ -34,7 +34,7 @@ chrome.action.onClicked.addListener(async (tab) => {
 });
 ```
 
-If the extension has both a popup AND side panel, add a button in the popup that calls `chrome.sidePanel.open()`. Alternatively, use `chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true })` — but the property is `openPanelOnActionClick`, NOT `openPanelOnActionIconClick`; the "Icon" variant causes a synchronous TypeError that silently aborts the service worker. Do NOT also define `default_popup` when using `setPanelBehavior`. See `references/chrome-extensions/extensions/side-panel.md`.
+If the extension has both a popup AND side panel, add a button in the popup that calls `chrome.sidePanel.open()`. Alternatively, use `chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true })` — but the property is `openPanelOnActionClick`, NOT `openPanelOnActionIconClick`; the "Icon" variant causes a synchronous TypeError that silently aborts the service worker. Do NOT also define `default_popup` when using `setPanelBehavior`. See `references/chrome-extensions/extensions-side-panel.md`.
 
 #### 3. Code execution: sandboxed iframes ONLY
 
@@ -60,12 +60,12 @@ iframe.src = URL.createObjectURL(new Blob([doc], { type: 'text/html' }));
 iframe.srcdoc = `<style>${css}</style>${html}<script>${js}<\/script>`;
 ```
 
-See `references/chrome-extensions/extensions/csp-sandbox.md` for full details.
+See `references/chrome-extensions/extensions-csp-sandbox.md` for full details.
 
 #### 4. `tab.url` requires the `tabs` permission
 
 Without it, `tab.url` silently returns `undefined` — no error thrown. See
-`references/chrome-extensions/extensions/permissions.md`.
+`references/chrome-extensions/extensions-permissions.md`.
 
 #### 5. Always use async/await — never `.then()` chains
 
