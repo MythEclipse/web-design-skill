@@ -169,6 +169,17 @@ ratio(getComputedStyle(document.querySelector('.prose p')).color, bg)   // 9.22 
 # verdict ∈ SHIP / SHIP WITH FIXES / DO NOT SHIP; use INCONCLUSIVE if no visual baseline
 ```
 
+## Static Harness QA for Built SPA / Inertia Bundles
+
+When the real backend has side effects (external APIs, queues, DB writes) or is unavailable, drive the **built** bundle from a local read-only harness to verify real rendering, layout, and interactions.
+
+1. Build first (`npm run build`), then read `public/build/manifest.json` for the entry JS/CSS paths.
+2. Make a temp docroot with symlinks to the app's `public/` contents. Expose **both** `/assets/...` and `/build/assets/...` when the bundler emits relative chunk URLs against `/build/assets` — missing either produces silent 404s for lazy chunks/fonts and the app never mounts.
+3. Generate one HTML file per route with `<div id="app"></div>` and `<script data-page="app" type="application/json">{component, props, url, version}</script>`, loading the built CSS and entry JS. Mirror the exact `props` shape the server sends; mismatch is the most common cause of a blank page.
+4. Serve generated HTML for pretty URLs and `X-Inertia: true` GETs as JSON page objects; stub `/api/*` endpoints and handle the locale POST redirect. **Embed the actual request URL** in `data-page`, otherwise Inertia's `history.replaceState` strips query params and deep-link filter tests fail for a harness reason, not an app bug.
+5. Poll until `#app h1` (or a route-specific element) exists before asserting: dynamic page-chunk imports resolve asynchronously, so `wait_for_load()` alone is too early. After `.click()` or dispatching input/change events, yield one tick before reading DOM — React commits state asynchronously.
+6. Assert on measurements, not screenshots alone: `document.documentElement.scrollWidth <= clientWidth` at 390 and 1440 px, count of `main` elements, `role="status"`/`role="alert"` without `aria-live`, `aria-pressed` toggles, and `location.search` after filter submits.
+
 ## Local Server Lifecycle & Playwright Recon
 
 For testing local web applications of any stack with native Python Playwright scripts, use the bundled helper `scripts/browser-qa/with_server.py` (always run `--help` first instead of reading the script source).

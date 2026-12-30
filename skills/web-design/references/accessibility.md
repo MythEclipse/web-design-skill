@@ -32,6 +32,12 @@ python3 scripts/accessibility/contrast_checker.py --batch /path/to/styles.css
 
 Exit codes for `a11y_scanner.py`: `0` = pass, `1` = critical/serious found, `2` = moderate/minor only.
 
+### Verify scanner findings before editing
+
+- **Static scanners report per-file, not per-page.** Landmark and skip-link rules fire on each component file even when a shared shell supplies the single `<main>`, `<nav>`, and skip link for the assembled page. Filter those out by inspecting the rendered DOM or the layout component before touching markup.
+- **`--batch` cannot resolve CSS custom properties.** A stylesheet using `var(--ink)` / `var(--surface)` yields "No color/background-color pairs found", which does not mean contrast is clean. Resolve the concrete tokens for each theme (dark and light) and pass the actual hex pairs to `contrast_checker.py` one by one; opacity on a child selector (`opacity: 0.8`) reduces effective contrast even when the token pair passes.
+- **Check dynamically composed class names before deleting "dead" CSS.** Before pruning unused selectors, expand template literals like `status-${tone}` against the values produced at runtime; otherwise removing `.status-warn` or `.badge-error` breaks live states. Keep `@property` registrations whose custom properties are still written by JS.
+
 ---
 
 ## Three-Phase Audit Workflow
