@@ -1,6 +1,6 @@
 # web-design-skill
 
-A lean, universal [Agent Skill](https://agentskills.io) (**v6.1.0**, ~2.6 MB) for designing, building, reviewing, and rebuilding original, high-craft web UIs.
+A lean, universal [Agent Skill](https://agentskills.io) (**v6.2.0**, ~2.6 MB) for designing, building, reviewing, and rebuilding original, high-craft web UIs.
 
 Works out of the box in **Claude Code, Codex, Antigravity, Cursor, Hermes**, and any tool supporting the `agentskills.io` format — zero platform-specific wrappers, zero compiled binaries, zero bloated media dumps.
 

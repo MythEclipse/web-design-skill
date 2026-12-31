@@ -1,33 +1,36 @@
 ---
 name: motion-and-interaction
-description: "UI animation decision framework, easing/duration tokens, CSS scroll-driven recipes, and jank fixes."
+description: "GSAP 3.13+ choreography (ScrollTrigger, SplitText, Flip, Lenis), surface-mode posture, CSS scroll-driven recipes, and jank fixes."
 ---
 
 # Motion & Interaction Craft
 
-Great motion is invisible when repeated and memorable when rare. Default to **zero unnecessary animation** and **native CSS before JS libraries**.
+Match motion ambition to the **surface mode**. High-frequency UI controls should feel instant; **Persuade** and **Experience** sites deserve rich, choreographed motion (**GSAP 3.13+ + Lenis**) rather than flat, lifeless static pages.
+
+| Surface Mode | Motion Posture | Recommended Engine |
+|---|---|---|
+| **Persuade** (landing, launch, brand flagship) | Rich, choreographed multi-scene narrative: masked hero arrival, scroll-pinned reveals, fluid layout morphs | **GSAP 3.13+ (`ScrollTrigger`, `SplitText`, `Flip`) + Lenis** (or CSS scroll-driven for zero-JS static HTML) |
+| **Experience** (portfolio, showcase, interactive world) | Signature kinetic worlds, SVG draw/morph, pointer physics, gesture slides, drag/throw inertia | **GSAP 3.13+ (all plugins free) + Lenis** (+ Three.js/Canvas where warranted) |
+| **Operate** (dashboards, consoles, tools) | Keyboard & 100+/day actions stay instant; deliberate entrance staggers, `Flip` layout morphs, and count-ups on change | CSS transitions + **`useGSAP` / `Flip`** for stateful choreography |
+| **Read** (docs, articles, specs) | Quiet precision: crisp `125–200ms` transitions, optional reading-progress indicator | Native CSS transitions / `animation-timeline` |
 
 ---
 
-## 1. The UI Animation Decision Framework
+## 1. The UI Animation Decision Framework (Controls & Frequent UI)
 
-Answer these four questions before writing any animation code:
+This frequency gate governs **repeated interactive UI controls** — *not* expressive scroll choreography or brand moments on Persuade/Experience sites.
 
-### A. Should this animate at all? (Frequency Gate)
+### A. Frequency Gate
 | Frequency | Decision |
 |---|---|
 | **100+ times/day** (keyboard shortcuts, command palette toggle) | **Never animate.** |
 | **Tens of times/day** (hover rows, list navigation, tab switches) | Minimal or none. |
 | **Occasional** (modals, drawers, toasts, popovers) | Standard purposeful animation. |
-| **Rare / first-time** (onboarding, celebrations, hero signature) | Can add deliberate delight. |
+| **Rare / first-time** (onboarding, celebrations, hero signature) | Deliberate delight & rich choreography. |
 
-### B. What is the purpose?
-Valid purposes: **spatial consistency** (toast enters/exits same edge), **state indication** (morphing button), **feedback** (press scale confirming tap), **explanation** (showing how a feature works), or **preventing jarring cuts**. "It looks cool" is not enough on frequent UI.
-
-### C. Which easing curve?
-- **Entering / exiting UI:** strong `ease-out` (fast start = instant feedback). **Never use `ease-in` on UI enter** — it delays the initial movement when the user is watching most closely.
+### B. Easing & Duration Tokens
+- **Entering / exiting UI:** strong `ease-out` (fast start = instant feedback). **Never use `ease-in` on UI enter.**
 - **Moving / morphing on screen:** `ease-in-out`.
-- **Hover / color change:** `ease`.
 - **Scroll-scrubbed / marquee / progress:** `linear`.
 
 ```css
@@ -38,7 +41,6 @@ Valid purposes: **spatial consistency** (toast enters/exits same edge), **state 
 }
 ```
 
-### D. How fast?
 | Element | Duration |
 |---|---|
 | Button `:active` press | `100–160ms` |
@@ -46,7 +48,7 @@ Valid purposes: **spatial consistency** (toast enters/exits same edge), **state 
 | Dropdown, menu | `200–250ms` |
 | Modal, drawer, sheet | `300–450ms` |
 
-### Craft details
+### C. Craft details
 - **Transitions over keyframes** for reversible states (hover, toggle, popover) so rapid re-triggers stay interruptible.
 - **Never `scale(0)`.** Start entrances from `scale(0.95)` + `opacity: 0`.
 - **Press feedback:** `:active { transform: scale(0.97); }`.
@@ -57,9 +59,122 @@ Valid purposes: **spatial consistency** (toast enters/exits same edge), **state 
 
 ---
 
-## 2. Native CSS Scroll-Driven Animations
+## 2. Complex Choreography with GSAP (3.13+ — All Plugins Free)
 
-Wrap every scroll-linked scene in this progressive-enhancement gate so older browsers and `prefers-reduced-motion: reduce` users see the complete static layout:
+Since GSAP 3.13, **every plugin is 100% free** (including commercial use) from the public `gsap` npm package — no Club GSAP auth token or private registry needed.
+
+```bash
+npm install gsap @gsap/react lenis
+```
+
+### A. React / Next.js Setup (`useGSAP` + `gsap.matchMedia()`)
+Always run GSAP on the client inside `useGSAP` with a `scope` ref so selectors stay isolated and every tween/`ScrollTrigger` reverts cleanly on unmount. Gate animations with `gsap.matchMedia()`.
+
+```tsx
+"use client";
+import { useRef } from "react";
+import gsap from "gsap";
+import { useGSAP } from "@gsap/react";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { SplitText } from "gsap/SplitText";
+import { Flip } from "gsap/Flip";
+
+gsap.registerPlugin(useGSAP, ScrollTrigger, SplitText, Flip);
+
+export function HeroStage() {
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        // Choreographed scenes go here; automatically reverted on cleanup/resize.
+        const split = SplitText.create(".hero-title", { type: "lines", mask: "lines" });
+        const tl = gsap.timeline({ defaults: { ease: "power4.out" } });
+        tl.from(split.lines, { yPercent: 110, duration: 0.9, stagger: 0.08 })
+          .from(".hero-media", { clipPath: "inset(100% 0% 0% 0%)", scale: 1.08, duration: 1.1 }, "-=0.55")
+          .from(".hero-meta > *", { y: 18, opacity: 0, duration: 0.6, stagger: 0.06, clearProps: "transform,opacity" }, "-=0.65");
+      });
+    },
+    { scope: containerRef }
+  );
+
+  return <section ref={containerRef}>{/* ... */}</section>;
+}
+```
+Use `contextSafe` (returned as the second argument of `useGSAP`) when wiring click/pointer handlers that create tweens after mount.
+
+### B. Lenis Smooth Wheel + ScrollTrigger Sync
+Keep scroll position, pins, and scrub progress frame-accurate:
+
+```ts
+import Lenis from "lenis";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+const lenis = new Lenis({ smoothWheel: true });
+lenis.on("scroll", ScrollTrigger.update);
+gsap.ticker.add((time) => lenis.raf(time * 1000));
+gsap.ticker.lagSmoothing(0);
+```
+
+### C. Six Complex Choreography Patterns
+
+1. **Master Intro Timeline (above):** overlap beats with position offsets (`"-=0.55"`, `"<"`) so headlines, masked media, and metadata arrive as one cohesive movement instead of sequential lag.
+2. **Pinned Multi-Scene ScrollTrigger / Horizontal Rail:**
+   ```ts
+   const track = container.querySelector<HTMLElement>(".track")!;
+   const getDist = () => Math.max(0, track.scrollWidth - window.innerWidth + 64);
+
+   gsap.to(track, {
+     x: () => -getDist(),
+     ease: "none",
+     scrollTrigger: {
+       trigger: ".pin-stage",
+       pin: true,
+       scrub: 1,
+       end: () => `+=${getDist()}`,
+       invalidateOnRefresh: true,
+       onUpdate: (self) => {
+         progressBar.style.transform = `scaleX(${self.progress})`;
+         counterEl.textContent = String(Math.round(self.progress * (count - 1)) + 1).padStart(2, "0");
+       },
+     },
+   });
+   ```
+   *Base CSS fallback:* render `.track` as a plain responsive CSS grid; switch to `display: flex; width: max-content;` only inside `@media (min-width: 1024px) and (prefers-reduced-motion: no-preference)`.
+3. **Seamless Layout Morphing (`Flip`):**
+   ```ts
+   const state = Flip.getState(".grid-item");
+   applyFilterOrLayoutChange();
+   Flip.from(state, { duration: 0.6, ease: "power3.inOut", absolute: true, stagger: 0.03 });
+   ```
+4. **60fps Magnetic / Pointer Physics (`gsap.quickTo`):** allocate zero tweens per mousemove.
+   ```ts
+   const xTo = gsap.quickTo(btn, "x", { duration: 0.35, ease: "power3.out" });
+   const yTo = gsap.quickTo(btn, "y", { duration: 0.35, ease: "power3.out" });
+   btn.addEventListener("pointermove", (e) => {
+     const r = btn.getBoundingClientRect();
+     xTo((e.clientX - (r.left + r.width / 2)) * 0.25);
+     yTo((e.clientY - (r.top + r.height / 2)) * 0.25);
+   });
+   btn.addEventListener("pointerleave", () => { xTo(0); yTo(0); });
+   ```
+   *(Enable only inside `matchMedia('(hover: hover) and (pointer: fine)')`.)*
+5. **SVG Path Drawing, Morphing & Gesture Slides:** register `DrawSVGPlugin`, `MorphSVGPlugin`, or `Observer` from `gsap/*` for line-draw schematics, organic icon/shape morphs, and full-viewport wheel/swipe chapter transitions.
+6. **Tactile Drag & Throw (`Draggable` + `InertiaPlugin`):** for interactive decks, scrubbers, knobs, and spatial canvases (`Draggable.create(el, { type: "x,y", bounds, inertia: true })`).
+
+### D. GSAP Safety Rules
+- **Kill or complete intro timelines that write `textContent` before live-data updates run** — otherwise an in-flight intro tween overwrites newer realtime props.
+- Gate every GSAP block on `prefers-reduced-motion: no-preference` via `gsap.matchMedia()`.
+- Call `clearProps: "transform,filter"` after one-shot animations so elements are not locked by inline transforms.
+- **Never mix GSAP `ScrollTrigger` and CSS `animation-timeline` on the same element** — pick one owner per element.
+
+---
+
+## 3. Native CSS Scroll-Driven Animations (Zero-JS Alternative)
+
+Use native CSS scroll-driven scenes for zero-dependency static HTML pages or simple single-axis effects. Wrap every scene in this gate so older browsers and `prefers-reduced-motion: reduce` users see the complete static layout:
 
 ```css
 @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
@@ -71,9 +186,9 @@ Wrap every scroll-linked scene in this progressive-enhancement gate so older bro
 
 *Baseline note:* Chrome/Edge 138+, Safari 26.2+, Firefox 159+ support both scroll-driven animations and `sibling-index()`.
 
-### Key recipes (pick **one** idea per page)
+### Key recipes (vary by chapter)
 
-1. **Reveal on arrival (sparingly — hero lines + 1–2 moments, not every block):**
+1. **Reveal on arrival (sparingly — key moments, not every block):**
    ```css
    [data-rise] { animation: rise 0.9s var(--ease-out) both paused; }
    [data-rise].is-in { animation-play-state: running; }
@@ -92,7 +207,6 @@ Wrap every scroll-linked scene in this progressive-enhancement gate so older bro
    @keyframes brighten-scale  { from { scale: 1.08; } to { scale: 1; } }
    ```
 4. **Pinned horizontal track:** tall section (`height: calc(100svh + var(--travel))`) with `position: sticky; top: 0; height: 100svh` viewport and a `width: max-content` track translating `0 → calc(100vw - 100%)` over `contain 0% contain var(--travel)`. Measure `--travel = Math.max(0, track.scrollWidth - innerWidth)` once on resize and `document.fonts.ready`.
-   - *GSAP React variant:* gate **both** JS (`gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', ...)`) and CSS (`@media (min-width: 1024px) and (prefers-reduced-motion: no-preference)`). Keep base CSS as a plain static grid so reduced-motion renders all cards with zero JS.
 5. **Stacked shrinking cards:** `position: sticky; top: 12vh;` with `animation-timeline: view(); animation-range: entry 0% exit 100%;` scaling `1 → 0.9` and dimming slightly.
 6. **Pile → deal:** items start rotated/offset around a pivot with `--i` / `--n` and settle to `rotate: 0; scale: 1; translate: 0 0`.
 7. **Sticky photo clip-path wipe:** sticky frame beside a list of rows; each row owns a named view timeline wiping `clip-path: inset(100% 0 0 0) → inset(0)`.
@@ -100,22 +214,17 @@ Wrap every scroll-linked scene in this progressive-enhancement gate so older bro
 9. **Wordmark split / scale:** giant wordmark shrinks or letters part as you leave the first screen.
 10. **Dashed SVG marker draw:** `pathLength="1"`, `stroke-dasharray: 1`, animate `stroke-dashoffset: 1 → 0`.
 
-### GSAP Safety Rules
-- **Kill or complete intro timelines that write `textContent` before live-data updates run** — otherwise an in-flight intro tween overwrites newer realtime props.
-- Gate every GSAP block on `prefers-reduced-motion` and use `useGSAP({ scope: containerRef })` cleanup in React.
-- Call `clearProps: "transform,filter"` after one-shot animations so elements are not locked by inline transforms.
-
 ---
 
-## 3. Rendering Performance & Jank Remediation
+## 4. Rendering Performance & Jank Remediation
 
 Rendering steps: **composite** (`transform`, `opacity`) < **paint** (`color`, borders, gradients, masks, filters) < **layout** (`width`, `height`, `top`, `left`, `margin`, `padding`, grid/flex).
 
 | Priority | Rule |
 |---|---|
 | **Critical** | Never interleave layout reads (`getBoundingClientRect`, `offsetHeight`) and writes in the same frame. Batch reads before writes (FLIP). |
-| **Critical** | Never animate layout properties continuously on large surfaces or drive animation from synchronous `scroll` events. Use `animation-timeline` or `IntersectionObserver`. |
-| **Critical** | Never mix competing animation engines (e.g., CSS scroll-driven + GSAP ScrollTrigger) on the same element. |
+| **Critical** | Never animate layout properties continuously on large surfaces or drive animation from synchronous `scroll` events. Use GSAP `ScrollTrigger`, `animation-timeline`, or `IntersectionObserver`. |
+| **Critical** | Never mix competing animation engines (e.g., CSS scroll-driven + GSAP `ScrollTrigger`) on the same element. |
 | **High** | Default to individual `translate`, `scale`, `rotate`, and `opacity`. Pause infinite loops off-screen with `IntersectionObserver`. |
 | **Medium** | Apply `will-change` temporarily and surgically — never on dozens of elements or large surfaces. |
 | **Medium** | Keep `blur()` animations small (`<= 8px`), short, and one-time. Never animate large `backdrop-filter` surfaces. |

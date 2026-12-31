@@ -3,7 +3,7 @@ name: web-design
 description: Design, build, review, and rebuild high-craft, original web UIs — covering visual direction, anti-slop composition, DESIGN.md tokens, light/dark theming, purposeful motion, WCAG 2.2 accessibility, full-app UI rebuilds, and browser QA.
 license: MIT
 metadata:
-  version: "6.1.0"
+  version: "6.2.0"
   author: asepharyana
 ---
 
@@ -26,7 +26,7 @@ A lean, universal, contradiction-free skill for designing, building, reviewing, 
 1. **Write the six decisions** before coding: business + first action, typefaces by role, 3–5 colors with jobs, one motion idea, section order + counts, and missing owner facts (`references/design-process.md`).
 2. **Study 2–3 different examples, then close them:** inspect `references/patterns.md`, `references/examples.md` (106 8B studies), or `references/reference-design-systems.md` (54 token studies). Borrow *different* mechanisms from each; never clone one verbatim.
 3. **Build static first** with semantic CSS tokens, responsive mobile + desktop layout, and real hierarchy (`references/seo-and-architecture.md`, `references/design-tokens.md`).
-4. **Add one purposeful motion idea** with native CSS scroll-driven animations or lightweight transitions, gated on `prefers-reduced-motion` (`references/motion-and-interaction.md`).
+4. **Choreograph motion matched to surface mode:** use **GSAP 3.13+ (`ScrollTrigger`, `SplitText`, `Flip`, `Observer`) + Lenis** for rich multi-scene choreography on Persuade/Experience sites (or native CSS scroll-driven for zero-JS static HTML), always gated on `prefers-reduced-motion` (`references/motion-and-interaction.md`).
 5. **Write copy from real facts** — active voice, specific CTAs, zero invented prices/stats/reviews (`references/design-process.md`).
 6. **Verify in a real browser** at `390px` and `1440px`: zero horizontal overflow, clean console, visible focus, reduced-motion shows full content, and real DOM contrast (`references/browser-qa-and-perf.md`, `references/accessibility.md`).
 
@@ -39,16 +39,17 @@ A lean, universal, contradiction-free skill for designing, building, reviewing, 
 | **Review or polish existing UI** | `references/ui-review-and-polish.md`, `references/motion-and-interaction.md` | `scripts/a11y_scanner.py` |
 | **Rebuild / redesign a multi-page app** | `references/ui-rebuild.md`, `references/design-tokens.md` | `scripts/deadcode-audit.py` |
 | **Create / extract `DESIGN.md` or dark mode** | `references/design-tokens.md`, `templates/design-tokens-spec/starter.md` | `npx -y @google/design.md lint DESIGN.md` |
+| **Add complex animation / scroll choreography (GSAP)** | `references/motion-and-interaction.md` | — (`gsap`, `@gsap/react`, `lenis`) |
 | **Audit a11y, QA, SEO, or CLS** | `references/accessibility.md`, `references/browser-qa-and-perf.md`, `references/seo-and-architecture.md` | `scripts/with_server.py`, `scripts/audit-a11y.sh` |
 
 ## Reference Modules (12 Core Guides)
 
 | Module | Use when | Path |
 |---|---|---|
-| **Design Process** | Pre-code decisions, surface modes, type/color craft, 34 AI-slop anti-patterns, copy rules, briefs & pre-launch check | `references/design-process.md` |
+| **Design Process** | Pre-code decisions, surface modes, type/color craft, 35 AI-slop anti-patterns, copy rules, briefs & pre-launch check | `references/design-process.md` |
 | **Anti-Template Layouts** | Escaping card grids on dashboards/consoles: form-from-question, poster type, rules over containers, honest charts | `references/anti-template-layouts.md` |
 | **Design Tokens & Theming** | Authoring/extracting/linting `DESIGN.md`, Tailwind v4 plain `@theme` dark/light switching, OKLCH accent split | `references/design-tokens.md` |
-| **Motion & Interaction** | Animation frequency gate, easing/duration tokens, 10 CSS scroll-driven recipes, GSAP safety, jank fixes | `references/motion-and-interaction.md` |
+| **Motion & Interaction** | GSAP 3.13+ (`ScrollTrigger`, `SplitText`, `Flip`, `Observer`) + Lenis, surface-mode motion posture, CSS scroll-driven recipes & jank fixes | `references/motion-and-interaction.md` |
 | **UI Review & Polish** | Audit & Fix vs. Read-Only 3-proof mode, exact-value craft thresholds, baseline red flags, 15-dimension review | `references/ui-review-and-polish.md` |
 | **UI Rebuild** | Full-app semantic-token rebuilds, dashboard overhaul modes, redesign planning, migration anti-patterns | `references/ui-rebuild.md` |
 | **Accessibility** | WCAG 2.2 Level A/AA remediation, ARIA patterns, scanner verification rules, manual testing checklist | `references/accessibility.md` |
@@ -75,7 +76,7 @@ A lean, universal, contradiction-free skill for designing, building, reviewing, 
 2. **Adjectives are not decisions.** Replace "modern, clean, premium" with concrete type, color, layout, and spacing choices.
 3. **Never invent facts** (prices, hours, reviews, stats, logos). Leave a visible `TODO` and ask the owner.
 4. **Use plain `@theme` (not `@theme inline` with raw literals)** in Tailwind v4 so runtime `.dark` switching works.
-5. **One motion idea, gated** on `prefers-reduced-motion` and `@supports`; never animate keyboard-initiated or 100+/day actions.
+5. **Choreograph motion — never ship flat static Persuade/Experience pages or lazy fade-up slop:** reach for **GSAP 3.13+ (`ScrollTrigger`, `SplitText`, `Flip`) + Lenis** for multi-scene choreography (gated on `prefers-reduced-motion`), while keeping keyboard and 100+/day UI actions instant.
 6. **Prevent mobile overflow by default:** base `grid-cols-1`, `min-w-0` on flex/grid content children, and `overflow-x-auto` on tables and `<pre>`.
 7. **Keep filter/tab/pagination state in the URL** and re-apply it when page props change, not only on query-string changes.
 8. **Treat static a11y scanner findings as leads, not verdicts:** verify composed layout landmarks and resolve CSS custom properties before editing.

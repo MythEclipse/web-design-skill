@@ -20,7 +20,7 @@ Write these down in the brief, `DESIGN.md`, or a top-of-file comment before codi
 | **Business + first action** | "Visitors book a table; the first screen has the booking link and tonight's menu." | "A modern landing page for a restaurant" |
 | **Typefaces by role** | "Bricolage Grotesque (display), Besley (prices, quotes), Asta Sans (body)" | Inter, one weight, everything 16px |
 | **Colors with jobs (3–5)** | "Lime `#d7f36b` ground, ink `#131510` text, green `#12801f` action, red `#e2382a` stickers only" | "A nice palette", purple-blue gradient |
-| **One motion idea** | "Each menu cell slides in from alternating sides as it climbs to mid-screen." | Fade-up on every block |
+| **Motion choreography** | "GSAP masked SplitText hero arrival → pinned horizontal ScrollTrigger gallery → Flip filter morphs" | Fade-up on every block, or flat static with zero motion |
 | **Section order + counts** | "Opening, menu (6 burgers, 6 sides), griddle, pickles, room, nights, FAQ, visit" | Hero, features, testimonials, pricing, FAQ |
 | **Facts to ask for** | "Six prices, hours, address, sourcing, staff, booking policy, allergen notes" | Invented numbers and reviews |
 
@@ -84,7 +84,7 @@ Replace "hero + 3 icon cards" with a form shaped like the business: menu board (
 
 ---
 
-## 6. 34 AI Web Slop Anti-Patterns (Spot & Replace)
+## 6. 35 AI Web Slop Anti-Patterns (Spot & Replace)
 
 ### A. Layout & Grid Anti-Patterns (9)
 | AI Anti-Pattern | Replace With |
@@ -128,13 +128,14 @@ Replace "hero + 3 icon cards" with a form shaped like the business: menu board (
 | Hardcoded decorative SVG sparklines, fake charts, or floating geometric blobs | Real data visualizations or clean negative space |
 | Stock photos of people at laptops & fake overlapping avatar stacks ("Join 10,000+ teams") | Real product screenshots, real photography, or verified social proof only |
 
-### E. Motion & Interaction Anti-Patterns (4)
+### E. Motion & Interaction Anti-Patterns (5)
 | AI Anti-Pattern | Replace With |
 |---|---|
-| Fade-up (`opacity: 0; translateY(20px)`) on every single block on scroll | One purposeful motion idea, gated on `prefers-reduced-motion` |
+| Fade-up (`opacity: 0; translateY(20px)`) on every single block on scroll | Varied, choreographed **GSAP (`ScrollTrigger`, `SplitText`, `Flip`)** or CSS scroll-driven scenes with real physical weight |
 | Hover-lift (`hover:-translate-y-1 shadow-xl`) on static, non-clickable cards | Reserve hover affordances for genuinely interactive links and controls |
 | Animating frequent (100+/day) or keyboard-initiated controls | Instant response — no animation (see `references/motion-and-interaction.md`) |
 | Gratuitous floating sparkle FAB (`✨ Ask AI`) or faux-terminal typing effect | Real product entry points rooted in the actual workflow |
+| Flat, lifeless zero-motion on **Persuade** / **Experience** sites | Purposeful multi-scene **GSAP 3.13+ + Lenis** timelines (pinned stories, `Flip` morphs, `quickTo` physics), always gated on `prefers-reduced-motion` |
 
 ### F. Copy & Content Anti-Patterns (4)
 | AI Anti-Pattern | Replace With |
@@ -183,7 +184,7 @@ First action: <book | call | order | download | visit | sign up>
 Surface mode: <Persuade | Experience | Operate | Read>
 Type: <display face> / <text face> / <accent face, optional>
 Color: <ground> <surface> <ink> <action> <accent used only for ...>
-One motion idea: <one sentence>
+Motion choreography: <entrance timeline, scroll-linked scenes, Flip/pointer interactions>
 Sections and counts: <ordered list with item counts>
 Facts from the owner: <prices, hours, names, addresses, policies — list what is missing>
 ```

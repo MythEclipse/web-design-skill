@@ -69,11 +69,11 @@ Verify social cards against a real staging/production URL, never `localhost`.
 
 ## 3. Curated Web Library Picks
 
-**First rule: the default is no library.** Native CSS now covers scroll-driven animations (`animation-timeline`), `:has()`, `@container` queries, `@property`, `oklch()` / `color-mix()`, `text-wrap: balance/pretty`, `field-sizing`, Popover API, Anchor Positioning, and View Transitions API. Reach for a package only when the job genuinely needs JS state or complex geometry.
+**Match library weight to the surface mode.** Keep simple static pages and docs dependency-free with native CSS (`animation-timeline`, `:has()`, `@container`, `@property`, `oklch()`, View Transitions API). For **Persuade** and **Experience** sites needing rich, choreographed multi-scene motion, reach directly for **GSAP 3.13+ (100% free, all plugins included) + Lenis**.
 
 | Job | First Choice | Solid Alternative |
 |---|---|---|
-| **Scroll animation** | Native CSS `animation-timeline` | GSAP + ScrollTrigger, Motion |
+| **Scroll & scene choreography** | **GSAP 3.13+ (`ScrollTrigger`, `SplitText`, `Flip`, `Observer`)** | Native CSS `animation-timeline` (zero-JS static HTML), Motion |
 | **Smooth wheel scroll** | Native | Lenis (mouse only; never block touch/keys) |
 | **Page transitions** | View Transitions API | Swup (MPA) |
 | **Headless UI (React)** | Radix Primitives or Base UI | React Aria, Ark UI, Headless UI |
