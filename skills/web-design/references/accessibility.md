@@ -7,9 +7,10 @@ description: "Build, audit, and fix web accessibility (WCAG 2.2 / ARIA)."
 
 Unified guide for building, auditing, and fixing web accessibility across HTML, React, Next.js, Vue, Angular, and Svelte. Grounded in WCAG 2.2 Level A/AA (POUR: Perceivable, Operable, Understandable, Robust).
 
-Includes two bundled CLI tools under `scripts/accessibility/`:
-- `scripts/accessibility/a11y_scanner.py` — static scanner across `.html`, `.htm`, `.jsx`, `.tsx`, `.vue`, `.svelte`, `.css` (10 rule categories, severity filtering, text/JSON output)
-- `scripts/accessibility/contrast_checker.py` — WCAG 2.2 AA/AAA contrast checker (`--batch` for CSS files, `--suggest` for accessible pairs)
+Includes bundled CLI tools under `scripts/`:
+- `scripts/a11y_scanner.py` — static scanner across `.html`, `.htm`, `.jsx`, `.tsx`, `.vue`, `.svelte`, `.css` (10 rule categories, severity filtering, text/JSON output)
+- `scripts/contrast_checker.py` — WCAG 2.2 AA/AAA contrast checker (`--batch` for CSS files, `--suggest` for accessible pairs)
+- `scripts/audit-a11y.sh` — automated shell wrapper running `@axe-core/cli` and `pa11y` via `npx`
 
 ---
 
@@ -17,17 +18,17 @@ Includes two bundled CLI tools under `scripts/accessibility/`:
 
 ```bash
 # Scan a file or directory (text output by default)
-python3 scripts/accessibility/a11y_scanner.py /path/to/project
+python3 scripts/a11y_scanner.py /path/to/project
 
 # Filter by severity or emit JSON for CI/tooling
-python3 scripts/accessibility/a11y_scanner.py /path/to/project --severity critical,serious
-python3 scripts/accessibility/a11y_scanner.py /path/to/project --format json
+python3 scripts/a11y_scanner.py /path/to/project --severity critical,serious
+python3 scripts/a11y_scanner.py /path/to/project --format json
 
 # Check one foreground/background pair (AA + AAA)
-python3 scripts/accessibility/contrast_checker.py "#777777" "#ffffff"
+python3 scripts/contrast_checker.py "#777777" "#ffffff"
 
 # Check color pairs extracted from a CSS file
-python3 scripts/accessibility/contrast_checker.py --batch /path/to/styles.css
+python3 scripts/contrast_checker.py --batch /path/to/styles.css
 ```
 
 Exit codes for `a11y_scanner.py`: `0` = pass, `1` = critical/serious found, `2` = moderate/minor only.
@@ -43,7 +44,7 @@ Exit codes for `a11y_scanner.py`: `0` = pass, `1` = critical/serious found, `2` 
 ## Three-Phase Audit Workflow
 
 1. **Scan** — Walk the source tree and apply all 10 rule categories (images, forms, headings, landmarks, keyboard, ARIA, color/contrast, links, tables, media).
-2. **Fix** — Apply minimal, targeted fixes using native HTML first. Consult [framework-a11y-patterns.md](references/accessibility/framework-a11y-patterns.md) and [react-nextjs-patterns.md](references/accessibility/react-nextjs-patterns.md).
+2. **Fix** — Apply minimal, targeted fixes using native HTML first. Consult [framework-a11y-patterns.md](references/accessibility/framework-a11y-patterns.md).
 3. **Verify** — Re-run the scanner until exit code is `0`, then complete manual keyboard/focus/screen-reader checks from [testing-checklist.md](references/accessibility/testing-checklist.md).
 
 ### Severity Definitions
@@ -122,23 +123,12 @@ When reviewing a file, report:
 | Reference | Description |
 |---|---|
 | [wcag-quick-ref.md](references/accessibility/wcag-quick-ref.md) | WCAG 2.2 Level A & AA criteria quick reference |
-| [wcag-22-new-criteria.md](references/accessibility/wcag-22-new-criteria.md) | New WCAG 2.2 success criteria (Focus Appearance, Target Size, etc.) |
 | [aria-patterns.md](references/accessibility/aria-patterns.md) | ARIA patterns, keyboard interaction, and live regions |
 | [framework-a11y-patterns.md](references/accessibility/framework-a11y-patterns.md) | Framework-specific fix patterns (React, Vue, Angular, Svelte, HTML) |
-| [react-nextjs-patterns.md](references/accessibility/react-nextjs-patterns.md) | Deep React/Next.js form, ARIA, keyboard, focus, and reduced-motion patterns |
-| [color-contrast-guide.md](references/accessibility/color-contrast-guide.md) | Contrast checker details, Tailwind palette mapping, `.sr-only` class |
-| [ci-cd-integration.md](references/accessibility/ci-cd-integration.md) | GitHub Actions, GitLab CI, Azure DevOps, pre-commit hook configs |
-| [audit-report-template.md](references/accessibility/audit-report-template.md) | Stakeholder-ready audit report template |
 | [testing-checklist.md](references/accessibility/testing-checklist.md) | Manual testing checklist (keyboard, screen reader, visual, forms) |
-| [examples-by-framework.md](references/accessibility/examples-by-framework.md) | Full audit examples for Vue, Angular, Next.js, and Svelte |
 
 ## Related References
 
-- `references/browser-qa.md`, `references/playwright-testing.md` — automated browser checks & assertions
-- `references/motion-patterns.md` — reduced-motion gating & animation performance
-- `references/accessibility/engineering-guide/` — production a11y engineering rules & review guidance
-
-## Engineering Guide & Shell Audit Script
-
-- Production accessibility engineering guide: `references/accessibility/engineering-guide/SKILL.md`
-- Automated shell audit script: `scripts/accessibility/audit-a11y.sh`
+- `references/browser-qa-and-perf.md` — automated browser checks, DOM contrast verification & CLS
+- `references/motion-and-interaction.md` — reduced-motion gating & animation performance
+- `scripts/audit-a11y.sh` — automated shell audit script (`axe-core` + `pa11y`)

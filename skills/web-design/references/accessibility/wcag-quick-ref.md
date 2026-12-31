@@ -62,6 +62,7 @@
 | 2.4.6 Headings and Labels | AA | Descriptive headings | Generic headings |
 | 2.4.7 Focus Visible | AA | Visible focus indicator | `outline: none` without replacement |
 | 2.4.11 Focus Not Obscured | AA | Focused element not hidden by sticky header | Fixed header covering focused element |
+| 2.4.13 Focus Appearance | AAA | Focus indicator ≥ 2px perimeter, ≥ 3:1 contrast against adjacent colors | Thin 1px low-contrast focus ring |
 
 ### 2.5 Input Modalities
 

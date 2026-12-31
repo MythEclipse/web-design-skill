@@ -1,21 +1,18 @@
 {
   "name": "web-design",
-  "version": "5.0.0",
-  "date": "2026-12-29",
-  "author": "Hermes Agent",
-  "abstract": "Unified, brand-free web-design skill: 8B design method (106 studies) plus 35 purpose-named reference modules for direction, critique, tokens, a11y, perf, testing, frameworks, motion, and 3D.",
-  "skill": "web-design",
-  "members": 35,
-  "members_definition": "top-level references/*.md (excluding the 5 core docs: design-principles, motion-patterns, architecture, copy-and-prompting, examples)",
-  "patterns": "references/patterns.md",
-  "libraries": "references/web-libraries.md",
-  "notices": "THIRD_PARTY_NOTICES.md",
+  "version": "6.0.0",
+  "date": "2026-12-31",
+  "author": "asepharyana",
+  "standard": "agentskills.io",
+  "abstract": "Lean, universal web-design Agent Skill: 12 cohesive reference modules, 6 portable scripts, 106 8B design studies, and 54 reference design systems.",
+  "modules": 12,
+  "scripts": 6,
   "studies": 106,
+  "reference_systems": 54,
+  "notices": "THIRD_PARTY_NOTICES.md",
   "sources": {
     "templates": "https://8b.com/templates/",
-    "animated": "https://8b.com/templates/animated/",
-    "design-md": "https://8b.com/templates/design-md/",
-    "not-ai-generated": "https://8b.com/templates/not-ai-generated/"
-  },
-  "content-verified": "2026-12-29"
+    "design-md": "https://github.com/google-labs-code/design.md",
+    "awesome-design-md": "https://github.com/VoltAgent/awesome-design-md"
+  }
 }

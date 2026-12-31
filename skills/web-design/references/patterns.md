@@ -10,7 +10,7 @@ frequencies (`colors.surface`, `typography.headline-display.fontSize`, `componen
 under `## Motion`), not exact audits — treat them as approximate. Each pattern lists example slugs
 that use it — open one with `references/examples/<slug>.md` (motion per section) or fetch the source
 with `scripts/fetch_example.py <slug> <dir>`. Recipes for the motion ones are in
-`references/motion-patterns.md`.
+`references/motion-and-interaction.md`.
 
 ## Page layout patterns
 
@@ -101,7 +101,7 @@ The corpus reuses the same section *roles* under different names; pick the ones 
 | Background colour shift (ground changes over the run) | 10 | binario-tre, farlight (night), kilnfield, furrow | §4 (switch-ground) |
 | Endless CSS loop (pauses off screen; no "marquee" in the corpus) | ~50 | affina, arcline (ring turns 26s), dillys | §10, kit loops |
 
-How to use the counts: they tell you what is *idiomatic* for this kind of page and which example to open. They are not a shopping list — pick **one** idea (see `design-principles.md` §Motion), then use the table to find the closest example and the recipe.
+How to use the counts: they tell you what is *idiomatic* for this kind of page and which example to open. They are not a shopping list — pick **one** idea (see `references/design-process.md`), then use the table to find the closest example and the recipe.
 
 ## Anti-patterns (seen when the pattern is dropped)
 
@@ -117,16 +117,14 @@ How to use the counts: they tell you what is *idiomatic* for this kind of page a
 Corpus frequencies above are **empirical craft references, not a mandatory mold**. Never clone a single same-trade example verbatim, and never fall back to the same "safe" combo (`2 faces + 8–10 sections + pill buttons`) when the user's brief calls for something different.
 
 1. Start from the user's actual subject, surface mode, and primary action — not from a favorite slug.
-2. Pick **2–3 different examples for different jobs**: inspect one for layout/grid math, a second for typography proportion, and a third for a motion mechanism in `references/motion-patterns.md`.
+2. Pick **2–3 different examples for different jobs**: inspect one for layout/grid math, a second for typography proportion, and a third for a motion mechanism in `references/motion-and-interaction.md`.
 3. Study how the code works (`references/examples/<slug>.md` or `scripts/fetch_example.py <slug> <dir>`), then **close the examples** and write original code tuned to this project.
 4. Vary composition, section rhythm, shape language, and palette across projects so no two builds look stamped from the same mold.
-5. Write the six decisions down (`references/copy-and-prompting.md` brief), then build static first.
+5. Write the six decisions down (`references/design-process.md` brief), then build static first.
 
 ## Where each pattern is documented
 
-- Method and rules: `design-principles.md`
-- Motion recipes (CSS): `motion-patterns.md`
-- Single-file structure and the `data-*` contract: `architecture.md`
-- Copy and prompts: `copy-and-prompting.md`
-- Catalog of the 106 studies: `examples.md`; one file per slug: `examples/<slug>.md`
-- Merged web-dev skills (frameworks, a11y, tokens, QA): routing table in `SKILL.md`
+- Method and rules: `references/design-process.md`
+- Motion recipes (CSS): `references/motion-and-interaction.md`
+- Single-file structure & libraries: `references/seo-and-architecture.md`
+- Catalog of the 106 studies: `references/examples.md`; one file per slug: `references/examples/<slug>.md`

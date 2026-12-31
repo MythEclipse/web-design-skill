@@ -1,0 +1,91 @@
+---
+name: ui-review-and-polish
+description: "Exact-value craft checks, anti-slop baseline, 15-dimension review, and read-only audit mode."
+---
+
+# UI Review, Polish & Exact-Value Baseline
+
+Use this module when building, reviewing, or polishing any interface. Pick the operating mode first so review rules never contradict each other.
+
+---
+
+## 1. Operating Modes
+
+- **Audit & Fix (default):** report findings in `file:line` format (or a `Before | After | Why` table), then apply minimal, targeted fixes. Output `✓ pass` for clean files.
+- **Read-Only Contract Audit** (when the user explicitly asks for an audit/plan *without* code changes): never edit product source. Apply the **3-proof gate** to every candidate finding:
+  1. **Contract** — cite a binding design decision, token rule, or direct contradiction within the same surface/task. ("Prefer" and repetition are not contracts.)
+  2. **Runtime** — prove the cited owner/value reaches the affected surface through the traced import/render path.
+  3. **Correction** — state one deterministic change naming the exact token/primitive. Drop candidates with multiple valid alternatives or invented product intent.
+  - Falsify every candidate before reporting. Stop at the top 3 findings ordered by confidence and leverage, with an **Improve first** pick.
+
+**A short complaint is a measurement request.** When the user says "the navbar looks weird" or "things are touching", do not bounce clarifying questions back — probe bounding boxes, gaps, control heights, and horizontal overflow across widths, fix the cause the numbers name, and report the numbers.
+
+---
+
+## 2. Exact-Value Craft Thresholds (Measured, Not Preferences)
+
+- **Nested radius math:** `outer-radius = inner-radius + padding + border`. Past `24px` padding, treat layers as separate surfaces.
+- **Content image hairline:** `1px` inset outline in `oklch(0 0 0 / 0.1)` (light) / `oklch(1 0 0 / 0.1)` (dark) — keeps light photos from melting into white surfaces without tinted neutrals.
+- **Icon stroke & consistency:** match stroke weight to adjacent text weight (`1.5px` at 400 → `2.5px` at 700). One icon library per surface, `currentColor`, outline default / fill active.
+- **Hit areas:** WCAG 2.5.8 AA minimum `24×24px`; target `44×44px` on touch and `40×40px` on desktop. Extend small visual icons with padding or pseudo-elements (never overlapping).
+- **Focus ring:** `:focus-visible`, `2px` perimeter, `≥ 3:1` contrast against adjacent colors, never obscured by sticky headers (`scroll-margin-top`).
+- **Typography floors:** body weight `≥ 400` below `18px` (weights `100–300` only at `28px+`); unitless line-height (`1.1` display, `1.2–1.3` headings, `1.5–1.6` body); measure `60–75ch`; `font-variant-numeric: tabular-nums` on changing numbers; `text-wrap: balance` on headings, `text-wrap: pretty` on body; real ellipsis `…` and curly quotes `“ ”`.
+- **iOS & viewport:** inputs `≥ 16px` to prevent auto-zoom on focus; use `h-dvh` instead of `h-screen`; respect `env(safe-area-inset-*)` on fixed/full-bleed chrome.
+- **Scroll & flex safety:** `overscroll-behavior: contain` on scrollable modals/drawers/sheets; `min-w-0` on flex/grid content children so truncation and `<pre>` `overflow-x-auto` work without blowing out the page width.
+- **Hover gating:** wrap hover-only styles in `@media (hover: hover)`.
+
+---
+
+## 3. Production UI Baseline & Hard Red Flags
+
+### Accessibility & semantics
+- Native `<button>` for actions, `<a>`/`<Link>` for navigation — never `<div onClick>`.
+- Icon-only buttons need `aria-label`; decorative icons need `aria-hidden="true"`.
+- Every form control needs a visible `<label>` (placeholder is never a label).
+- Async updates (toasts, validation) use `aria-live="polite"`; images need `alt` (or `alt=""` if decorative).
+- Deep WCAG 2.2 rules and CLI scanner: `references/accessibility.md`.
+
+### Forms, state & navigation
+- Meaningful `name`, `autocomplete`, `type`, and `inputmode`; disable `spellCheck` on emails, codes, and usernames.
+- **Never block paste** in `input` or `textarea`.
+- Keep submit enabled until the request starts (show spinner + `…` label during request); show inline errors next to the field and focus the first invalid field on submit.
+- Confirm destructive or irreversible actions with an `AlertDialog` or undo window.
+- Warn before leaving with unsaved changes.
+- **Keep filters, tabs, pagination, and expanded panels in URL query params**, and re-apply them when page props change (not only when the query string changes).
+
+### Images, performance & dark mode
+- Explicit `width` and `height` on `<img>` (prevents CLS); `loading="lazy"` below the fold; `fetchpriority="high"` on the hero image.
+- Virtualize large lists (`> 50` items) or use `content-visibility: auto`.
+- Set `color-scheme: dark` on `<html>` in dark mode, matching `<meta name="theme-color">`, with explicit `background-color` / `color` on native `<select>`.
+- Format dates/numbers/currency with `Intl.DateTimeFormat` / `Intl.NumberFormat`; guard time-sensitive rendering against SSR hydration mismatches.
+- Use a fixed `z-index` scale and prefer existing theme tokens over new arbitrary values.
+
+### Always-Flag Red Flags
+`user-scalable=no` / `maximum-scale=1`, `onPaste` + `preventDefault`, `transition: all`, `outline-none` without a replacement, `<div>`/`<span>` click handlers, images without dimensions, unvirtualized large lists, unlabeled inputs, icon buttons without `aria-label`, hardcoded date/number formats, unjustified `autoFocus`.
+
+---
+
+## 4. 15-Dimension Visual Audit & Reduction Filter
+
+For holistic visual polish passes, evaluate:
+1. **Visual Hierarchy** — primary action obvious within 2 seconds?
+2. **Spacing & Rhythm** — intentional, token-based whitespace?
+3. **Typography** — clear scale, calm weights?
+4. **Color** — restraint, purpose, passing contrast?
+5. **Alignment & Grid** — crisp alignment, zero 1–2px drift?
+6. **Components** — all states covered (hover, focus, active, disabled)?
+7. **Iconography** — single cohesive set, matched weight?
+8. **Motion** — purposeful, gated on reduced-motion?
+9. **Empty States** — guides user to a clear first action?
+10. **Loading States** — structural skeletons matching final geometry?
+11. **Error States** — helpful, plain, non-hostile?
+12. **Dark Mode** — designed intentionally, not naively inverted?
+13. **Density** — every element earns its space?
+14. **Responsiveness** — fluid across `390px` → `768px` → `1024px` → `1440px`?
+15. **Accessibility** — keyboard, focus, ARIA, contrast?
+
+**4-Question Reduction Filter** (run on every element):
+1. Can it be removed without losing meaning? → Remove it.
+2. Does the user need to be told it exists? → Redesign until obvious.
+3. Does it feel inevitable? → If not, refine it.
+4. Is visual weight proportional to importance? → Fix hierarchy.

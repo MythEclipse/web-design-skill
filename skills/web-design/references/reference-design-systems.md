@@ -1,25 +1,6 @@
 ---
 name: reference-design-systems
-description: "54 real-world site visual systems as HTML/CSS tokens."
-version: 1.0.0
-author: Hermes Agent + Teknium (design systems sourced from VoltAgent/awesome-design-md)
-license: MIT
-tags: [design, css, html, ui, web-development, design-systems, templates]
-platforms: [linux, macos, windows]
-triggers:
-  - build a page that looks like
-  - make it look like stripe
-  - design like linear
-  - vercel style
-  - create a UI
-  - web design
-  - landing page
-  - dashboard design
-  - website styled like
-metadata:
-  hermes:
-    tags: [design, css, html, ui, web-development, design-systems, templates]
-    related_skills: []
+description: "54 real-world site visual systems documented as HTML/CSS token studies."
 ---
 
 # Reference Design Systems (Code & Token Studies)
@@ -33,13 +14,13 @@ metadata:
 
 ## Related Guides
 
-- `references/html-prototypes-and-decks.md` — design process, surface archetypes, prototyping, and visual verification.
-- `references/design-tokens-spec.md` — authoring, reconstructing, linting, and exporting formal `DESIGN.md` token specs.
+- `references/design-process.md` — design decisions, visual direction, copy craft, and pre-launch checks.
+- `references/design-tokens.md` — authoring, reconstructing, linting, and exporting formal `DESIGN.md` token specs.
 
 ## How to Study a Reference System
 
 1. Pick 2–3 relevant entries from the catalog below to compare proportions, contrast, and token naming.
-2. Load them with `skill_view("web-design", "templates/reference-design-systems/<site>.md")`.
+2. Read them directly from `templates/reference-design-systems/<site>.md`.
 3. Extract the *principles* (surface-to-ink contrast, scale ratio, border vs shadow discipline), then derive your **own** `:root` tokens for the project.
 4. Serve locally (`python3 -m http.server 8080`) and verify at desktop and phone widths.
 

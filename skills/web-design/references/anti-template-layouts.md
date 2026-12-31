@@ -1,13 +1,6 @@
 ---
 name: anti-template-layouts
-description: "Escape card grids: data-driven UI forms, type, and rules."
-version: 1.1.0
-author: asepharyana
-license: MIT
-metadata:
-  hermes:
-    tags: [frontend, design, layout, data-viz, composition]
-    related_skills: []
+description: "Escape card grids with data-driven UI forms, poster typography, rules over containers, and honest charts."
 ---
 
 # Escaping the card grid
@@ -309,12 +302,14 @@ structural decision.
 
 The method is CSS-native and portable:
 
-- **Tailwind**: put the custom classes in one `@layer components` block (or a
-  `components.css`) and reference them by name; keep the tokens in `:root` /
-  `.dark` and alias them through `@theme inline` so dark mode resolves at
-  runtime. Do not assemble new colour or spacing in the JSX — a design lint that
-  forbids raw values and arbitrary values will (correctly) reject it, and the
-  next person will not find the decision.
+- **Tailwind v4**: put the custom classes in one `@layer components` block (or a
+  `components.css`) and reference them by name; keep the tokens in plain `@theme`
+  with `.dark` overrides (or in `:root` / `.dark` aliased via `@theme inline`
+  when referencing those separate custom properties — never put raw color
+  literals in `@theme inline`, or dark mode freezes at light values; see
+  `references/design-tokens.md`). Do not assemble new colour or spacing in the
+  JSX — a design lint that forbids raw values and arbitrary values will
+  (correctly) reject it, and the next person will not find the decision.
 - **Plain CSS**: the same, minus the theme bridge.
 - **CSS-in-JS**: keep the token layer as custom properties on `:root` anyway, so
   the design survives a change of runtime.

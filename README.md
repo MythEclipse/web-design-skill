@@ -1,44 +1,35 @@
 # web-design-skill
 
-An [Agent Skill](https://agentskills.io) for designing, building, auditing, and shipping web
-UIs. All guidance is unpacked into **brand-free, purpose-named modules** with zero nested
-`third-party/` silos:
+A lean, universal [Agent Skill](https://agentskills.io) (**v6.0.0**, ~2.6 MB) for designing, building, reviewing, and rebuilding original, high-craft web UIs.
 
-1. **A design method** distilled from 106 real-world sites (<https://8b.com/templates/>,
-   MIT, source-readable): decide type, colour, layout, one motion idea, section order, and
-   facts *before* writing code. All 106 `DESIGN.md` studies ship in
-   `skills/web-design/references/examples/` as **code & craft study examples to learn
-   mechanisms from** — never monotonous templates to clone verbatim.
-2. **35 purpose-named reference modules** covering visual direction, UI critique/polish,
-   design systems & tokens, light/dark theming, accessibility, SEO metadata, performance,
-   browser QA, Playwright testing, frameworks (React, Next.js, Vue/Nuxt, Vite, Angular,
-   Leptos), headless UI, motion craft, motion graphics/video, generative art, canvas text
-   layout, and procedural 3D.
+Works out of the box in **Claude Code, Codex, Antigravity, Cursor, Hermes**, and any tool supporting the `agentskills.io` format — zero platform-specific wrappers, zero compiled binaries, zero bloated media dumps.
 
-## What's inside
+## What's Inside
 
-| path | contents |
+| Path | Contents |
 |---|---|
-| `skills/web-design/SKILL.md` | design method + routing table for all 35 purpose-named modules & 5 core docs |
-| `skills/web-design/references/<name>.md` | 35 purpose-named modules (visual-direction, ui-critique-and-polish, ui-rebuild, accessibility, browser-qa, playwright-testing, react, nextjs, vue-nuxt, motion-graphics-video, visual-techniques, …) |
-| `skills/web-design/references/examples/` | 106 full 8B `DESIGN.md` studies |
-| `skills/web-design/scripts/<name>/` | bundled scripts & polish engine (`ui-polish-engine`, `accessibility`, `browser-qa`, `ui-rebuild`, `motion-graphics-video`, `p5js-generative-art`, `image-to-3d-procedural`) |
-| `skills/web-design/templates/<name>/` | bundled templates (`reference-design-systems`, `design-tokens-spec`, `nextjs`, `p5js-generative-art`, `canvas-text-layout`) |
-| `skills/web-design/assets/<name>/` | bundled starter assets (`motion-graphics-video`, `image-to-3d-procedural`) |
-| `skills/web-design/THIRD_PARTY_NOTICES.md` | upstream provenance and license texts |
-| `skills/web-design/metadata.json` | version pins & counts |
-| `scripts/verify.sh` | repo checks (manifest, links, frontmatter, catalog, script syntax, vision lockfile guards) |
+| `skills/web-design/SKILL.md` | Core 6-step design method, craft floor, and routing table |
+| `skills/web-design/references/*.md` | **12 cohesive, contradiction-free modules** (design process, anti-template layouts, `DESIGN.md` tokens & theming, motion & interaction, UI review & polish, UI rebuild, WCAG 2.2 accessibility, browser QA & CLS, SEO & architecture, patterns, examples catalog, reference design systems) |
+| `skills/web-design/references/examples/` | **106** real-world 8B `DESIGN.md` studies (learn mechanisms, never clone verbatim) |
+| `skills/web-design/templates/reference-design-systems/` | **54** real-world site CSS token studies |
+| `skills/web-design/templates/design-tokens-spec/starter.md` | Starter `DESIGN.md` template |
+| `skills/web-design/scripts/` | **6 portable CLI scripts**: `a11y_scanner.py`, `contrast_checker.py`, `audit-a11y.sh`, `deadcode-audit.py`, `with_server.py`, `fetch_example.py` |
+| `skills/web-design/metadata.json` | Manifest with version & counts |
+| `skills/web-design/THIRD_PARTY_NOTICES.md` | Upstream attributions and licenses |
+| `scripts/verify.sh` | Strict repo verification (manifest, frontmatter, all internal links, catalogs, scripts, anti-bloat & binary guards) |
 
-## Install the skill
+## Install
 
 ```bash
 npx skills add MythEclipse/web-design-skill
 ```
 
-Manual:
+Manual copy (pick your agent's skill directory):
 
 ```bash
-cp -r skills/web-design ~/.hermes/skills/web-design
+cp -r skills/web-design ~/.agents/skills/web-design   # Universal / Codex / Antigravity
+cp -r skills/web-design ~/.claude/skills/web-design   # Claude Code
+cp -r skills/web-design ~/.hermes/skills/web-design   # Hermes
 ```
 
 ## Verify

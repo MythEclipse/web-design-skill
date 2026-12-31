@@ -1,0 +1,70 @@
+---
+name: seo-and-architecture
+description: "Layered single-file architecture, SEO/metadata checklist, and curated web library picks."
+---
+
+# Architecture, SEO Metadata & Curated Libraries
+
+Covers three foundational shipping decisions: clean CSS/JS layering, complete SEO/social metadata, and picking zero-or-right-sized libraries.
+
+---
+
+## 1. Layered Single-File Architecture
+
+For static landing pages, prototypes, or single-file HTML builds, keep cascade predictable without a build step:
+
+```html
+<head>  <!-- meta, title, OG, favicon, font preconnect, JSON-LD -->
+<style data-part="layers">   @layer tokens, base, atoms, layout, sections, scenes; </style>
+<style data-part="tokens">   :root { --color-*; --font-*; --radius-*; --space-*; } </style>
+<style data-part="base">     /* reset, fallback @font-face, :focus-visible, .sr-only */ </style>
+<style data-part="system">   /* type scale, buttons, links, inputs, badges */ </style>
+<style data-part="section">  /* one block per section in @layer sections */ </style>
+<style data-part="motion">   /* @property, keyframes, progressive-enhancement gate */ </style>
+```
+
+- **CSS owns presentation:** scroll progress, stagger delays (`--i`), sticky pinning, transforms, filters, clip-paths, colors.
+- **JS owns only what CSS cannot know:** measuring track widths into custom properties (rAF-batched, never inside synchronous scroll handlers), toggling `.is-in` via `IntersectionObserver`, splitting text, pausing off-screen loops, and handling menus/forms.
+- **Single-source tokens:** restyling should mean editing `:root`, not hunting through sections.
+- **Font loading:** `<link rel="preconnect">` + `font-display: swap` + local fallback `@font-face` (`size-adjust`, `ascent-override`) to prevent layout shift.
+- **Clean deliverables:** resolve every placeholder, remove unused CSS, and keep `LICENSE` / `CREDITS.md` (and `DESIGN.md` if authored).
+
+---
+
+## 2. SEO & Metadata Checklist (By Priority)
+
+| Priority | Category | Core Rules |
+|---|---|---|
+| **1 (Critical)** | Correctness & duplication | Define metadata in one place per page; no duplicate `title`, `description`, `canonical`, or `robots` tags; escape dynamic strings. |
+| **2 (High)** | Title & description | Every page has a unique, concise `<title>` and plain-text `<meta name="description">` matching the rendered page. |
+| **3 (High)** | Canonical & indexing | `canonical` points to the preferred URL; `noindex` only for private, preview, or duplicate pages. |
+| **4 (High)** | Social cards | `og:title`, `og:description`, `og:image` (absolute URL, stable aspect ratio), `og:url` matching `canonical`, `og:type`, and `twitter:card="summary_large_image"`. |
+| **5 (Medium)** | Icons & manifest | Working favicon, `apple-touch-icon`, valid manifest (when used), and intentional `<meta name="theme-color">`. |
+| **6 (Medium)** | Structured data (JSON-LD) | Include only when it reflects real rendered content; **never invent** ratings, reviews, prices, or org details. |
+| **7 (Low–Med)** | Locale & alternates | Correct `<html lang="...">`; `og:locale` and `hreflang` only for locales that truly exist. |
+| **8 (Critical)** | Tool boundaries | Keep diffs scoped to metadata; follow the repo's existing pattern (Next.js Metadata API, `<head>`, etc.). |
+
+Verify social cards against a real staging/production URL, never `localhost`.
+
+---
+
+## 3. Curated Web Library Picks
+
+**First rule: the default is no library.** Native CSS now covers scroll-driven animations (`animation-timeline`), `:has()`, `@container` queries, `@property`, `oklch()` / `color-mix()`, `text-wrap: balance/pretty`, `field-sizing`, Popover API, Anchor Positioning, and View Transitions API. Reach for a package only when the job genuinely needs JS state or complex geometry.
+
+| Job | First Choice | Solid Alternative |
+|---|---|---|
+| **Scroll animation** | Native CSS `animation-timeline` | GSAP + ScrollTrigger, Motion |
+| **Smooth wheel scroll** | Native | Lenis (mouse only; never block touch/keys) |
+| **Page transitions** | View Transitions API | Swup (MPA) |
+| **Headless UI (React)** | Radix Primitives or Base UI | React Aria, Ark UI, Headless UI |
+| **Styled UI (React)** | shadcn/ui (copy-in, you own the code) | Mantine, HeroUI, daisyUI (CSS-only) |
+| **Vue UI** | shadcn-vue / reka-ui | PrimeVue, Vuetify |
+| **Icons** | Lucide (ISC) | Tabler, Phosphor, Heroicons (import per icon) |
+| **Charts** | Chart.js or uPlot (lightweight) | ECharts, Recharts, visx, D3 (custom geometry) |
+| **Carousel** | Embla | Swiper, Splide |
+| **Toast / Drawer / Command** | Sonner / vaul / cmdk | Radix Dialog |
+| **Drag & drop** | dnd-kit (React) | SortableJS, Pragmatic DnD |
+| **Headless table / Virtualize** | TanStack Table / TanStack Virtual | AG Grid, `content-visibility: auto` |
+| **State / Server cache** | Zustand / TanStack Query | SWR, Jotai |
+| **3D / WebGL** | Three.js | React Three Fiber + drei, OGL |
