@@ -12,6 +12,12 @@ Use this module when building, reviewing, or polishing any interface. Pick the o
 ## 1. Operating Modes
 
 - **Audit & Fix (default):** report findings in `file:line` format (or a `Before | After | Why` table), then apply minimal, targeted fixes. Output `✓ pass` for clean files.
+
+  | Before | After | Why |
+  |---|---|---|
+  | `transition: all 300ms` | `transition: transform 200ms var(--ease-out)` | Animate exact compositor properties, never `all` |
+  | `transform: scale(0)` | `transform: scale(0.95); opacity: 0` | Avoid elements popping out of nothing |
+  | `outline-none` | `focus-visible:outline-2 focus-visible:outline-offset-2` | Preserve keyboard focus visibility (WCAG 2.4.7) |
 - **Read-Only Contract Audit** (when the user explicitly asks for an audit/plan *without* code changes): never edit product source. Apply the **3-proof gate** to every candidate finding:
   1. **Contract** — cite a binding design decision, token rule, or direct contradiction within the same surface/task. ("Prefer" and repetition are not contracts.)
   2. **Runtime** — prove the cited owner/value reaches the affected surface through the traced import/render path.
@@ -33,6 +39,25 @@ Use this module when building, reviewing, or polishing any interface. Pick the o
 - **iOS & viewport:** inputs `≥ 16px` to prevent auto-zoom on focus; use `h-dvh` instead of `h-screen`; respect `env(safe-area-inset-*)` on fixed/full-bleed chrome.
 - **Scroll & flex safety:** `overscroll-behavior: contain` on scrollable modals/drawers/sheets; `min-w-0` on flex/grid content children so truncation and `<pre>` `overflow-x-auto` work without blowing out the page width.
 - **Hover gating:** wrap hover-only styles in `@media (hover: hover)`.
+
+### Copy-Paste Craft Snippets
+```css
+/* Nested radius: outer = inner + padding + border */
+.card { --pad: 12px; --r-inner: 8px; padding: var(--pad); border-radius: calc(var(--r-inner) + var(--pad)); }
+.card > .media { border-radius: var(--r-inner); }
+
+/* Crisp 1px inset hairline on content photos */
+.photo { outline: 1px solid oklch(0 0 0 / 0.1); outline-offset: -1px; }
+.dark .photo { outline-color: oklch(1 0 0 / 0.1); }
+
+/* Extend hit area to 44x44px without shifting layout */
+.icon-btn { position: relative; }
+.icon-btn::after { content: ""; position: absolute; inset: -10px; }
+
+/* Consistent focus ring + sticky-header clearance */
+:focus-visible { outline: 2px solid var(--accent, currentColor); outline-offset: 2px; }
+[id] { scroll-margin-top: 5rem; }
+```
 
 ---
 
@@ -61,7 +86,12 @@ Use this module when building, reviewing, or polishing any interface. Pick the o
 - Use a fixed `z-index` scale and prefer existing theme tokens over new arbitrary values.
 
 ### Always-Flag Red Flags
+
+**Engineering & A11y:**
 `user-scalable=no` / `maximum-scale=1`, `onPaste` + `preventDefault`, `transition: all`, `outline-none` without a replacement, `<div>`/`<span>` click handlers, images without dimensions, unvirtualized large lists, unlabeled inputs, icon buttons without `aria-label`, hardcoded date/number formats, unjustified `autoFocus`.
+
+**Visual, Grid & AI-Slop:**
+3-column equal icon-card grids, fake bento grids, Matryoshka card-in-card nesting, hover-lift (`hover:-translate-y-1`) on static non-clickable cards, icon-in-a-tinted-squircle filler, gradient-clipped headline spans, eyebrow pills above every section heading, fade-up on every block, bare spinner-on-white loading screens when a structural skeleton or thematic boot state belongs, fake testimonials or logo clouds, and generic buzzword headlines. For concrete replacements, see `references/design-process.md` and `references/anti-template-layouts.md`.
 
 ---
 

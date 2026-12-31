@@ -4,103 +4,116 @@ Start one or more servers, wait for them to be ready, run a command, then clean 
 
 Usage:
     # Single server
-    python scripts/with_server.py --server "npm run dev" --port 5173 -- python automation.py
-    python scripts/with_server.py --server "npm start" --port 3000 -- python test.py
+    python3 scripts/with_server.py --server "npm run dev" --port 5173 -- python3 test.py
+
+    # Stream server logs instead of suppressing them
+    python3 scripts/with_server.py --verbose --server "npm start" --port 3000 -- python3 test.py
 
     # Multiple servers
-    python scripts/with_server.py \
-      --server "cd backend && python server.py" --port 3000 \
+    python3 scripts/with_server.py \
+      --server "cd backend && python3 server.py" --port 3000 \
       --server "cd frontend && npm run dev" --port 5173 \
-      -- python test.py
+      -- python3 test.py
 """
 
-import subprocess
-import socket
-import time
-import sys
 import argparse
+import os
+import signal
+import socket
+import subprocess
+import sys
+import time
 
-def is_server_ready(port, timeout=30):
-    """Wait for server to be ready by polling the port."""
+
+def is_server_ready(port: int, timeout: int = 30, process=None) -> bool:
+    """Wait for server port to accept connections, failing early if the process exits."""
     start_time = time.time()
     while time.time() - start_time < timeout:
+        if process is not None and process.poll() is not None:
+            return False
         try:
-            with socket.create_connection(('localhost', port), timeout=1):
+            with socket.create_connection(("localhost", port), timeout=1):
                 return True
-        except (socket.error, ConnectionRefusedError):
-            time.sleep(0.5)
+        except (socket.error, ConnectionRefusedError, OSError):
+            time.sleep(0.25)
     return False
 
 
-def main():
-    parser = argparse.ArgumentParser(description='Run command with one or more servers')
-    parser.add_argument('--server', action='append', dest='servers', required=True, help='Server command (can be repeated)')
-    parser.add_argument('--port', action='append', dest='ports', type=int, required=True, help='Port for each server (must match --server count)')
-    parser.add_argument('--timeout', type=int, default=30, help='Timeout in seconds per server (default: 30)')
-    parser.add_argument('command', nargs=argparse.REMAINDER, help='Command to run after server(s) ready')
+def _stop_process(process) -> None:
+    """Terminate a server process (and its process group on POSIX)."""
+    if process.poll() is not None:
+        return
+    try:
+        if os.name == "posix":
+            os.killpg(os.getpgid(process.pid), signal.SIGTERM)
+        else:
+            process.terminate()
+        process.wait(timeout=5)
+    except subprocess.TimeoutExpired:
+        if os.name == "posix":
+            os.killpg(os.getpgid(process.pid), signal.SIGKILL)
+        else:
+            process.kill()
+        process.wait()
+    except ProcessLookupError:
+        pass
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Run command with one or more servers")
+    parser.add_argument("--server", action="append", dest="servers", required=True, help="Server command (repeatable)")
+    parser.add_argument("--port", action="append", dest="ports", type=int, required=True, help="Port per server")
+    parser.add_argument("--timeout", type=int, default=30, help="Timeout in seconds per server (default: 30)")
+    parser.add_argument("--verbose", action="store_true", help="Stream server stdout/stderr instead of discarding")
+    parser.add_argument("command", nargs=argparse.REMAINDER, help="Command to run after server(s) ready")
 
     args = parser.parse_args()
-
-    # Remove the '--' separator if present
-    if args.command and args.command[0] == '--':
+    if args.command and args.command[0] == "--":
         args.command = args.command[1:]
 
     if not args.command:
-        print("Error: No command specified to run")
-        sys.exit(1)
+        print("Error: No command specified to run", file=sys.stderr)
+        return 1
 
-    # Parse server configurations
     if len(args.servers) != len(args.ports):
-        print("Error: Number of --server and --port arguments must match")
-        sys.exit(1)
+        print("Error: Number of --server and --port arguments must match", file=sys.stderr)
+        return 1
 
-    servers = []
-    for cmd, port in zip(args.servers, args.ports):
-        servers.append({'cmd': cmd, 'port': port})
-
+    out_target = None if args.verbose else subprocess.DEVNULL
     server_processes = []
 
     try:
-        # Start all servers
-        for i, server in enumerate(servers):
-            print(f"Starting server {i+1}/{len(servers)}: {server['cmd']}")
-
-            # Use shell=True to support commands with cd and &&
+        for i, (cmd, port) in enumerate(zip(args.servers, args.ports)):
+            print(f"Starting server {i+1}/{len(args.servers)}: {cmd}")
             process = subprocess.Popen(
-                server['cmd'],
+                cmd,
                 shell=True,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE
+                stdout=out_target,
+                stderr=out_target,
+                start_new_session=(os.name == "posix"),
             )
             server_processes.append(process)
 
-            # Wait for this server to be ready
-            print(f"Waiting for server on port {server['port']}...")
-            if not is_server_ready(server['port'], timeout=args.timeout):
-                raise RuntimeError(f"Server failed to start on port {server['port']} within {args.timeout}s")
+            print(f"Waiting for server on port {port}...")
+            if not is_server_ready(port, timeout=args.timeout, process=process):
+                if process.poll() is not None:
+                    raise RuntimeError(f"Server exited early with code {process.returncode} before opening port {port}")
+                raise RuntimeError(f"Server failed to start on port {port} within {args.timeout}s")
 
-            print(f"Server ready on port {server['port']}")
+            print(f"Server ready on port {port}")
 
-        print(f"\nAll {len(servers)} server(s) ready")
-
-        # Run the command
+        print(f"\nAll {len(server_processes)} server(s) ready")
         print(f"Running: {' '.join(args.command)}\n")
         result = subprocess.run(args.command)
-        sys.exit(result.returncode)
+        return result.returncode
 
     finally:
-        # Clean up all servers
         print(f"\nStopping {len(server_processes)} server(s)...")
         for i, process in enumerate(server_processes):
-            try:
-                process.terminate()
-                process.wait(timeout=5)
-            except subprocess.TimeoutExpired:
-                process.kill()
-                process.wait()
+            _stop_process(process)
             print(f"Server {i+1} stopped")
         print("All servers stopped")
 
 
-if __name__ == '__main__':
-    main()
+if __name__ == "__main__":
+    sys.exit(main())

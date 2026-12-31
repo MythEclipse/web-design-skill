@@ -3,17 +3,22 @@
 
 Checks foreground/background color pairs against WCAG 2.2 contrast ratio
 thresholds for normal text, large text, and UI components. Supports hex,
-rgb(), and named CSS colors.
+rgb(), hsl(), oklch(), named CSS colors, and --batch resolution of
+CSS custom properties across :root/@theme and .dark blocks.
 
 Usage:
-    python contrast_checker.py "#ffffff" "#000000"
-    python contrast_checker.py --suggest "#336699"
-    python contrast_checker.py --batch styles.css
-    python contrast_checker.py --demo
+    python3 contrast_checker.py "#16150f" "#f7f6f3"
+    python3 contrast_checker.py "oklch(0.2 0.02 250)" "oklch(0.97 0.005 250)"
+    python3 contrast_checker.py "hsl(0 0% 10%)" "hsl(0 0% 98%)"
+    python3 contrast_checker.py --suggest "#336699"
+    python3 contrast_checker.py --batch styles.css
+    python3 contrast_checker.py --demo
 """
 
 import argparse
+import colorsys
 import json
+import math
 import re
 import sys
 
@@ -61,12 +66,53 @@ WCAG_THRESHOLDS = [
 # ---------------------------------------------------------------------------
 # Color parsing
 # ---------------------------------------------------------------------------
+def _linear_to_srgb_byte(v: float) -> int:
+    """Convert linear sRGB channel (clamped to 0..1) to 0..255 byte."""
+    v = max(0.0, min(1.0, v))
+    s = 12.92 * v if v <= 0.0031308 else 1.055 * (v ** (1.0 / 2.4)) - 0.055
+    return int(round(max(0.0, min(1.0, s)) * 255))
+
+
+def _oklch_to_rgb(l_val: float, c_val: float, h_deg: float) -> tuple:
+    """Convert OKLCH (L in 0..1, C >= 0, H in degrees) to sRGB (0..255)."""
+    h_rad = math.radians(h_deg)
+    a = c_val * math.cos(h_rad)
+    b = c_val * math.sin(h_rad)
+
+    l_ = l_val + 0.3963377774 * a + 0.2158037573 * b
+    m_ = l_val - 0.1055613458 * a - 0.0638541728 * b
+    s_ = l_val - 0.0894841775 * a - 1.2914855480 * b
+
+    l3, m3, s3 = l_ * l_ * l_, m_ * m_ * m_, s_ * s_ * s_
+
+    r_lin = +4.0767416621 * l3 - 3.3077115913 * m3 + 0.2309699292 * s3
+    g_lin = -1.2684380046 * l3 + 2.6097574011 * m3 - 0.3413193965 * s3
+    b_lin = -0.0041960863 * l3 - 0.7034186147 * m3 + 1.7076147010 * s3
+
+    return (_linear_to_srgb_byte(r_lin), _linear_to_srgb_byte(g_lin), _linear_to_srgb_byte(b_lin))
+
+
+def _parse_hue_deg(token: str) -> float:
+    t = token.strip().lower()
+    if t.endswith("deg"):
+        return float(t[:-3])
+    if t.endswith("rad"):
+        return math.degrees(float(t[:-3]))
+    if t.endswith("turn"):
+        return float(t[:-4]) * 360.0
+    if t.endswith("grad"):
+        return float(t[:-4]) * 0.9
+    return float(t)
+
+
 def parse_color(color_str: str) -> tuple:
     """Parse a color string into an (R, G, B) tuple.
 
     Accepts:
       - #RRGGBB or #RGB hex
-      - rgb(r, g, b)  with values 0-255
+      - rgb(r, g, b) or rgb(r g b [/ a])
+      - hsl(h, s%, l%) or hsl(h s% l% [/ a])
+      - oklch(L C H [/ a])
       - Named CSS colors
     """
     s = color_str.strip().lower()
@@ -85,17 +131,53 @@ def parse_color(color_str: str) -> tuple:
             r, g, b = int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
         return (r, g, b)
 
-    # rgb(r, g, b)
-    rgb_match = re.match(r"^rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)$", s)
+    # rgb(r, g, b) / rgb(r g b / a)
+    rgb_match = re.match(r"^rgba?\(\s*([^)]+)\s*\)$", s)
     if rgb_match:
-        r, g, b = int(rgb_match.group(1)), int(rgb_match.group(2)), int(rgb_match.group(3))
-        if not all(0 <= c <= 255 for c in (r, g, b)):
-            raise ValueError(f"RGB values must be 0-255, got rgb({r},{g},{b})")
-        return (r, g, b)
+        body = rgb_match.group(1).split("/", 1)[0].strip()
+        parts = [p for p in re.split(r"[\s,]+", body) if p]
+        if len(parts) >= 3:
+            try:
+                r, g, b = (int(round(float(parts[i]))) for i in range(3))
+            except ValueError as exc:
+                raise ValueError(f"Invalid rgb() color: '{color_str}'") from exc
+            if not all(0 <= c <= 255 for c in (r, g, b)):
+                raise ValueError(f"RGB values must be 0-255, got rgb({r},{g},{b})")
+            return (r, g, b)
+
+    # hsl(h, s%, l%) / hsl(h s% l% / a)
+    hsl_match = re.match(r"^hsla?\(\s*([^)]+)\s*\)$", s)
+    if hsl_match:
+        body = hsl_match.group(1).split("/", 1)[0].strip()
+        parts = [p for p in re.split(r"[\s,]+", body) if p]
+        if len(parts) >= 3:
+            try:
+                h_deg = _parse_hue_deg(parts[0]) % 360.0
+                sat = float(parts[1].rstrip("%")) / 100.0
+                lig = float(parts[2].rstrip("%")) / 100.0
+            except ValueError as exc:
+                raise ValueError(f"Invalid hsl() color: '{color_str}'") from exc
+            r, g, b = colorsys.hls_to_rgb(h_deg / 360.0, max(0.0, min(1.0, lig)), max(0.0, min(1.0, sat)))
+            return (int(round(r * 255)), int(round(g * 255)), int(round(b * 255)))
+
+    # oklch(L C H / a)
+    oklch_match = re.match(r"^oklch\(\s*([^)]+)\s*\)$", s)
+    if oklch_match:
+        body = oklch_match.group(1).split("/", 1)[0].strip()
+        parts = [p for p in re.split(r"\s+", body) if p]
+        if len(parts) >= 3:
+            try:
+                l_tok = parts[0]
+                l_val = float(l_tok[:-1]) / 100.0 if l_tok.endswith("%") else float(l_tok)
+                c_val = float(parts[1])
+                h_deg = _parse_hue_deg(parts[2])
+            except ValueError as exc:
+                raise ValueError(f"Invalid oklch() color: '{color_str}'") from exc
+            return _oklch_to_rgb(l_val, c_val, h_deg)
 
     raise ValueError(
         f"Invalid color format: '{color_str}'. "
-        "Use #RRGGBB, #RGB, rgb(r,g,b), or a named color."
+        "Use #RRGGBB, #RGB, rgb(), hsl(), oklch(), or a named color."
     )
 
 
@@ -180,52 +262,105 @@ def suggest_backgrounds(fg_rgb: tuple, target_ratio: float = 4.5, count: int = 8
 
 
 # ---------------------------------------------------------------------------
-# Batch CSS parsing
+# Batch CSS parsing (with custom property & .dark theme resolution)
 # ---------------------------------------------------------------------------
 _COLOR_RE = re.compile(
-    r"(#[0-9a-fA-F]{3,6}|rgb\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*\))"
+    r"(#[0-9a-fA-F]{3,6}"
+    r"|rgba?\([^)]+\)"
+    r"|hsla?\([^)]+\)"
+    r"|oklch\([^)]+\)"
+    r"|var\(\s*--[\w-]+(?:\s*,\s*[^)]+)?\))"
 )
+_VAR_DECL_RE = re.compile(r"(--[\w-]+)\s*:\s*([^;]+);")
+_VAR_USE_RE = re.compile(r"^var\(\s*(--[\w-]+)(?:\s*,\s*(.+))?\)$", re.IGNORECASE)
+
+
+def _extract_var_maps(css_text: str) -> tuple:
+    """Return (light_vars, dark_vars) extracted from :root/html/@theme and .dark blocks."""
+    light_vars = {}
+    dark_vars = {}
+    block_re = re.compile(r"([^{}]+)\{([^{}]+)\}", re.DOTALL)
+    for m in block_re.finditer(css_text):
+        sel = " ".join(m.group(1).strip().split()).lower()
+        body = m.group(2)
+        if any(tok in sel for tok in (".dark", '[data-theme="dark"]', "[data-theme='dark']")):
+            for k, v in _VAR_DECL_RE.findall(body):
+                dark_vars[k] = v.strip()
+        elif sel in (":root", "html") or sel.startswith("@theme"):
+            for k, v in _VAR_DECL_RE.findall(body):
+                light_vars[k] = v.strip()
+    return light_vars, dark_vars
+
+
+def _resolve_color_value(val: str, var_map: dict, depth: int = 0) -> tuple:
+    """Resolve var(--name[, fallback]) recursively. Returns (resolved_str, used_vars)."""
+    val = val.strip()
+    if depth > 6:
+        return val, set()
+    vm = _VAR_USE_RE.match(val)
+    if not vm:
+        return val, set()
+    name = vm.group(1)
+    fallback = vm.group(2).strip() if vm.group(2) else None
+    used = {name}
+    if name in var_map:
+        resolved, sub = _resolve_color_value(var_map[name], var_map, depth + 1)
+        return resolved, used | sub
+    if fallback:
+        resolved, sub = _resolve_color_value(fallback, var_map, depth + 1)
+        return resolved, used | sub
+    return val, used
+
+
+def _extract_token(raw_val: str) -> str:
+    c = _COLOR_RE.search(raw_val)
+    if c:
+        return c.group(1).strip()
+    if raw_val.strip().lower() in NAMED_COLORS:
+        return raw_val.strip().lower()
+    return ""
 
 
 def extract_css_pairs(css_text: str) -> list:
     """Extract color / background-color pairs from CSS declarations.
 
-    Returns a list of dicts with selector, foreground, and background strings.
+    Resolves CSS custom properties from :root/html/@theme (light) and
+    .dark / [data-theme="dark"] (dark), emitting separate (light) and (dark)
+    entries when a rule references an overridden variable.
     """
+    light_vars, dark_vars = _extract_var_maps(css_text)
+    merged_dark = {**light_vars, **dark_vars}
     pairs = []
-    # Split into rule blocks
-    block_re = re.compile(r"([^{}]+)\{([^}]+)\}", re.DOTALL)
+
+    block_re = re.compile(r"([^{}]+)\{([^{}]+)\}", re.DOTALL)
     for m in block_re.finditer(css_text):
-        selector = m.group(1).strip()
+        selector = " ".join(m.group(1).strip().split())
+        if selector.lower().startswith("@theme"):
+            continue
         body = m.group(2)
 
-        fg = bg = None
-        # Match color: ... (but not background-color)
-        fg_match = re.search(
-            r"(?<![-])color\s*:\s*([^;]+);", body, re.IGNORECASE
-        )
-        bg_match = re.search(
-            r"background(?:-color)?\s*:\s*([^;]+);", body, re.IGNORECASE
-        )
+        fg_match = re.search(r"(?<![-])color\s*:\s*([^;]+);", body, re.IGNORECASE)
+        bg_match = re.search(r"background(?:-color)?\s*:\s*([^;]+);", body, re.IGNORECASE)
+        if not (fg_match and bg_match):
+            continue
 
-        if fg_match:
-            val = fg_match.group(1).strip()
-            c = _COLOR_RE.search(val)
-            if c:
-                fg = c.group(1)
-            elif val.lower() in NAMED_COLORS:
-                fg = val.lower()
+        fg_tok = _extract_token(fg_match.group(1))
+        bg_tok = _extract_token(bg_match.group(1))
+        if not (fg_tok and bg_tok):
+            continue
 
-        if bg_match:
-            val = bg_match.group(1).strip()
-            c = _COLOR_RE.search(val)
-            if c:
-                bg = c.group(1)
-            elif val.lower() in NAMED_COLORS:
-                bg = val.lower()
+        fg_l, fg_used = _resolve_color_value(fg_tok, light_vars)
+        bg_l, bg_used = _resolve_color_value(bg_tok, light_vars)
+        used = fg_used | bg_used
+        is_dark_sel = any(t in selector.lower() for t in (".dark", "data-theme"))
 
-        if fg and bg:
-            pairs.append({"selector": selector, "foreground": fg, "background": bg})
+        if not is_dark_sel and (used & dark_vars.keys()):
+            fg_d, _ = _resolve_color_value(fg_tok, merged_dark)
+            bg_d, _ = _resolve_color_value(bg_tok, merged_dark)
+            pairs.append({"selector": f"{selector} (light)", "foreground": fg_l, "background": bg_l})
+            pairs.append({"selector": f"{selector} (dark)", "foreground": fg_d, "background": bg_d})
+        else:
+            pairs.append({"selector": selector, "foreground": fg_l, "background": bg_l})
 
     return pairs
 
@@ -261,11 +396,11 @@ def format_suggestions_human(fg_str: str, suggestions: list) -> str:
 # Demo
 # ---------------------------------------------------------------------------
 DEMO_PAIRS = [
-    ("#ffffff", "#000000"),
-    ("#336699", "#ffffff"),
+    ("#16150f", "#f7f6f3"),
+    ("oklch(0.2 0.02 250)", "oklch(0.97 0.005 250)"),
+    ("hsl(0 0% 10%)", "hsl(0 0% 98%)"),
     ("#ff6600", "#ffffff"),
     ("navy", "white"),
-    ("rgb(100,100,100)", "#eeeeee"),
 ]
 
 

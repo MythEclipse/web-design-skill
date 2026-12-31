@@ -46,6 +46,25 @@ For static landing pages, prototypes, or single-file HTML builds, keep cascade p
 
 Verify social cards against a real staging/production URL, never `localhost`.
 
+### Minimal Production `<head>` Skeleton
+```html
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Page Name — Site Name</title>
+<meta name="description" content="Plain-text summary matching what this page renders." />
+<link rel="canonical" href="https://example.com/page" />
+<meta name="theme-color" content="#f7f5f0" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Page Name — Site Name" />
+<meta property="og:description" content="Plain-text summary matching what this page renders." />
+<meta property="og:url" content="https://example.com/page" />
+<meta property="og:image" content="https://example.com/og-image.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+```
+
 ---
 
 ## 3. Curated Web Library Picks

@@ -52,6 +52,8 @@ Valid purposes: **spatial consistency** (toast enters/exits same edge), **state 
 - **Press feedback:** `:active { transform: scale(0.97); }`.
 - **Origin:** `transform-origin` from the trigger for popovers/dropdowns; centered for modals.
 - **Hover gating:** wrap hover-only styles in `@media (hover: hover)` so touch devices do not stick on hover.
+- **Graceful input fallback (Experience mode):** whenever an experience uses webcam, gyro, audio, or keyboard-instrument input, ship an equivalent mouse/touch fallback and explicit orientation/capability handling.
+- **Persistent state over disposable effects:** prefer motion and interaction that accumulate into visible state (progress maps, growing scenes, collected artifacts) over ephemeral particle/fade flourishes.
 
 ---
 

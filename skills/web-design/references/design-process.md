@@ -84,30 +84,97 @@ Replace "hero + 3 icon cards" with a form shaped like the business: menu board (
 
 ---
 
-## 6. The 16 Tells of an AI-Generated Page
+## 6. 34 AI Web Slop Anti-Patterns (Spot & Replace)
 
-1. Purple-to-blue gradient behind the headline → flat ground from the trade.
-2. Glowing blobs behind content → remove; use a real photo or plain ground.
-3. One sans (often Inter) for everything at one weight → characterful heading face, clear scale.
-4. One headline word in gradient/accent color → make the sentence specific instead.
-5. Small all-caps label above every heading → keep only where it carries information.
-6. Centered hero with pill badge and two buttons → open with what is most yours + one action.
-7. Three cards with an icon each → menu, table, timeline, or list shaped like the business.
-8. Same radius and soft shadow on every box → intentional shape language varied by role.
-9. Frosted glass panels everywhere → solid surfaces.
-10. Emoji as bullets → plain bullets, numbers (for sequences), or SVG icons.
-11. Every block fading up on scroll → one purposeful motion idea.
-12. Hero → features → testimonials → pricing → FAQ for any trade → order by the customer's questions.
-13. Generic headlines ("Revolutionize your workflow") → number, place, or house rule.
-14. Words in threes → concrete facts.
-15. Proof nobody can check → verifiable quotes, numbers, or logos only.
-16. Stock photos of people at laptops → real photos or product screenshots.
+### A. Layout & Grid Anti-Patterns (9)
+| AI Anti-Pattern | Replace With |
+|---|---|
+| 3-column equal icon-card grid (`grid-cols-3` of identical rounded boxes) | Menu board, ruled table, alternating split rows, timeline, or list shaped like the domain |
+| Fake bento grids (arbitrary `col-span-2` boxes padded with fluff or oversized icons) | Spans earned strictly by distinct data density, or a clean asymmetric split |
+| Card-inside-card nesting (Matryoshka rounded borders + uniform padding) | One ground + `2px` section rule + `1px` hairline dividers or `gap-px` grids |
+| 4–8 equal KPI tile strip at uniform `24–28px` size | One poster-scale primary number + one secondary figure (see `references/anti-template-layouts.md`) |
+| Centered hero + sparkle pill badge (`✨ Introducing…`) + dual buttons + faux browser mockup | Open with what is most yours (real product, work, or thesis) + one clear action |
+| Conveyor-belt section order (Hero → Logos → 3-Card Features → Bento → 3 Pricing → 3 Testimonials → FAQ → Gradient CTA → 4-Col Footer) | Order sections strictly by the questions the visitor asks first |
+| Cookie-cutter 3-tier pricing cards with glowing/scaled middle "Most Popular" card | Clear comparison table or plain ruled columns sized to the real offer |
+| Fake monochrome logo marquee ("Acme / Nexus / Vertex / Quantum") | Real verifiable customers/partners only — otherwise delete the strip |
+| Forced equal-height grid boxes leaving awkward whitespace or clipped text | Natural content flow, ruled rows, or aligned baselines instead of empty padded boxes |
 
-Five or more hits means visitors read the page as generic before reading a word.
+### B. Visual, Surface & Color Anti-Patterns (7)
+| AI Anti-Pattern | Replace With |
+|---|---|
+| Purple-to-blue / cyan-to-magenta gradients & glowing radial blobs | Flat ground drawn from the subject's trade, with one purposeful accent |
+| Second-wave "tasteful AI" clusters (cream + high-contrast serif + terracotta; near-black + acid-green; zero-radius hairline broadsheet) used as a reflex | Intentional choices grounded in the brief — valid only when earned |
+| Glassmorphism slop (`backdrop-blur` on every panel regardless of contrast) | Solid, high-contrast surfaces; reserve blur strictly for rare floating overlays |
+| Identical `rounded-2xl shadow-lg border` on every container | Intentional shape language varied by role (e.g., square rules + pill actions) |
+| Animated glowing / rotating conic-gradient borders on static cards | Static `1px` hairline border using the palette's border token |
+| Pure `#000000` flat void dark mode with glowing cards/borders, or naive light-mode inversion | Layered near-black (e.g., `#08090a` / `oklch(0.11 0.015 250)`) for UI-heavy dark apps; reserve pure `#000000` strictly for studio-lit photography, full-bleed video, or stark editorial contrast |
+| Semantic status colors used as decoration, or "no data" painted green | Status colors reserved strictly for facts; unmeasured/empty = hatched or outline |
+
+### C. Typography & Hierarchy Anti-Patterns (6)
+| AI Anti-Pattern | Replace With |
+|---|---|
+| Inter / Space Grotesk / Plus Jakarta Sans autopilot at flat scale & weight | Characterful display face + complementary body face with deliberate weight contrast |
+| Gradient-clipped hero buzzword (`bg-clip-text text-transparent`) | Solid high-contrast ink and a more specific sentence |
+| Small all-caps eyebrow label / pill stamped above every section heading | Keep micro-labels only where they carry real metadata (date, step, category) |
+| Decorative `01 / 02 / 03` numbering on unordered items | Numbers only for genuine sequences; plain alignment or rules otherwise |
+| Microscopic low-contrast text (`10–11px` muted gray failing `4.5:1`) | `11px` hard floor for metadata, `13px+` above the fold, passing WCAG AA |
+| Unconstrained full-width prose lines (`120ch+`) | Constrain reading columns to `60–75ch` |
+
+### D. Iconography, Media & Illustration Anti-Patterns (4)
+| AI Anti-Pattern | Replace With |
+|---|---|
+| Emoji as UI icons or bullet points (`🚀 ⚡ 🔒 ✨`) | Plain bullets, numbers (for sequences), or one consistent SVG icon set |
+| Icon-in-a-tinted-squircle (`40×40` `bg-indigo-500/10 rounded-xl`) on every card | Remove filler icons; let crisp typography and real content carry the row |
+| Hardcoded decorative SVG sparklines, fake charts, or floating geometric blobs | Real data visualizations or clean negative space |
+| Stock photos of people at laptops & fake overlapping avatar stacks ("Join 10,000+ teams") | Real product screenshots, real photography, or verified social proof only |
+
+### E. Motion & Interaction Anti-Patterns (4)
+| AI Anti-Pattern | Replace With |
+|---|---|
+| Fade-up (`opacity: 0; translateY(20px)`) on every single block on scroll | One purposeful motion idea, gated on `prefers-reduced-motion` |
+| Hover-lift (`hover:-translate-y-1 shadow-xl`) on static, non-clickable cards | Reserve hover affordances for genuinely interactive links and controls |
+| Animating frequent (100+/day) or keyboard-initiated controls | Instant response — no animation (see `references/motion-and-interaction.md`) |
+| Gratuitous floating sparkle FAB (`✨ Ask AI`) or faux-terminal typing effect | Real product entry points rooted in the actual workflow |
+
+### F. Copy & Content Anti-Patterns (4)
+| AI Anti-Pattern | Replace With |
+|---|---|
+| Swap-any-company buzzword headlines ("Supercharge / Revolutionize / Elevate…") | A concrete fact with a number, a place, or a house rule |
+| Rule-of-three hollow adjectives ("Fast, simple, powerful") | Replace each adjective with the verifiable fact behind it, or cut it |
+| Invented testimonials, personas ("Sarah Chen at TechCorp"), stats, or logos | Verified proof only; leave a visible `TODO` and ask the owner |
+| Vague CTAs ("Learn More", "Get Started", "Submit") & dead-end error/empty copy | Active, specific verbs ("Book a booth", "Save API key") and actionable next steps |
+
+**Slop gate:** If a built page triggers **4+ items** across these categories, stop and redesign the structure before shipping.
 
 ---
 
-## 7. Templates
+## 7. Anatomy of Complex Human-Crafted Sites (What Replaces Slop)
+
+Distilled from inspecting five complex human-built sites (`teenage.engineering`, `stripe.com`, `linear.app`, `pudding.cool`, `locomotive.ca`):
+
+1. **Architectural `1px` rails & zero-shadow discipline** — Use continuous vertical guide rails, horizontal `1px` hairline dividers, or flat `0px`-radius colored mats instead of floating `rounded-2xl shadow-lg` boxes.
+2. **Varied section cadence & ground-polarity shifts** — Change column splits between adjacent bands (`65/35` → full-bleed → `1px`-ruled list → dense workbench) and flip light ↔ dark grounds deliberately to pace long scrolls.
+3. **Grid interrupt tiles & thumbnail-free indices** — In dense multi-column archives, open directly into a sticky filter bar and break monotony with editorial interrupt tiles (staff picks, newsletter, promos); or drop thumbnails altogether for monumental centered typographic rows separated by `1px` rules.
+4. **Two-tone luminance headlines & `3.5x–5x+` multi-voice type** — Emphasize an `<h1>` with a bright/dark lead clause + muted continuation (never gradient text), paired with 2–3 distinct type voices (display + body + mono micro-metadata).
+5. **Live embedded domain artifacts (not icon filler)** — Embed interactive product workspaces with real tabs, miniature DOM UI graphics, real data visualizations, or custom technical line-art/stickers instead of `40×40` icon-in-squircle cards.
+6. **Domain-shaped chrome & asymmetric footers** — Omit marketing heroes on archives/catalogs, use asymmetric (`2:1:1`) or razor-compact technical footers, and keep idiosyncratic brand sections instead of identical 4-column SaaS templates.
+
+### Expressive & Interactive Web Apps (Experience Mode)
+
+Distilled from inspecting all **28/28 prize-winning apps** across all 7 editions (2020–2026) of the Hatsune Miku Magical Mirai Programming Contest (`magicalmirai.com`) and the official ProCon pages:
+
+1. **Diegetic UI & in-universe chrome** — Embed controls, navigation, and even legal/system notices *inside* the subject's physical or cultural metaphor (car-navi bezel + punched luggage-tag cards, compass/elevation rulers + tanzaku strips, or an in-universe bot posting license notices inside a social timeline) instead of generic toolbars.
+2. **Custom viewport framing & aspect-ratio staging** — Frame the stage intentionally instead of a plain centered box: octagonal beveled viewports, picture-card bezels over patterned wallpaper, desktop-centered 9:16 portrait stages, 3D gallery-room portals, or hardware bezels.
+3. **Diegetic boot, loading & visual gesture onboarding** — Avoid bare generic spinners on white. Use paper-grain progress bars, thematic/comic spinners, vector orbit/swipe diagrams, or upfront audio/orientation/capability gates (plus a "hide UI" toggle on stage/creator tools).
+4. **Right-engine-for-the-metaphor compositing** — Pure DOM/CSS + inline SVGs for app/scrapbook metaphors, layered 2D canvases for illustrated parallax, and WebGL/WebGPU paired with a crisp DOM HUD for 3D worlds. Never force heavy 3D where DOM is sharper, or draw blurry canvas text where DOM typography belongs.
+5. **Persistent accumulation & keepsake end-states** — Let interactions leave lasting visual traces (assembling a mosaic, growing a scene, compiling a flippable scrapbook or route map) instead of disposable one-shot fades.
+6. **Multi-input progressive fallback** — Pair ambitious sensors (webcam tracking, gyro, voice, keyboard-as-instrument) with seamless mouse/touch/viewport fallbacks.
+7. **Reciprocal agency & semi-unpredictability** — Offer continuous control (2D emotion vectors, tactile scrubbing, detours) and subtle generative variation so revisits feel alive.
+8. **Expressive editorial layering (beyond minimalism)** — Keep dense festive/event pages scannable with bilingual display/subtitle lockups, chamfered or dual-border offset-shadow frames, halftone/atmospheric overlays, and full-bleed key visuals.
+
+---
+
+## 8. Templates
 
 ### Brief Template
 ```text
@@ -149,7 +216,7 @@ cards, or sections. When done, check at 390px and 1440px and report any overflow
 
 ---
 
-## 8. Pre-Launch Check (9 Points)
+## 9. Pre-Launch Check (9 Points)
 
 1. Search for demo names, prices, dates, and `href="#"` links — replace or remove.
 2. Read every headline aloud; rewrite around a fact if a competitor could use it.

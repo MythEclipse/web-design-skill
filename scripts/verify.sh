@@ -43,23 +43,39 @@ if not lic:
     sys.exit("missing license")
 PY
 
-# 3. Every local path (references/..., scripts/..., templates/...) in SKILL.md and top-level references/*.md exists.
-python3 - "$skill" <<'PY' || bad "broken local path reference"
+# 3. Every local path (references/..., scripts/..., templates/...) in SKILL.md,
+#    all references/**/*.md (excluding examples/), and templates/design-tokens-spec/*.md exists.
+python3 - "$skill" <<'PY' || bad "broken local path reference or stale filename"
 import glob, os, re, sys
 skill = sys.argv[1]
 broken = []
-docs = [os.path.join(skill, "SKILL.md")] + sorted(glob.glob(os.path.join(skill, "references", "*.md")))
+stale = []
+stale_pats = [
+    r'motion-patterns\.md', r'design-principles\.md', r'copy-and-prompting\.md',
+    r'light-dark-theming\.md', r'(?<!seo-and-)architecture\.md',
+    r'scripts/accessibility/', r'scripts/browser-qa/', r'scripts/ui-rebuild/',
+]
+docs = [os.path.join(skill, "SKILL.md")]
+docs += [p for p in sorted(glob.glob(os.path.join(skill, "references", "**", "*.md"), recursive=True)) if f"{os.sep}examples{os.sep}" not in p]
+docs += sorted(glob.glob(os.path.join(skill, "templates", "design-tokens-spec", "*.md")))
 for p in docs:
     text = open(p, encoding="utf-8", errors="replace").read()
+    for pat in stale_pats:
+        if re.search(pat, text):
+            stale.append(f"{p} matches stale ref /{pat}/")
     for m in re.finditer(r'(?:references|scripts|templates)/[A-Za-z0-9_./-]+', text):
         rel = m.group(0).rstrip('.,):;"\'`')
         if any(x in rel for x in ['<', '>', '*', '...']):
             continue
         if not os.path.exists(os.path.join(skill, rel)):
             broken.append(f"{p} -> {rel}")
+if stale:
+    for s in stale:
+        print(f"stale ref: {s}", file=sys.stderr)
 if broken:
     for b in broken:
         print(f"broken path: {b}", file=sys.stderr)
+if stale or broken:
     sys.exit(1)
 PY
 
@@ -192,6 +208,74 @@ PY
 size_kb=$(du -sk "$skill" | awk '{print $1}')
 note "skill size: ${size_kb} KB"
 [ "$size_kb" -le 5120 ] || bad "skill size ${size_kb} KB exceeds 5120 KB (5 MB) limit"
+
+# 9. Functional script self-tests (in an isolated temp dir).
+tmpdir=$(mktemp -d)
+trap 'rm -rf "$tmpdir"' EXIT
+
+python3 - "$skill/scripts" "$tmpdir" <<'PY' || bad "functional script self-tests failed"
+import json, os, subprocess, sys
+scripts, tmp = sys.argv[1], sys.argv[2]
+
+def run(cmd):
+    return subprocess.run(cmd, capture_output=True, text=True)
+
+# contrast_checker: hex, oklch, hsl
+for fg, bg in [("#16150f", "#f7f6f3"), ("oklch(0.2 0.02 250)", "oklch(0.97 0.005 250)"), ("hsl(0 0% 10%)", "hsl(0 0% 98%)")]:
+    r = run([sys.executable, f"{scripts}/contrast_checker.py", fg, bg, "--json"])
+    if r.returncode != 0:
+        sys.exit(f"contrast_checker failed for {fg} on {bg}: {r.stderr} {r.stdout}")
+    data = json.loads(r.stdout)
+    if not data["results"][0]["pass"]:
+        sys.exit(f"contrast_checker AA fail for {fg} on {bg}: {data}")
+
+# contrast_checker: --batch with @theme + .dark custom properties
+css_path = os.path.join(tmp, "theme.css")
+open(css_path, "w").write("""
+@theme { --color-canvas: oklch(0.97 0.005 250); --color-ink: oklch(0.2 0.02 250); }
+.dark { --color-canvas: oklch(0.11 0.015 250); --color-ink: oklch(0.93 0.01 245); }
+.card { color: var(--color-ink); background-color: var(--color-canvas); }
+""")
+r = run([sys.executable, f"{scripts}/contrast_checker.py", "--batch", css_path, "--json"])
+if r.returncode != 0:
+    sys.exit(f"contrast_checker --batch failed: {r.stderr} {r.stdout}")
+bdata = json.loads(r.stdout)
+selectors = [p["selector"] for p in bdata["pairs"]]
+if selectors != [".card (light)", ".card (dark)"]:
+    sys.exit(f"contrast_checker --batch expected light+dark pair, got {selectors}")
+
+# deadcode-audit: detects dead class, spares dynamic prefix
+proj = os.path.join(tmp, "proj")
+os.makedirs(os.path.join(proj, "src"), exist_ok=True)
+open(os.path.join(proj, "src", "app.css"), "w").write(".used {}\n.status-warn {}\n.unused-box {}\n")
+open(os.path.join(proj, "src", "App.tsx"), "w").write('export function A({tone}){return <div className={`used status-${tone}`} />}\n')
+r = run([sys.executable, f"{scripts}/deadcode-audit.py", os.path.relpath(proj), "--json"])
+if r.returncode != 0:
+    sys.exit(f"deadcode-audit failed: {r.stderr} {r.stdout}")
+ddata = json.loads(r.stdout)
+if ddata["css"]["dead"] != ["unused-box"] or "status-warn" not in ddata["css"]["possibly_dynamic"]:
+    sys.exit(f"deadcode-audit unexpected css result: {ddata['css']}")
+
+# a11y_scanner: detects missing alt and div onclick
+html_path = os.path.join(tmp, "bad.html")
+open(html_path, "w").write('<!doctype html><html><body><img src="x.png"><div onclick="go()">Go</div></body></html>')
+r = run([sys.executable, f"{scripts}/a11y_scanner.py", html_path, "--format", "json"])
+if r.returncode == 0:
+    sys.exit("a11y_scanner should have flagged violations")
+
+# fetch_example --list returns 106 slugs
+r = run([sys.executable, f"{scripts}/fetch_example.py", "--list"])
+slugs = [l.strip() for l in r.stdout.splitlines() if l.strip()]
+if r.returncode != 0 or len(slugs) != 106:
+    sys.exit(f"fetch_example --list expected 106 slugs, got {len(slugs)} (rc={r.returncode})")
+
+# with_server --help
+r = run([sys.executable, f"{scripts}/with_server.py", "--help"])
+if r.returncode != 0:
+    sys.exit(f"with_server --help failed: {r.stderr}")
+
+print("self-tests: ok")
+PY
 
 if [ "$fail" -eq 0 ]; then
   note "all checks passed"

@@ -9,7 +9,7 @@ Unified guide for building, auditing, and fixing web accessibility across HTML, 
 
 Includes bundled CLI tools under `scripts/`:
 - `scripts/a11y_scanner.py` — static scanner across `.html`, `.htm`, `.jsx`, `.tsx`, `.vue`, `.svelte`, `.css` (10 rule categories, severity filtering, text/JSON output)
-- `scripts/contrast_checker.py` — WCAG 2.2 AA/AAA contrast checker (`--batch` for CSS files, `--suggest` for accessible pairs)
+- `scripts/contrast_checker.py` — WCAG 2.2 AA/AAA contrast checker supporting `#hex`, `rgb()`, `hsl()`, `oklch()`, `--suggest`, and `--batch` CSS custom-property resolution (`:root`/`@theme`/`.dark`)
 - `scripts/audit-a11y.sh` — automated shell wrapper running `@axe-core/cli` and `pa11y` via `npx`
 
 ---
@@ -24,10 +24,11 @@ python3 scripts/a11y_scanner.py /path/to/project
 python3 scripts/a11y_scanner.py /path/to/project --severity critical,serious
 python3 scripts/a11y_scanner.py /path/to/project --format json
 
-# Check one foreground/background pair (AA + AAA)
+# Check one foreground/background pair (hex, rgb, hsl, or oklch)
 python3 scripts/contrast_checker.py "#777777" "#ffffff"
+python3 scripts/contrast_checker.py "oklch(0.2 0.02 250)" "oklch(0.97 0.005 250)"
 
-# Check color pairs extracted from a CSS file
+# Check color pairs extracted from a CSS file (resolves :root/@theme/.dark vars)
 python3 scripts/contrast_checker.py --batch /path/to/styles.css
 ```
 
@@ -36,7 +37,7 @@ Exit codes for `a11y_scanner.py`: `0` = pass, `1` = critical/serious found, `2` 
 ### Verify scanner findings before editing
 
 - **Static scanners report per-file, not per-page.** Landmark and skip-link rules fire on each component file even when a shared shell supplies the single `<main>`, `<nav>`, and skip link for the assembled page. Filter those out by inspecting the rendered DOM or the layout component before touching markup.
-- **`--batch` cannot resolve CSS custom properties.** A stylesheet using `var(--ink)` / `var(--surface)` yields "No color/background-color pairs found", which does not mean contrast is clean. Resolve the concrete tokens for each theme (dark and light) and pass the actual hex pairs to `contrast_checker.py` one by one; opacity on a child selector (`opacity: 0.8`) reduces effective contrast even when the token pair passes.
+- **`--batch` resolves `:root`/`@theme`/`.dark` custom properties, but not runtime opacity or JS-computed styles.** Child `opacity` (e.g., `opacity: 0.7`) reduces effective contrast even when the resolved token pair passes. Verify final rendered contrast in a browser for translucent layers or JS-assigned theme values.
 - **Check dynamically composed class names before deleting "dead" CSS.** Before pruning unused selectors, expand template literals like `status-${tone}` against the values produced at runtime; otherwise removing `.status-warn` or `.badge-error` breaks live states. Keep `@property` registrations whose custom properties are still written by JS.
 
 ---

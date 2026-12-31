@@ -83,11 +83,11 @@ The corpus reuses the same section *roles* under different names; pick the ones 
 
 | pattern | sites | examples | recipe |
 |---|---|---|---|
-| Opening load animation (headline rise, photo settle, panel clip) | 100 | affina, dillys, undertone, overtone | motion-patterns.md §1-2 |
+| Opening load animation (headline rise, photo settle, panel clip) | 100 | affina, dillys, undertone, overtone | motion-and-interaction.md |
 | Highlight / mark / strike (ink fills a word, marker slides, selection pill) | 96 | overtone (reviews ink), undertone (marker), reflow | §3, §10 |
 | Draw a line (hairline fills, dashed SVG, progress line) | 68 | dillys (seam), arcline (progress), grist | §10 |
 | Image zoom / scale settle (1.1-1.3 → 1) | 59 | affina, dillys, undertone | §3 |
-| Fixed header hides on scroll down, returns on scroll up | 59 | dillys, affina, arcline, bankermark | architecture.md kit bar |
+| Fixed header hides on scroll down, returns on scroll up | 59 | dillys, affina, arcline, bankermark | seo-and-architecture.md |
 | Pile → deal / fan out (cards start stacked or fanned, settle to grid) | 53 | overtone (programs), arcline (sports), undertone (shades), affina (club) | §6 |
 | Split words / letters (per-letter stagger, word ink) | 51 | undertone ("Louder" letters spread), overtone, arcline | §2 |
 | Sticky stage + sideways track (pinned horizontal scroll) | 50 | arcline (week), keylight (switch), grist, dillys | §4 |

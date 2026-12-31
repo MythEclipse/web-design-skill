@@ -278,6 +278,19 @@ surface colour one step off the canvas instead.
 structural decision.
 - Rebuilding the palette and calling it a redesign.
 
+### Grid Slop → Structural Fix
+
+| Grid anti-pattern | Structural fix |
+|---|---|
+| 3- or 4-column equal card grid for heterogeneous content | Asymmetric split or hairline-ruled rows sized by data weight |
+| Fake bento grid (arbitrary `col-span-2` filled with decorative fluff) | Spans earned strictly by distinct data density (e.g., primary timeline + compact status wire) |
+| Matryoshka card-in-card nesting (borders inside borders) | Single ground + `2px` section rule + `1px` hairline or `gap-px` divider |
+| Duplicate horizontal bar charts or decorative sparklines in every panel | Match each panel's form to its question (share → stacked bar, stage → path stations, time → columns/area) |
+| "Quick Actions" icon-tile grid duplicating primary navigation | Contextual inline action buttons placed where the user makes the decision |
+| Decorative donut/gauge for every single percentage | Plain inline numeral, or a threshold gauge only when comparing against a real target |
+| Uniform archive/catalog card grid | Full-bleed `0px`-radius colored mats + sticky filter bar + deliberate editorial interrupt tiles (or thumbnail-free `1px`-ruled monumental typographic rows) |
+| Floating boxed sections with disconnected edges | Continuous `1px` architectural vertical frame rails spanning sections while varying inner column splits (`65/35` → `3-col` → full-span) |
+
 ---
 
 # Checklist, stack adaptation, worked example

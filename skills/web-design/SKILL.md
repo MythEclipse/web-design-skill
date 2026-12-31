@@ -3,7 +3,7 @@ name: web-design
 description: Design, build, review, and rebuild high-craft, original web UIs — covering visual direction, anti-slop composition, DESIGN.md tokens, light/dark theming, purposeful motion, WCAG 2.2 accessibility, full-app UI rebuilds, and browser QA.
 license: MIT
 metadata:
-  version: "6.0.0"
+  version: "6.1.0"
   author: asepharyana
 ---
 
@@ -30,11 +30,22 @@ A lean, universal, contradiction-free skill for designing, building, reviewing, 
 5. **Write copy from real facts** — active voice, specific CTAs, zero invented prices/stats/reviews (`references/design-process.md`).
 6. **Verify in a real browser** at `390px` and `1440px`: zero horizontal overflow, clean console, visible focus, reduced-motion shows full content, and real DOM contrast (`references/browser-qa-and-perf.md`, `references/accessibility.md`).
 
+## Fast Path by Task
+
+| If the user asks to… | Open first | Run (if applicable) |
+|---|---|---|
+| **Design a new landing page / site** | `references/design-process.md`, `references/patterns.md` | `scripts/fetch_example.py --list` |
+| **Build a dashboard / data console** | `references/anti-template-layouts.md`, `references/design-tokens.md` | `scripts/contrast_checker.py` |
+| **Review or polish existing UI** | `references/ui-review-and-polish.md`, `references/motion-and-interaction.md` | `scripts/a11y_scanner.py` |
+| **Rebuild / redesign a multi-page app** | `references/ui-rebuild.md`, `references/design-tokens.md` | `scripts/deadcode-audit.py` |
+| **Create / extract `DESIGN.md` or dark mode** | `references/design-tokens.md`, `templates/design-tokens-spec/starter.md` | `npx -y @google/design.md lint DESIGN.md` |
+| **Audit a11y, QA, SEO, or CLS** | `references/accessibility.md`, `references/browser-qa-and-perf.md`, `references/seo-and-architecture.md` | `scripts/with_server.py`, `scripts/audit-a11y.sh` |
+
 ## Reference Modules (12 Core Guides)
 
 | Module | Use when | Path |
 |---|---|---|
-| **Design Process** | Pre-code decisions, surface modes, type/color craft, 16 AI-slop tells, copy rules, briefs & pre-launch check | `references/design-process.md` |
+| **Design Process** | Pre-code decisions, surface modes, type/color craft, 34 AI-slop anti-patterns, copy rules, briefs & pre-launch check | `references/design-process.md` |
 | **Anti-Template Layouts** | Escaping card grids on dashboards/consoles: form-from-question, poster type, rules over containers, honest charts | `references/anti-template-layouts.md` |
 | **Design Tokens & Theming** | Authoring/extracting/linting `DESIGN.md`, Tailwind v4 plain `@theme` dark/light switching, OKLCH accent split | `references/design-tokens.md` |
 | **Motion & Interaction** | Animation frequency gate, easing/duration tokens, 10 CSS scroll-driven recipes, GSAP safety, jank fixes | `references/motion-and-interaction.md` |
@@ -70,3 +81,4 @@ A lean, universal, contradiction-free skill for designing, building, reviewing, 
 8. **Treat static a11y scanner findings as leads, not verdicts:** verify composed layout landmarks and resolve CSS custom properties before editing.
 9. **Measure DOM numbers before trusting visual guesses:** compute contrast, overflow, and element counts in the browser.
 10. **Match ambition to surface mode:** dashboards and tools open straight into usable content, not behind a 100vh marketing hero.
+11. **Reject AI grid & layout slop by default:** no cookie-cutter 3-column icon-card grids, fake bento boxes, card-in-card nesting, icon-in-squircle filler, centered sparkle-pill heroes, or hover-lift on static cards (`references/design-process.md`, `references/anti-template-layouts.md`).

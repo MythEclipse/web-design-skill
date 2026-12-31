@@ -1,39 +1,49 @@
 ---
 version: alpha
-name: MyBrand
-description: One-sentence description of the visual identity.
+name: Fieldwork
+description: Warm paper ground, crisp ink hierarchy, one terracotta action, and tabular mono labels.
 colors:
-  primary: "#0F172A"
-  secondary: "#64748B"
-  tertiary: "#2563EB"
-  neutral: "#F8FAFC"
-  on-primary: "#FFFFFF"
-  on-tertiary: "#FFFFFF"
+  ground: "#F7F5F0"
+  surface: "#FFFFFF"
+  primary: "#181815"
+  secondary: "#57534E"
+  accent: "#B43E22"
+  accent-hover: "#8F2F18"
+  border: "#DDD8CE"
+  on-accent: "#FFFFFF"
+  on-primary: "#F7F5F0"
 typography:
   h1:
-    fontFamily: Inter
+    fontFamily: Instrument Sans
     fontSize: 3rem
     fontWeight: 700
-    lineHeight: 1.1
-    letterSpacing: "-0.02em"
+    lineHeight: 1.05
+    letterSpacing: "-0.03em"
   h2:
-    fontFamily: Inter
+    fontFamily: Instrument Sans
     fontSize: 2rem
     fontWeight: 600
     lineHeight: 1.2
+    letterSpacing: "-0.02em"
+  quote:
+    fontFamily: Source Serif 4
+    fontSize: 1.375rem
+    fontWeight: 400
+    lineHeight: 1.4
   body-md:
-    fontFamily: Inter
+    fontFamily: Instrument Sans
     fontSize: 1rem
-    lineHeight: 1.5
+    fontWeight: 400
+    lineHeight: 1.55
   label-caps:
-    fontFamily: Inter
+    fontFamily: JetBrains Mono
     fontSize: 0.75rem
-    fontWeight: 600
+    fontWeight: 500
     letterSpacing: "0.08em"
 rounded:
   sm: 4px
   md: 8px
-  lg: 16px
+  lg: 14px
   full: 9999px
 spacing:
   xs: 4px
@@ -43,15 +53,15 @@ spacing:
   xl: 48px
 components:
   button-primary:
-    backgroundColor: "{colors.tertiary}"
-    textColor: "{colors.on-tertiary}"
+    backgroundColor: "{colors.accent}"
+    textColor: "{colors.on-accent}"
     rounded: "{rounded.sm}"
     padding: 12px
   button-primary-hover:
-    backgroundColor: "{colors.primary}"
-    textColor: "{colors.on-primary}"
+    backgroundColor: "{colors.accent-hover}"
+    textColor: "{colors.on-accent}"
   card:
-    backgroundColor: "{colors.neutral}"
+    backgroundColor: "{colors.surface}"
     textColor: "{colors.primary}"
     rounded: "{rounded.md}"
     padding: 24px
@@ -59,41 +69,43 @@ components:
 
 ## Overview
 
-Describe the voice and feel of the brand in one or two paragraphs. What mood
-does it evoke? What emotional response should a user have on first impression?
+Warm, quiet, and readable: an editorial starter palette built to avoid default
+Inter + generic blue SaaS styling while passing WCAG AA/AAA contrast out of the
+box. Replace every font, color, and rationale to fit the actual project brief.
 
 ## Colors
 
-- **Primary ({colors.primary}):** Core text, headlines, high-emphasis surfaces.
-- **Secondary ({colors.secondary}):** Supporting text, borders, metadata.
-- **Tertiary ({colors.tertiary}):** Interaction driver — buttons, links,
-  selected states. Use sparingly to preserve its signal.
-- **Neutral ({colors.neutral}):** Page background and surface fills.
+- **Ground (`{colors.ground}`):** Warm paper page background.
+- **Surface (`{colors.surface}`):** Elevated cards, forms, and dialogs.
+- **Primary (`{colors.primary}`):** Core text and headlines (16.4:1 on ground).
+- **Secondary (`{colors.secondary}`):** Supporting metadata and borders (7.0:1 on ground).
+- **Accent (`{colors.accent}`):** Sole action driver — primary buttons, focus rings, active markers (5.5:1 with white text).
 
 ## Typography
 
-Inter for everything. Weight and size carry hierarchy, not font family. Tight
-letter-spacing on display sizes; default tracking on body.
+**Instrument Sans** for headings and body, **Source Serif 4** for pull quotes
+and editorial callouts, and **JetBrains Mono** for uppercase metadata labels
+and tabular numbers. Tight negative tracking on display sizes; neutral tracking
+on body prose.
 
 ## Layout
 
-Spacing scale is a 4px baseline. Use `md` (16px) for intra-component gaps,
-`lg` (24px) for inter-component gaps, `xl` (48px) for section breaks.
+4px spacing baseline. Use `md` (16px) for intra-component gaps, `lg` (24px) for
+inter-component gaps, and `xl` (48px) for section breaks. Prefer hairline rules
+and surface shifts over heavy drop shadows.
 
 ## Shapes
 
-Rounded corners are modest — `sm` on interactive elements, `md` on cards.
-`full` is reserved for avatars and pill badges.
+Restrained radii: `sm` (4px) on buttons and inputs, `md` (8px) on cards, `full`
+only for pills and avatars.
 
 ## Components
 
-- `button-primary` is the only high-emphasis action per screen.
-- `card` is the default surface for grouped content. No shadow by default.
+- `button-primary` is the single high-emphasis action per viewport.
+- `card` uses a 1px `{colors.border}` rule on `{colors.surface}` instead of soft shadows.
 
 ## Do's and Don'ts
 
-- **Do** use token references (`{colors.primary}`) instead of literal hex in
-  component definitions.
-- **Don't** introduce colors outside the palette — extend the palette first.
-- **Don't** nest component variants. `button-primary-hover` is a sibling,
-  not a child.
+- **Do** use token references (`{colors.primary}`) instead of literal hex in component definitions.
+- **Do** replace this starter palette with colors derived from the real brief.
+- **Don't** nest component variants — `button-primary-hover` is a sibling key, not a child.

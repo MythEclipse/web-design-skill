@@ -35,7 +35,21 @@ When the user asks for a **full UI rebuild** of a multi-page app:
 - **Scope rule (non-negotiable):** "full" means **every page and shared component** — auth, settings, admin tables, forms, empty states, error pages, and landing — not just the layout shell. Count page files before starting and report the touched count at the end.
 - **Order of work:**
   1. **Inventory** existing hex colors and `dark:` utility twins.
-  2. **Define semantic tokens** in plain Tailwind v4 `@theme` (never `@theme inline` for raw color literals — see `references/design-tokens.md`) with `.dark` overrides and `@custom-variant dark (&:where(.dark, .dark *));`.
+  2. **Define semantic tokens** in plain Tailwind v4 `@theme` (never `@theme inline` for raw color literals — see `references/design-tokens.md`) with `.dark` overrides and `@custom-variant dark (&:where(.dark, .dark *));`:
+     ```css
+     @import "tailwindcss";
+     @custom-variant dark (&:where(.dark, .dark *));
+     @theme {
+       --color-ground: #f7f5f0; --color-panel: #ffffff; --color-line: #ddd8ce;
+       --color-ink: #181815; --color-muted: #57534e;
+       --color-accent: #b43e22; --color-on-accent: #ffffff;
+     }
+     .dark {
+       --color-ground: #11110f; --color-panel: #181815; --color-line: #2e2c26;
+       --color-ink: #f2efe8; --color-muted: #a6a296;
+       --color-accent: #e06d4d; --color-on-accent: #141210;
+     }
+     ```
   3. **Bulk-migrate** old classes to semantic tokens **longest-first** (`bg-emerald-100 text-emerald-800` before `bg-emerald-50`). Use negative lookbehind on `bg-white` so translucent overlays and SVG artwork stay intact. Never let an earlier replacement emit a string a later rule matches.
   4. **Rebuild the shell & primitives once:** `AppLayout` (sticky header, mobile drawer closing on Escape and route change, theme toggle), `AuthLayout`, `Form` primitives, scrollable tab strips (`overflow-x-auto`), `overflow-x-auto` tables with explicit column widths (`w-full` on name column, `w-px` on numeric/action columns), and `gap-px bg-line` hairline stat strips.
   5. **Rebuild page by page** in batches; run formatter + typecheck + build after each batch.
