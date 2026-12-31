@@ -114,8 +114,15 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 const lenis = new Lenis({ smoothWheel: true });
 lenis.on("scroll", ScrollTrigger.update);
-gsap.ticker.add((time) => lenis.raf(time * 1000));
+const onTick = (time: number) => lenis.raf(time * 1000);
+gsap.ticker.add(onTick);
 gsap.ticker.lagSmoothing(0);
+
+// Cleanup on unmount (prevents duplicate tickers in React Strict Mode / SPA routes)
+return () => {
+  gsap.ticker.remove(onTick);
+  lenis.destroy();
+};
 ```
 
 ### C. Six Complex Choreography Patterns
@@ -216,7 +223,7 @@ Use native CSS scroll-driven scenes for zero-dependency static HTML pages or sim
 }
 ```
 
-*Baseline note:* Chrome/Edge 138+, Safari 26.2+, Firefox 159+ support both scroll-driven animations and `sibling-index()`.
+*Baseline note:* modern browsers with scroll-driven animation support also support `sibling-index()`.
 
 ### Key recipes (vary by chapter)
 

@@ -1,6 +1,6 @@
 # web-design-skill
 
-A lean, universal [Agent Skill](https://agentskills.io) (**v6.7.0**, ~2.6 MB) for designing, building, reviewing, and rebuilding original, high-craft web UIs.
+A lean, universal [Agent Skill](https://agentskills.io) (**v6.7.1**, ~2.6 MB) for designing, building, reviewing, and rebuilding original, high-craft web UIs.
 
 Works out of the box in **Claude Code, Codex, Antigravity, Cursor, Hermes**, and any tool supporting the `agentskills.io` format — zero platform-specific wrappers, zero compiled binaries, zero bloated media dumps.
 
@@ -9,7 +9,7 @@ Works out of the box in **Claude Code, Codex, Antigravity, Cursor, Hermes**, and
 | Path | Contents |
 |---|---|
 | `skills/web-design/SKILL.md` | Core 6-step design method, craft floor, and routing table |
-| `skills/web-design/references/*.md` | **12 cohesive, contradiction-free modules** (design process, anti-template layouts, `DESIGN.md` tokens & theming, motion & interaction, UI review & polish, UI rebuild, WCAG 2.2 accessibility, browser QA & CLS, SEO & architecture, patterns, examples catalog, reference design systems) |
+| `skills/web-design/references/*.md` | **12 cohesive reference modules** (design process, anti-template layouts, `DESIGN.md` tokens & theming, motion & interaction, UI review & polish, UI rebuild, WCAG 2.2 accessibility, browser QA & CLS, SEO & architecture, patterns, examples catalog, reference design systems) |
 | `skills/web-design/references/examples/` | **106** real-world 8B `DESIGN.md` studies (learn mechanisms, never clone verbatim) |
 | `skills/web-design/templates/reference-design-systems/` | **54** real-world site CSS token studies |
 | `skills/web-design/templates/design-tokens-spec/starter.md` | Starter `DESIGN.md` template |

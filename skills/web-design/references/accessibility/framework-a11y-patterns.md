@@ -427,7 +427,7 @@ function Modal({ isOpen, onClose, children, title }) {
 }
 ```
 
-#### Focus Appearance (2.4.11 -- NEW in WCAG 2.2)
+#### Focus Appearance (2.4.13 -- NEW in WCAG 2.2)
 
 ```css
 /* BEFORE */

@@ -5,7 +5,7 @@ description: "Full-app semantic-token rebuilds, dashboard overhauls, redesign pl
 
 # UI Rebuild & Redesign Overhaul
 
-Use this module when transforming an **existing** application — a full multi-page semantic-token rebuild, a dashboard structural overhaul, or a pre-rebuild redesign plan. For new pages from scratch, start with `references/design-process.md`.
+Use this module when transforming an **existing** application — a full multi-page semantic-token rebuild, a dashboard structural overhaul, or a pre-rebuild redesign plan. For new pages from scratch, start with `design-process.md`.
 
 ---
 
@@ -15,12 +15,12 @@ Before changing any code on an existing product:
 
 1. **Mine git history for killed directions:**
    ```bash
-   git log --all --oneline -i --grep="revert" --grep="redesign" --grep="design" | head -n 30
+   git log --all --oneline -i -E --grep="revert|redesign|design" | head -n 30
    ```
    Never re-propose a visual metaphor or navigation pattern that already got reverted.
 2. **Measure the declared-vs-consumed gap:**
    ```bash
-   python3 scripts/deadcode-audit.py /path/to/project [src-subdir]
+   python3 ../scripts/deadcode-audit.py /path/to/project [src-subdir]
    ```
    Checks unused CSS classes, unimported UI components, unused `package.json` dependencies, and unconsumed API/event types.
 3. **Inspect active lint/design gates** (`.oxlintrc.json`, `biome.json`, ESLint) so new styles fit the repository's rules (e.g., no raw hex or inline styles).
@@ -35,7 +35,7 @@ When the user asks for a **full UI rebuild** of a multi-page app:
 - **Scope rule (non-negotiable):** "full" means **every page and shared component** — auth, settings, admin tables, forms, empty states, error pages, and landing — not just the layout shell. Count page files before starting and report the touched count at the end.
 - **Order of work:**
   1. **Inventory** existing hex colors and `dark:` utility twins.
-  2. **Define semantic tokens** in plain Tailwind v4 `@theme` (never `@theme inline` for raw color literals — see `references/design-tokens.md`) with `.dark` overrides and `@custom-variant dark (&:where(.dark, .dark *));`:
+  2. **Define semantic tokens** in plain Tailwind v4 `@theme` (never `@theme inline` for raw color literals — see `design-tokens.md`) with `.dark` overrides and `@custom-variant dark (&:where(.dark, .dark *));`:
      ```css
      @import "tailwindcss";
      @custom-variant dark (&:where(.dark, .dark *));
@@ -70,7 +70,7 @@ Choose the mode that matches what the user actually needs:
 
 | Mode | When to Use | Approach |
 |---|---|---|
-| **Craft on Usable Shell** *(recommended default)* | Daily-use operational tools where users want it "better, sharper, less boring" | Keep familiar navigation (rail/topbar); transform content hierarchy using `references/anti-template-layouts.md` (poster-scale primary readout, rules over cards, data-matched forms), decisive theme, crisp motion, and a mobile lightness gate. |
+| **Craft on Usable Shell** *(recommended default)* | Daily-use operational tools where users want it "better, sharper, less boring" | Keep familiar navigation (rail/topbar); transform content hierarchy using `anti-template-layouts.md` (poster-scale primary readout, rules over cards, data-matched forms), decisive theme, crisp motion, and a mobile lightness gate. |
 | **Structural Overhaul** | User explicitly rejects the standard 5-bar dashboard shell ("top bar + left rail + grid + right rail + prompt bar") | Replace the spatial structure with a distinct metaphor. **Confirm radical navigation metaphors (e.g., 3D node graphs) as a reversible branch/PoC first** — all technical checks can pass while users still reject it for daily usability. |
 | **Layperson Overhaul** | "Make it understandable to non-experts" | Keep the familiar layout. Add a plain-language narrative hero, single-word verdicts with concrete numbers, inline glossary tooltips, human-formatted chart axes (`$200K`, not `200000`), and demote raw metrics to lower collapsible sections. |
 

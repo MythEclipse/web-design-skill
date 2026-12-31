@@ -38,8 +38,8 @@ The **dashboard form-selection rules** below target data-heavy tools and console
 
 | catalog | load |
 |---|---|
-| Full form library with markup sketches and when each form is wrong | [form-selection.md](references/anti-template-layouts/form-selection.md) |
-| Copy-paste CSS: token layer, poster type, rules, dividers, ground | [type-and-rules-css.md](references/anti-template-layouts/type-and-rules-css.md) |
+| Full form library with markup sketches and when each form is wrong | [form-selection.md](anti-template-layouts/form-selection.md) |
+| Copy-paste CSS: token layer, poster type, rules, dividers, ground | [type-and-rules-css.md](anti-template-layouts/type-and-rules-css.md) |
 
 ---
 
@@ -104,7 +104,7 @@ biggest"?** If not, a ranked bar list is doing violence to the data, and the
 reader will feel it even if they cannot name it.
 
 Full table with markup sketches and the cases where each form is wrong:
-`references/anti-template-layouts/form-selection.md`.
+`anti-template-layouts/form-selection.md`.
 
 ---
 
@@ -134,7 +134,7 @@ jumps, not 14/16/18/20/24.
   tabular-nums`.
 - **An 11px floor.** Below that, a label is decoration pretending to be content.
 
-Copy-paste CSS for the scale: `references/anti-template-layouts/type-and-rules-css.md`.
+Copy-paste CSS for the scale: `anti-template-layouts/type-and-rules-css.md`.
 
 ## Rules instead of containers
 
@@ -369,7 +369,7 @@ The method is CSS-native and portable:
   with `.dark` overrides (or in `:root` / `.dark` aliased via `@theme inline`
   when referencing those separate custom properties — never put raw color
   literals in `@theme inline`, or dark mode freezes at light values; see
-  `references/design-tokens.md`). Do not assemble new colour or spacing in the
+  `design-tokens.md`). Do not assemble new colour or spacing in the
   JSX — a design lint that forbids raw values and arbitrary values will
   (correctly) reject it, and the next person will not find the decision.
 - **Plain CSS**: the same, minus the theme bridge.
@@ -378,7 +378,7 @@ The method is CSS-native and portable:
 - **Anything else**: if you cannot express the poster scale, the rules and the
   ground as custom properties, the constraint is in the tooling, not the design.
 
-See `references/anti-template-layouts/type-and-rules-css.md` for the concrete recipes.
+See `anti-template-layouts/type-and-rules-css.md` for the concrete recipes.
 
 ## Worked example
 

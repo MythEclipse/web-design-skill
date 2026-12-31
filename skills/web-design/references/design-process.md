@@ -7,7 +7,7 @@ description: "Six pre-code decisions, surface modes, type/color craft, AI-slop t
 
 A page reads as generic when nobody made its decisions; the model fills each gap with the most-seen default. Make the decisions *before* writing code, and every downstream choice becomes specific and coherent.
 
-Empirical patterns from 106 real-world sites live in `references/patterns.md`, and individual studies live in `references/examples/`. **Treat every study as a code and craft reference to learn mechanisms from** — never as a template to clone verbatim.
+Empirical patterns from 106 real-world sites live in `patterns.md`, and individual studies live in `examples/`. **Treat every study as a code and craft reference to learn mechanisms from** — never as a template to clone verbatim.
 
 ---
 
@@ -54,7 +54,7 @@ Avoiding generic AI slop does **not** mean shipping a bare, empty, minimal page.
 6. **Layered tonal hierarchy & chromatic tension:** build 3–4 calibrated surface steps (`ground → sunken → surface → elevated`), split accent roles (`--fill`, `--on-fill`, `--signal`), and use deliberate inverted-polarity callout bands.
 
 ### C. Editorial Typography & Scale Drama
-7. **Extreme scale contrast (`4x–7x`):** engineer dramatic display-to-micro contrast paired with 2–3 distinct font voices (characterful display + crisp body + tabular mono or editorial serif accent).
+- **Extreme scale contrast (`≥3.5x` floor, engineered `4x–7x`):** engineer dramatic display-to-micro contrast paired with 2–3 distinct font voices (characterful display + crisp body + tabular mono or editorial serif accent).
 8. **Expressive typographic devices:** use two-tone luminance split headlines, inline visual pills inside display sentences, outlined ghost numerals (`-webkit-text-stroke`) beside filled primary figures, or bilingual/technical lockups.
 9. **Monumental typographic index:** replace thumbnail card grids in at least one major section with `1px`-ruled oversized interactive typographic rows that reveal preview media, shift ground, or expand specs on hover/focus.
 
@@ -107,13 +107,13 @@ Before coding any flagship site or overhaul, commit in writing to:
 - **Font discipline:** 1–2 families for most UIs (3 max with a deliberate accent face). Never default to Inter without a reason. Use `text-wrap: balance` on headings, `text-wrap: pretty` on body, `font-variant-numeric: tabular-nums` on changing numbers.
 
 ### Color & Material Honesty
-- **Intentional grounds with layered depth.** Avoiding generic purple SaaS gradients does *not* mean shipping an empty sterile white/black page — use tinted neutrals (`C = 0.004–0.015`), a **5-step surface scale** (`sunken → ground → card → elevated → inverted`), architectural `1px` rails, ground-polarity shifts (`60–30–10`), dark top-edge specular rims, and directional photo scrims (`≥ 4.5:1`). Full OKLCH system: `references/design-tokens.md`.
+- **Intentional grounds with layered depth.** Avoiding generic purple SaaS gradients does *not* mean shipping an empty sterile white/black page — use tinted neutrals (`C = 0.004–0.015`), a **5-step surface scale** (`sunken → ground → card → elevated → inverted`), architectural `1px` rails, ground-polarity shifts (`60–30–10`), dark top-edge specular rims, and directional photo scrims (`≥ 4.5:1`). Full OKLCH system: `design-tokens.md`.
 - **Contrast floor:** body text `≥ 4.5:1`, large text (`≥ 24px` or `≥ 18.66px` bold) and UI components `≥ 3:1`. Check every pair including buttons and text over photos.
 - **Material honesty:** communicate hierarchy and affordance with scale, weight, spacing, border, and surface contrast — not soft drop shadows on every box.
 - **Shape language:** pick corners intentionally by role (e.g., square rules + pill buttons, or one shared small radius scale). Avoid identical radius + soft shadow on every card.
 
 ### Layout Beyond Template Grids
-Replace "hero + 3 icon cards" with a form shaped like the business: menu board (alternating rows), price/spec table, hairline grid, stacked sheets, sticky photo column beside a list, or a ruled timeline. For dashboards and data consoles, load `references/anti-template-layouts.md`.
+Replace "hero + 3 icon cards" with a form shaped like the business: menu board (alternating rows), price/spec table, hairline grid, stacked sheets, sticky photo column beside a list, or a ruled timeline. For dashboards and data consoles, load `anti-template-layouts.md`.
 
 ### Responsive Across Every Device (Full-Screen Desktop + Zero-Overflow Mobile)
 - **Desktop (`1024px`, `1440px`, `1920px+`):** Full-bleed `width: 100%` sections, headers, heroes, dashboards, and footers with fluid gutters (`padding-inline: clamp(1rem, 4vw, 4rem)`). **Never** box the site inside a narrow centered frame or outer wallpaper bezel; constrain only long-form prose paragraphs to `max-width: 65ch–75ch`.
@@ -141,7 +141,7 @@ Replace "hero + 3 icon cards" with a form shaped like the business: menu board (
 | 3-column equal icon-card grid (`grid-cols-3` of identical rounded boxes) | Menu board, ruled table, alternating split rows, timeline, or list shaped like the domain |
 | Fake bento grids (arbitrary `col-span-2` boxes padded with fluff or oversized icons) | Spans earned strictly by distinct data density, or a clean asymmetric split |
 | Card-inside-card nesting (Matryoshka rounded borders + uniform padding) | One ground + `2px` section rule + `1px` hairline dividers or `gap-px` grids |
-| 4–8 equal KPI tile strip at uniform `24–28px` size | One poster-scale primary number + one secondary figure (see `references/anti-template-layouts.md`) |
+| 4–8 equal KPI tile strip at uniform `24–28px` size | One poster-scale primary number + one secondary figure (see `anti-template-layouts.md`) |
 | Centered hero + sparkle pill badge (`✨ Introducing…`) + dual buttons + faux browser mockup | Open with what is most yours (real product, work, or thesis) + one clear action |
 | Conveyor-belt section order (Hero → Logos → 3-Card Features → Bento → 3 Pricing → 3 Testimonials → FAQ → Gradient CTA → 4-Col Footer) | Order sections strictly by the questions the visitor asks first |
 | Cookie-cutter 3-tier pricing cards with glowing/scaled middle "Most Popular" card | Clear comparison table or plain ruled columns sized to the real offer |
@@ -160,7 +160,7 @@ Replace "hero + 3 icon cards" with a form shaped like the business: menu board (
 | Animated glowing / rotating conic-gradient borders on static cards | Static `1px` hairline border using the palette's border token |
 | Pure `#000000` flat void dark mode with glowing cards/borders, or naive light-mode inversion | Layered near-black (e.g., `#08090a` / `oklch(0.11 0.015 250)`) for UI-heavy dark apps; reserve pure `#000000` strictly for studio-lit photography, full-bleed video, or stark editorial contrast |
 | Semantic status colors used as decoration, or "no data" painted green | Status colors reserved strictly for facts; unmeasured/empty = hatched or outline |
-| Default `slate-900` bg + `slate-800` card + `slate-700` border + `indigo-400` autopilot, or `#FFFFFF` card on `#FFFFFF` ground with heavy gray shadow | Trade-tinted OKLCH 5-step surface scale (`ΔL ≥ 0.03` dark / `0.025` light) + `1px` alpha hairlines + dark top specular rim (`references/design-tokens.md`) |
+| Default `slate-900` bg + `slate-800` card + `slate-700` border + `indigo-400` autopilot, or `#FFFFFF` card on `#FFFFFF` ground with heavy gray shadow | Trade-tinted OKLCH 5-step surface scale (`ΔL ≥ 0.03` dark / `0.025` light) + `1px` alpha hairlines + dark top specular rim (`design-tokens.md`) |
 | Muddy mid-lightness (`L ≈ 0.45–0.60`) colored card fills, saturated status wallpaper cards, or stacked `opacity` breaking text contrast | Soft `8–14%` tinted washes or `≥ 7:1` solid editorial fills, `2–3px` semantic leading bars/triads, and opaque AA-verified ink tokens |
 
 ### C. Typography & Hierarchy Anti-Patterns (6)
@@ -186,7 +186,7 @@ Replace "hero + 3 icon cards" with a form shaped like the business: menu board (
 |---|---|
 | Fade-up (`opacity: 0; translateY(20px)`) on every single block on scroll | Varied, choreographed **GSAP (`ScrollTrigger`, `SplitText`, `Flip`)** or CSS scroll-driven scenes with real physical weight |
 | Hover-lift (`hover:-translate-y-1 shadow-xl`) on static, non-clickable cards | Reserve hover affordances for genuinely interactive links and controls |
-| Animating frequent (100+/day) or keyboard-initiated controls | Instant response — no animation (see `references/motion-and-interaction.md`) |
+| Animating frequent (100+/day) or keyboard-initiated controls | Instant response — no animation (see `motion-and-interaction.md`) |
 | Gratuitous floating sparkle FAB (`✨ Ask AI`) or faux-terminal typing effect | Real product entry points rooted in the actual workflow |
 | Flat, lifeless zero-motion on **Persuade** / **Experience** sites | Purposeful multi-scene **GSAP 3.13+ + Lenis** timelines (pinned stories, `Flip` morphs, `quickTo` physics), always gated on `prefers-reduced-motion` |
 

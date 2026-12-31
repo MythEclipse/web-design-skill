@@ -9,7 +9,7 @@ Covers two tightly connected jobs:
 1. **Formal token specifications** using Google's open `DESIGN.md` format (Apache-2.0, `google-labs-code/design.md`).
 2. **Runtime light/dark theming** in Tailwind CSS v4 and React without silent CSS freeze bugs.
 
-Starter template: `templates/design-tokens-spec/starter.md`.
+Starter template: `../templates/design-tokens-spec/starter.md`.
 
 ---
 

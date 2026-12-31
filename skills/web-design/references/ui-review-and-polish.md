@@ -38,7 +38,7 @@ Use this module when building, reviewing, or polishing any interface. Pick the o
 - **Typography floors:** body weight `≥ 400` below `18px` (weights `100–300` only at `28px+`); unitless line-height (`1.1` display, `1.2–1.3` headings, `1.5–1.6` body); measure `60–75ch`; `font-variant-numeric: tabular-nums` on changing numbers; `text-wrap: balance` on headings, `text-wrap: pretty` on body; real ellipsis `…` and curly quotes `“ ”`.
 - **iOS & viewport:** inputs `≥ 16px` to prevent auto-zoom on focus; use `h-dvh` instead of `h-screen`; respect `env(safe-area-inset-*)` on fixed/full-bleed chrome.
 - **Scroll & flex safety:** `overscroll-behavior: contain` on scrollable modals/drawers/sheets; `min-w-0` on flex/grid content children so truncation and `<pre>` `overflow-x-auto` work without blowing out the page width.
-- **Surface & card color calibration:** separate cards from ground with `ΔL ≥ 0.025` (light) / `≥ 0.03` (dark) + `1px` alpha hairlines (`0.08–0.12`), add a dark top-edge specular rim (`inset 0 1px 0 oklch(1 0 0 / 0.08)`), keep muted ink `≥ 4.5:1` (never stack `opacity` on muted text), and protect text over photos with a directional scrim (`references/design-tokens.md`).
+- **Surface & card color calibration:** separate cards from ground with `ΔL ≥ 0.025` (light) / `≥ 0.03` (dark) + `1px` alpha hairlines (`0.08–0.12`), add a dark top-edge specular rim (`inset 0 1px 0 oklch(1 0 0 / 0.08)`), keep muted ink `≥ 4.5:1` (never stack `opacity` on muted text), and protect text over photos with a directional scrim (`design-tokens.md`).
 - **Hover gating:** wrap hover-only styles in `@media (hover: hover)`.
 
 ### Copy-Paste Craft Snippets
@@ -69,7 +69,7 @@ Use this module when building, reviewing, or polishing any interface. Pick the o
 - Icon-only buttons need `aria-label`; decorative icons need `aria-hidden="true"`.
 - Every form control needs a visible `<label>` (placeholder is never a label).
 - Async updates (toasts, validation) use `aria-live="polite"`; images need `alt` (or `alt=""` if decorative).
-- Deep WCAG 2.2 rules and CLI scanner: `references/accessibility.md`.
+- Deep WCAG 2.2 rules and CLI scanner: `accessibility.md`.
 
 ### Forms, state & navigation
 - Meaningful `name`, `autocomplete`, `type`, and `inputmode`; disable `spellCheck` on emails, codes, and usernames.
@@ -92,7 +92,7 @@ Use this module when building, reviewing, or polishing any interface. Pick the o
 `user-scalable=no` / `maximum-scale=1`, `onPaste` + `preventDefault`, `transition: all`, `outline-none` without a replacement, `<div>`/`<span>` click handlers, images without dimensions, unvirtualized large lists, unlabeled inputs, icon buttons without `aria-label`, hardcoded date/number formats, unjustified `autoFocus`.
 
 **Visual, Grid & AI-Slop:**
-3-column equal icon-card grids, fake bento grids, Matryoshka card-in-card nesting, artificially boxed/framed desktop layouts wasting screen width on `1440px+`, any horizontal overflow on `320–430px` mobile, default `slate-900/800/700 + indigo-400` dark autopilot, same-color cards on same-color ground with muddy shadows, muddy mid-lightness card fills, un-scrimmed text over photos, oversimplified or monotonous layouts (consecutive sections repeating the same grid, flat single-ground brochure with zero interactive artifacts or GSAP choreography, flat `< 2.5x` type scale, or simplified stubs replacing requested complexity), hover-lift (`hover:-translate-y-1`) on static non-clickable cards, icon-in-a-tinted-squircle filler, gradient-clipped headline spans, eyebrow pills above every section heading, fade-up on every block, bare spinner-on-white loading screens when a structural skeleton or thematic boot state belongs, fake testimonials or logo clouds, and generic buzzword headlines. For concrete replacements, see `references/design-process.md` and `references/anti-template-layouts.md`.
+3-column equal icon-card grids, fake bento grids, Matryoshka card-in-card nesting, artificially boxed/framed desktop layouts wasting screen width on `1440px+`, any horizontal overflow on `320–430px` mobile, default `slate-900/800/700 + indigo-400` dark autopilot, same-color cards on same-color ground with muddy shadows, muddy mid-lightness card fills, un-scrimmed text over photos, oversimplified or monotonous layouts (consecutive sections repeating the same grid, flat single-ground brochure with zero interactive artifacts or GSAP choreography, flat `< 2.5x` type scale, or simplified stubs replacing requested complexity), hover-lift (`hover:-translate-y-1`) on static non-clickable cards, icon-in-a-tinted-squircle filler, gradient-clipped headline spans, eyebrow pills above every section heading, fade-up on every block, bare spinner-on-white loading screens when a structural skeleton or thematic boot state belongs, fake testimonials or logo clouds, and generic buzzword headlines. For concrete replacements, see `design-process.md` and `anti-template-layouts.md`.
 
 ---
 

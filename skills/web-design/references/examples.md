@@ -5,13 +5,13 @@ description: "Catalog of 106 web code studies (learn craft, never clone)."
 
 # Code & Craft Study Examples: 106 Real-World Sites
 
-Source: https://8b.com/templates/ (106 MIT-licensed sites, Dec 2026). Each entry has a full `DESIGN.md` breakdown at `references/examples/<slug>.md` (tokens, colour jobs, typography scale, layout, shapes, motion per section) and source you can fetch with `scripts/fetch_example.py <slug> <dir>`.
+Source: https://8b.com/templates/ (106 MIT-licensed sites, Dec 2026). Each entry has a full `DESIGN.md` breakdown at `examples/<slug>.md` (tokens, colour jobs, typography scale, layout, shapes, motion per section) and source you can fetch with `../scripts/fetch_example.py <slug> <dir>`.
 
 ## How to Study Code Examples (Never Clone Templates)
 
 Treat these 106 sites as a **code library to dissect and learn from**, not as cookie-cutter templates to reuse verbatim across projects:
 
-1. **Dissect mechanisms, not skins.** Open `references/examples/<slug>.md` or fetch its HTML/CSS source to understand *how* a problem is solved: scroll-timeline math, responsive grid collapse, contrast hierarchy, `clamp()` type scaling, or state transitions.
+1. **Dissect mechanisms, not skins.** Open `examples/<slug>.md` or fetch its HTML/CSS source to understand *how* a problem is solved: scroll-timeline math, responsive grid collapse, contrast hierarchy, `clamp()` type scaling, or state transitions.
 2. **Cross-pollinate 2–3 sources, then close them.** Borrow at most one structural, motion, or typographic insight per source from *different* entries. Close the references before writing code so the result belongs 100% to the user's brief.
 3. **Anti-monotony rule.** Never repeat the same slug, layout skeleton, font pairing, or colour palette across unrelated tasks.
 

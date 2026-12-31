@@ -26,7 +26,7 @@ def list_slugs() -> list:
 
 
 def get(url: str) -> str:
-    req = urllib.request.Request(url, headers={"User-Agent": "web-design-skill/6.1"})
+    req = urllib.request.Request(url, headers={"User-Agent": "web-design-skill/6.7.1"})
     with urllib.request.urlopen(req, timeout=30) as r:
         return r.read().decode("utf-8", "replace")
 
@@ -46,6 +46,11 @@ def main() -> int:
 
     if not args.slug or not args.out_dir:
         parser.error("Provide <slug> and <out-dir>, or use --list.")
+
+    # Guard against path-traversal / SSRF edges: only well-formed slugs
+    # are allowed anywhere near the request URL.
+    if not re.fullmatch(r"[a-z0-9](?:[a-z0-9-]*[a-z0-9])?", args.slug):
+        sys.exit(f"invalid slug '{args.slug}' — expected ^[a-z0-9]([a-z0-9-]*[a-z0-9])?$")
 
     if slugs and args.slug not in slugs:
         sys.exit(f"unknown slug '{args.slug}' — run with --list to see {len(slugs)} bundled slugs")
