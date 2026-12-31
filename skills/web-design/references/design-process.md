@@ -258,7 +258,7 @@ Facts from the owner: <prices, hours, names, addresses, policies — list what i
 - Every missing business fact — never invent
 
 ## Verify
-- 390px and 1440px, reduced motion on, Tab reaches every control, console clean
+- 360px/390px mobile, 768px tablet, 1440px/1920px full-screen desktop, reduced motion on, Tab reaches every control, console clean
 ```
 
 ### Anti-Regression Adaptation Prompt
@@ -266,7 +266,7 @@ Facts from the owner: <prices, hours, names, addresses, policies — list what i
 Open index.html, AGENTS.md, and DESIGN.md. Replace the demo text with the facts below.
 Do not invent numbers, names, prices, or addresses — leave a visible TODO and ask when missing.
 Keep the fonts, :root variables, layout, and animations. Change content only; no new gradients,
-cards, or sections. When done, check at 390px and 1440px and report any overflow.
+cards, or sections. When done, check at 360px/390px, 768px, and 1440px/1920px and report any overflow.
 ```
 
 ---
@@ -277,7 +277,7 @@ cards, or sections. When done, check at 390px and 1440px and report any overflow
 2. Read every headline aloud; rewrite around a fact if a competitor could use it.
 3. Delete any logo, quote, or number you cannot verify.
 4. Ensure real images with explicit `width`/`height` and descriptive `alt` (or `alt=""` if decorative).
-5. At `390px` width: zero horizontal overflow, comfortable tap targets, menus open and close.
+5. Across `360px`/`390px` (mobile), `768px` (tablet), and `1440px`/`1920px` (desktop): zero horizontal overflow, full-bleed unboxed desktop bands, comfortable tap targets (`≥ 44px`), menus open and close.
 6. Tab through the entire page: focus is always visible, every link and control reachable.
 7. Enable `prefers-reduced-motion: reduce` and reload: all content renders in full.
 8. Submit every form (valid and invalid) and verify real feedback.

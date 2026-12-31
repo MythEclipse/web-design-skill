@@ -54,6 +54,7 @@ stale_pats = [
     r'motion-patterns\.md', r'design-principles\.md', r'copy-and-prompting\.md',
     r'light-dark-theming\.md', r'(?<!seo-and-)architecture\.md',
     r'scripts/accessibility/', r'scripts/browser-qa/', r'scripts/ui-rebuild/',
+    r'\btells?\s*#\d+',
 ]
 docs = [os.path.join(skill, "SKILL.md")]
 docs += [p for p in sorted(glob.glob(os.path.join(skill, "references", "**", "*.md"), recursive=True)) if f"{os.sep}examples{os.sep}" not in p]
@@ -273,6 +274,53 @@ if r.returncode != 0 or len(slugs) != 106:
 r = run([sys.executable, f"{scripts}/with_server.py", "--help"])
 if r.returncode != 0:
     sys.exit(f"with_server --help failed: {r.stderr}")
+
+# contrast_checker: alpha compositing regression (rgba 0.5 black on white ~3.95:1, NOT 21:1)
+r = run([sys.executable, f"{scripts}/contrast_checker.py", "rgba(0, 0, 0, 0.5)", "#ffffff", "--json"])
+adata = json.loads(r.stdout)
+if r.returncode != 1 or not (3.8 <= adata["ratio"] <= 4.1):
+    sys.exit(f"contrast_checker rgba alpha regression: rc={r.returncode} ratio={adata['ratio']}")
+
+# contrast_checker: oklch alpha compositing regression
+r = run([sys.executable, f"{scripts}/contrast_checker.py", "oklch(0.18 0.01 82 / 0.5)", "oklch(0.96 0.008 82)", "--json"])
+odata = json.loads(r.stdout)
+if odata["ratio"] >= 5.0:
+    sys.exit(f"contrast_checker oklch alpha regression: ratio={odata['ratio']}")
+
+# contrast_checker: --batch strips comments & routes @media prefers-color-scheme: dark properly
+mc_css = os.path.join(tmp, "media.css")
+open(mc_css, "w").write("""
+/* .dark { --color-canvas: #000000; } */
+:root { --color-canvas: #ffffff; --color-ink: #111111; }
+@media (prefers-color-scheme: dark) {
+  :root { --color-canvas: #111111; --color-ink: #eeeeee; }
+}
+.btn { color: var(--color-ink); background: var(--color-canvas); }
+""")
+r = run([sys.executable, f"{scripts}/contrast_checker.py", "--batch", mc_css, "--json"])
+mdata = json.loads(r.stdout)
+pairs = {p["selector"]: (p["foreground"], p["background"]) for p in mdata["pairs"]}
+if pairs.get(".btn (light)") != ("#111111", "#ffffff") or pairs.get(".btn (dark)") != ("#eeeeee", "#111111"):
+    sys.exit(f"contrast_checker comment/@media regression: {pairs}")
+
+# a11y_scanner: JSX arrow-function '>' and htmlFor regression (zero false positives)
+tsx_path = os.path.join(tmp, "Clean.tsx")
+open(tsx_path, "w").write('<main><nav><a href="#m">skip to content</a></nav><img onClick={() => go()} alt="Hero" src="/a.png" /><label htmlFor="q">Q</label><input id="q" onChange={(e) => set(e)} /></main>\n')
+r = run([sys.executable, f"{scripts}/a11y_scanner.py", tsx_path, "--format", "json"])
+tdata = json.loads(r.stdout)
+bad_rules = {f["rule_id"] for f in tdata["findings"]} & {"img-alt-missing", "form-input-no-label", "form-orphan-label"}
+if bad_rules:
+    sys.exit(f"a11y_scanner JSX false positives: {bad_rules}")
+
+# deadcode-audit: multi-selector CSS rule detects unused class
+proj2 = os.path.join(tmp, "proj2")
+os.makedirs(os.path.join(proj2, "src"), exist_ok=True)
+open(os.path.join(proj2, "src", "multi.css"), "w").write(".card, .unused-panel { color: red; }\n")
+open(os.path.join(proj2, "src", "App.tsx"), "w").write('export function A(){return <div className="card" />}\n')
+r = run([sys.executable, f"{scripts}/deadcode-audit.py", os.path.relpath(proj2), "--json"])
+d2 = json.loads(r.stdout)
+if d2["css"]["dead"] != ["unused-panel"]:
+    sys.exit(f"deadcode-audit multi-selector regression: {d2['css']}")
 
 print("self-tests: ok")
 PY

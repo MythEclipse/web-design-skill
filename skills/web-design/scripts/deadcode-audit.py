@@ -75,13 +75,18 @@ def main() -> int:
     # 1. CSS classes & duplicate @keyframes
     if css_files:
         css = "\n".join(open(f, encoding="utf-8", errors="ignore").read() for f in css_files)
-        declared = set(re.findall(r"\.([a-zA-Z][\w-]*)\s*\{", css))
+        css_no_comments = re.sub(r"/\*.*?\*/", "", css, flags=re.DOTALL)
+        declared = set()
+        for header in re.findall(r"([^{};]+)\{", css_no_comments):
+            if header.strip().startswith("@"):
+                continue
+            declared |= set(re.findall(r"\.([a-zA-Z][\w-]*)", header))
         referenced = {c for c in declared if re.search(r"(?<![\w-])" + re.escape(c) + r"(?![\w-])", alltext)}
         prefixes = _find_dynamic_prefixes(alltext)
         unmatched = sorted(declared - referenced)
         possibly_dynamic = [c for c in unmatched if any(c.startswith(p) for p in prefixes)]
         dead = [c for c in unmatched if c not in possibly_dynamic]
-        dupes = {k: v for k, v in Counter(re.findall(r"@keyframes\s+([\w-]+)", css)).items() if v > 1}
+        dupes = {k: v for k, v in Counter(re.findall(r"@keyframes\s+([\w-]+)", css_no_comments)).items() if v > 1}
         report["css"] = {
             "declared": len(declared),
             "used": len(referenced),
@@ -90,11 +95,17 @@ def main() -> int:
             "duplicate_keyframes": dupes,
         }
 
-    # 2. Vendored UI primitives
+    # 2. Vendored UI primitives (.tsx/.jsx/.ts/.vue/.svelte)
     ui_dir = os.path.join(src, "components", "ui")
-    ui = sorted(os.path.basename(p)[:-4] for p in glob.glob(os.path.join(ui_dir, "*.tsx")))
+    ui = sorted(
+        {
+            os.path.splitext(os.path.basename(p))[0]
+            for ext in ("*.tsx", "*.jsx", "*.ts", "*.vue", "*.svelte")
+            for p in glob.glob(os.path.join(ui_dir, ext))
+        }
+    )
     if ui:
-        dead_ui = [p for p in ui if not re.search(r"[\"']@/components/ui/" + re.escape(p) + r"[\"']", app)]
+        dead_ui = [p for p in ui if not re.search(r"[\"']@/components/ui/" + re.escape(p) + r"(?:\.[a-z]+)?[\"']", app)]
         report["ui_primitives"] = {"present": len(ui), "used": len(ui) - len(dead_ui), "dead": dead_ui}
 
     # 3. Dependencies

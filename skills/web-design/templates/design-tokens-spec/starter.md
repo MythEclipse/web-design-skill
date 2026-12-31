@@ -77,9 +77,9 @@ box. Replace every font, color, and rationale to fit the actual project brief.
 
 - **Ground (`{colors.ground}`):** Warm paper page background.
 - **Surface (`{colors.surface}`):** Elevated cards, forms, and dialogs.
-- **Primary (`{colors.primary}`):** Core text and headlines (16.4:1 on ground).
+- **Primary (`{colors.primary}`):** Core text and headlines (16.33:1 on ground).
 - **Secondary (`{colors.secondary}`):** Supporting metadata and borders (7.0:1 on ground).
-- **Accent (`{colors.accent}`):** Sole action driver — primary buttons, focus rings, active markers (5.5:1 with white text).
+- **Accent (`{colors.accent}`):** Sole action driver — primary buttons, focus rings, active markers (5.75:1 with white text).
 
 ## Typography
 

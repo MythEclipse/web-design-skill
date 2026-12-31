@@ -3,7 +3,7 @@ name: web-design
 description: Design, build, review, and rebuild complex, high-craft, original web UIs — anti-monotony layouts, GSAP 3.13+ choreography, DESIGN.md tokens, light/dark theming, WCAG 2.2 accessibility, full-app rebuilds, and browser QA.
 license: MIT
 metadata:
-  version: "6.6.0"
+  version: "6.7.0"
   author: asepharyana
 ---
 
@@ -72,7 +72,7 @@ A lean, universal, contradiction-free skill for designing, building, reviewing, 
 
 ## Non-Negotiable Craft Floor
 
-1. **Never ship a simple, flat, or monotonous website.** Do not oversimplify, stub out complex sections, repeat the same layout grid across consecutive sections, or omit GSAP choreography for brevity. Maximize structural variety, typographic drama (`3.5x–6x` scale contrast), layered visual depth, real interactive artifacts, and multi-scene motion — only cut slop, never craft.
+1. **Never ship a simple, flat, or monotonous website** *(applies to full pages, sites, and overhauls; keep targeted single-component bugfixes minimal and strictly scoped)*. Do not oversimplify, stub out complex sections, repeat the same layout grid across consecutive sections, or omit GSAP choreography for brevity. Maximize structural variety, typographic drama (`3.5x–6x` scale contrast), layered visual depth, real interactive artifacts, and multi-scene motion — only cut slop, never craft.
 2. **Examples are code studies, never templates.** Cross-pollinate 2–3 sources and close them before writing code.
 3. **Adjectives are not decisions.** Replace "modern, clean, premium" with concrete type, color, layout, and spacing choices.
 4. **Never invent facts** (prices, hours, reviews, stats, logos). Leave a visible `TODO` and ask the owner.

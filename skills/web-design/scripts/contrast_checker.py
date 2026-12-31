@@ -51,6 +51,22 @@ NAMED_COLORS = {
     "coral": (255, 127, 80),
     "salmon": (250, 128, 114),
     "tomato": (255, 99, 71),
+    "rebeccapurple": (102, 51, 153),
+    "slategray": (112, 128, 144),
+    "slategrey": (112, 128, 144),
+    "lightgray": (211, 211, 211),
+    "lightgrey": (211, 211, 211),
+    "darkgray": (169, 169, 169),
+    "darkgrey": (169, 169, 169),
+    "whitesmoke": (245, 245, 245),
+    "indigo": (75, 0, 130),
+    "violet": (238, 130, 238),
+    "crimson": (220, 20, 60),
+    "turquoise": (64, 224, 208),
+    "midnightblue": (25, 25, 112),
+    "cornflowerblue": (100, 149, 237),
+    "forestgreen": (34, 139, 34),
+    "steelblue": (70, 130, 180),
 }
 
 # WCAG thresholds: (label, required_ratio)
@@ -105,80 +121,128 @@ def _parse_hue_deg(token: str) -> float:
     return float(t)
 
 
-def parse_color(color_str: str) -> tuple:
-    """Parse a color string into an (R, G, B) tuple.
+def _parse_alpha(token: str) -> float:
+    t = token.strip().lower()
+    if t.endswith("%"):
+        return max(0.0, min(1.0, float(t[:-1]) / 100.0))
+    return max(0.0, min(1.0, float(t)))
 
-    Accepts:
-      - #RRGGBB or #RGB hex
-      - rgb(r, g, b) or rgb(r g b [/ a])
-      - hsl(h, s%, l%) or hsl(h s% l% [/ a])
-      - oklch(L C H [/ a])
-      - Named CSS colors
-    """
+
+def _parse_rgb_channel(token: str) -> int:
+    t = token.strip()
+    if t.endswith("%"):
+        return int(round(max(0.0, min(100.0, float(t[:-1]))) * 2.55))
+    return int(round(float(t)))
+
+
+def parse_color_rgba(color_str: str) -> tuple:
+    """Parse a color string into (R, G, B, A) where RGB are 0..255 and A is 0..1."""
     s = color_str.strip().lower()
 
-    # Named color
-    if s in NAMED_COLORS:
-        return NAMED_COLORS[s]
+    if s == "transparent":
+        return (0, 0, 0, 0.0)
 
-    # Hex: #RGB or #RRGGBB
-    hex_match = re.match(r"^#([0-9a-f]{3}|[0-9a-f]{6})$", s)
+    if s in NAMED_COLORS:
+        r, g, b = NAMED_COLORS[s]
+        return (r, g, b, 1.0)
+
+    # Hex: #RGB, #RGBA, #RRGGBB, #RRGGBBAA
+    hex_match = re.match(r"^#([0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$", s)
     if hex_match:
         h = hex_match.group(1)
-        if len(h) == 3:
+        if len(h) in (3, 4):
             r, g, b = int(h[0] * 2, 16), int(h[1] * 2, 16), int(h[2] * 2, 16)
+            a = int(h[3] * 2, 16) / 255.0 if len(h) == 4 else 1.0
         else:
             r, g, b = int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
-        return (r, g, b)
+            a = int(h[6:8], 16) / 255.0 if len(h) == 8 else 1.0
+        return (r, g, b, a)
 
-    # rgb(r, g, b) / rgb(r g b / a)
+    # rgb(r, g, b[, a]) / rgb(r g b / a) — numeric or % channels
     rgb_match = re.match(r"^rgba?\(\s*([^)]+)\s*\)$", s)
     if rgb_match:
-        body = rgb_match.group(1).split("/", 1)[0].strip()
-        parts = [p for p in re.split(r"[\s,]+", body) if p]
+        raw = rgb_match.group(1)
+        alpha_tok = None
+        if "/" in raw:
+            body, alpha_tok = raw.split("/", 1)
+        else:
+            body = raw
+        parts = [p for p in re.split(r"[\s,]+", body.strip()) if p]
         if len(parts) >= 3:
             try:
-                r, g, b = (int(round(float(parts[i]))) for i in range(3))
+                r, g, b = (_parse_rgb_channel(parts[i]) for i in range(3))
+                a = _parse_alpha(alpha_tok) if alpha_tok is not None else (_parse_alpha(parts[3]) if len(parts) >= 4 else 1.0)
             except ValueError as exc:
                 raise ValueError(f"Invalid rgb() color: '{color_str}'") from exc
             if not all(0 <= c <= 255 for c in (r, g, b)):
                 raise ValueError(f"RGB values must be 0-255, got rgb({r},{g},{b})")
-            return (r, g, b)
+            return (r, g, b, a)
 
-    # hsl(h, s%, l%) / hsl(h s% l% / a)
+    # hsl(h, s%, l%[, a]) / hsl(h s% l% / a)
     hsl_match = re.match(r"^hsla?\(\s*([^)]+)\s*\)$", s)
     if hsl_match:
-        body = hsl_match.group(1).split("/", 1)[0].strip()
-        parts = [p for p in re.split(r"[\s,]+", body) if p]
+        raw = hsl_match.group(1)
+        alpha_tok = None
+        if "/" in raw:
+            body, alpha_tok = raw.split("/", 1)
+        else:
+            body = raw
+        parts = [p for p in re.split(r"[\s,]+", body.strip()) if p]
         if len(parts) >= 3:
             try:
                 h_deg = _parse_hue_deg(parts[0]) % 360.0
                 sat = float(parts[1].rstrip("%")) / 100.0
                 lig = float(parts[2].rstrip("%")) / 100.0
+                a = _parse_alpha(alpha_tok) if alpha_tok is not None else (_parse_alpha(parts[3]) if len(parts) >= 4 else 1.0)
             except ValueError as exc:
                 raise ValueError(f"Invalid hsl() color: '{color_str}'") from exc
             r, g, b = colorsys.hls_to_rgb(h_deg / 360.0, max(0.0, min(1.0, lig)), max(0.0, min(1.0, sat)))
-            return (int(round(r * 255)), int(round(g * 255)), int(round(b * 255)))
+            return (int(round(r * 255)), int(round(g * 255)), int(round(b * 255)), a)
 
-    # oklch(L C H / a)
+    # oklch(L C H [/ a])
     oklch_match = re.match(r"^oklch\(\s*([^)]+)\s*\)$", s)
     if oklch_match:
-        body = oklch_match.group(1).split("/", 1)[0].strip()
-        parts = [p for p in re.split(r"\s+", body) if p]
+        raw = oklch_match.group(1)
+        alpha_tok = None
+        if "/" in raw:
+            body, alpha_tok = raw.split("/", 1)
+        else:
+            body = raw
+        parts = [p for p in re.split(r"\s+", body.strip()) if p]
         if len(parts) >= 3:
             try:
                 l_tok = parts[0]
                 l_val = float(l_tok[:-1]) / 100.0 if l_tok.endswith("%") else float(l_tok)
                 c_val = float(parts[1])
                 h_deg = _parse_hue_deg(parts[2])
+                a = _parse_alpha(alpha_tok) if alpha_tok is not None else 1.0
             except ValueError as exc:
                 raise ValueError(f"Invalid oklch() color: '{color_str}'") from exc
-            return _oklch_to_rgb(l_val, c_val, h_deg)
+            r, g, b = _oklch_to_rgb(l_val, c_val, h_deg)
+            return (r, g, b, a)
 
     raise ValueError(
         f"Invalid color format: '{color_str}'. "
-        "Use #RRGGBB, #RGB, rgb(), hsl(), oklch(), or a named color."
+        "Use #RRGGBB, #RRGGBBAA, #RGB, rgb(), rgba(), hsl(), oklch(), or a named color."
     )
+
+
+def composite_over(fg_rgba: tuple, bg_rgb: tuple) -> tuple:
+    """Alpha-composite foreground RGBA over an opaque background RGB."""
+    fr, fg, fb, fa = fg_rgba
+    if fa >= 1.0:
+        return (fr, fg, fb)
+    br, bg, bb = bg_rgb[:3]
+    return (
+        int(round(fa * fr + (1.0 - fa) * br)),
+        int(round(fa * fg + (1.0 - fa) * bg)),
+        int(round(fa * fb + (1.0 - fa) * bb)),
+    )
+
+
+def parse_color(color_str: str) -> tuple:
+    """Parse a color string into an opaque (R, G, B) tuple."""
+    return parse_color_rgba(color_str)[:3]
 
 
 def color_to_hex(rgb: tuple) -> str:
@@ -275,15 +339,52 @@ _VAR_DECL_RE = re.compile(r"(--[\w-]+)\s*:\s*([^;]+);")
 _VAR_USE_RE = re.compile(r"^var\(\s*(--[\w-]+)(?:\s*,\s*(.+))?\)$", re.IGNORECASE)
 
 
+def _strip_css_comments(css_text: str) -> str:
+    return re.sub(r"/\*.*?\*/", "", css_text, flags=re.DOTALL)
+
+
+def _iter_css_blocks(css_text: str):
+    """Yield (at_context, selector, body) for leaf CSS rule blocks, handling @media nesting."""
+    n = len(css_text)
+    i = 0
+    stack = []
+    buf = []
+    while i < n:
+        ch = css_text[i]
+        if ch == "{":
+            header = " ".join("".join(buf).strip().split())
+            buf = []
+            stack.append((header, []))
+        elif ch == "}":
+            if stack:
+                header, body_parts = stack.pop()
+                body = "".join(body_parts) + "".join(buf)
+                buf = []
+                if header and not header.lower().startswith("@media") and not header.lower().startswith("@supports") and not header.lower().startswith("@layer"):
+                    at_ctx = " ".join(h for h, _ in stack).lower()
+                    yield at_ctx, header, body
+                else:
+                    # keep container empty
+                    pass
+        else:
+            if stack and ch == ";" and not any(c in "".join(buf) for c in "{}"):
+                buf.append(ch)
+                stack[-1][1].append("".join(buf))
+                buf = []
+            else:
+                buf.append(ch)
+        i += 1
+
+
 def _extract_var_maps(css_text: str) -> tuple:
-    """Return (light_vars, dark_vars) extracted from :root/html/@theme and .dark blocks."""
+    """Return (light_vars, dark_vars) from :root/html/@theme, .dark, and @media dark blocks."""
     light_vars = {}
     dark_vars = {}
-    block_re = re.compile(r"([^{}]+)\{([^{}]+)\}", re.DOTALL)
-    for m in block_re.finditer(css_text):
-        sel = " ".join(m.group(1).strip().split()).lower()
-        body = m.group(2)
-        if any(tok in sel for tok in (".dark", '[data-theme="dark"]', "[data-theme='dark']")):
+    cleaned = _strip_css_comments(css_text)
+    for at_ctx, header, body in _iter_css_blocks(cleaned):
+        sel = header.lower()
+        is_dark_ctx = "prefers-color-scheme: dark" in at_ctx or "prefers-color-scheme:dark" in at_ctx
+        if is_dark_ctx or any(tok in sel for tok in (".dark", '[data-theme="dark"]', "[data-theme='dark']")):
             for k, v in _VAR_DECL_RE.findall(body):
                 dark_vars[k] = v.strip()
         elif sel in (":root", "html") or sel.startswith("@theme"):
@@ -324,21 +425,19 @@ def _extract_token(raw_val: str) -> str:
 def extract_css_pairs(css_text: str) -> list:
     """Extract color / background-color pairs from CSS declarations.
 
-    Resolves CSS custom properties from :root/html/@theme (light) and
-    .dark / [data-theme="dark"] (dark), emitting separate (light) and (dark)
-    entries when a rule references an overridden variable.
+    Strips comments and resolves CSS custom properties from :root/html/@theme
+    (light) and .dark / [data-theme="dark"] / @media (prefers-color-scheme: dark)
+    (dark), emitting separate (light) and (dark) entries when a rule references
+    an overridden variable.
     """
-    light_vars, dark_vars = _extract_var_maps(css_text)
+    cleaned = _strip_css_comments(css_text)
+    light_vars, dark_vars = _extract_var_maps(cleaned)
     merged_dark = {**light_vars, **dark_vars}
     pairs = []
 
-    block_re = re.compile(r"([^{}]+)\{([^{}]+)\}", re.DOTALL)
-    for m in block_re.finditer(css_text):
-        selector = " ".join(m.group(1).strip().split())
+    for at_ctx, selector, body in _iter_css_blocks(cleaned):
         if selector.lower().startswith("@theme"):
             continue
-        body = m.group(2)
-
         fg_match = re.search(r"(?<![-])color\s*:\s*([^;]+);", body, re.IGNORECASE)
         bg_match = re.search(r"background(?:-color)?\s*:\s*([^;]+);", body, re.IGNORECASE)
         if not (fg_match and bg_match):
@@ -352,7 +451,11 @@ def extract_css_pairs(css_text: str) -> list:
         fg_l, fg_used = _resolve_color_value(fg_tok, light_vars)
         bg_l, bg_used = _resolve_color_value(bg_tok, light_vars)
         used = fg_used | bg_used
-        is_dark_sel = any(t in selector.lower() for t in (".dark", "data-theme"))
+        is_dark_sel = (
+            "prefers-color-scheme: dark" in at_ctx
+            or "prefers-color-scheme:dark" in at_ctx
+            or any(t in selector.lower() for t in (".dark", "data-theme"))
+        )
 
         if not is_dark_sel and (used & dark_vars.keys()):
             fg_d, _ = _resolve_color_value(fg_tok, merged_dark)
@@ -549,8 +652,9 @@ def main() -> int:
         has_failure = False
         for pair in pairs:
             try:
-                fg_rgb = parse_color(pair["foreground"])
+                fg_rgba = parse_color_rgba(pair["foreground"])
                 bg_rgb = parse_color(pair["background"])
+                fg_rgb = composite_over(fg_rgba, bg_rgb)
             except ValueError as exc:
                 entry = {
                     "selector": pair["selector"],
@@ -606,7 +710,7 @@ def main() -> int:
         )
 
     try:
-        fg_rgb = parse_color(args.foreground)
+        fg_rgba = parse_color_rgba(args.foreground)
     except ValueError as exc:
         print(f"Error (foreground): {exc}", file=sys.stderr)
         return 1
@@ -617,6 +721,7 @@ def main() -> int:
         print(f"Error (background): {exc}", file=sys.stderr)
         return 1
 
+    fg_rgb = composite_over(fg_rgba, bg_rgb)
     ratio = contrast_ratio(fg_rgb, bg_rgb)
     results = evaluate_contrast(ratio)
 

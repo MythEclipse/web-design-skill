@@ -23,7 +23,7 @@ python3 scripts/with_server.py --server "npm run dev" --port 5173 -- python3 tes
   2. Verify no unexpected `4xx` / `5xx` network responses.
   3. Scroll to the bottom (`window.scrollTo(0, document.body.scrollHeight)`) and count rows/elements in the DOM — an above-the-fold screenshot does not prove below-the-fold content is missing.
   4. Compare the loaded stylesheet href hash against your latest `dist/assets/` build so you do not inspect a cached previous deploy.
-  5. Capture `390px` (mobile) and `1440px` (desktop), resetting `window.scrollTo(0, 0)` after every navigation and copying screenshots to unique filenames.
+  5. Capture `360px`/`390px` (mobile), `768px` (tablet), and `1440px`/`1920px` (full-screen desktop), resetting `window.scrollTo(0, 0)` after every navigation and copying screenshots to unique filenames.
 
 ---
 
@@ -38,15 +38,26 @@ document.documentElement.scrollWidth - document.documentElement.clientWidth // m
 ```
 Also confirm primary desktop sections at `1440px`/`1920px` span full viewport width (`width: 100%`) rather than sitting inside an artificially narrow frame. If overflow `> 1`, hide top-level sections one by one (`display: none`) to isolate the culprit, then check descendants for `getBoundingClientRect().right > clientWidth`.
 
-### Real WCAG contrast ratio from computed styles
+### Real WCAG contrast ratio from computed styles (handles `oklch`, `oklab`, `color-mix`, `rgba`)
 ```js
-const lum = c => {
-  const [r, g, b] = c.match(/\d+/g).slice(0, 3).map(Number)
-    .map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+const toRgba = (c) => {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 1;
+  const ctx = cv.getContext('2d'); ctx.fillStyle = c; ctx.fillRect(0, 0, 1, 1);
+  const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data;
+  return [r, g, b, a / 255];
 };
-const ratio = (a, b) => {
-  const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
+const over = ([fr, fg, fb, fa], [br, bg, bb]) => [
+  Math.round(fa * fr + (1 - fa) * br),
+  Math.round(fa * fg + (1 - fa) * bg),
+  Math.round(fa * fb + (1 - fa) * bb),
+];
+const lum = ([r, g, b]) => {
+  const [rl, gl, bl] = [r, g, b].map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+  return 0.2126 * rl + 0.7152 * gl + 0.0722 * bl;
+};
+const ratio = (fg, bg) => {
+  const bgRgb = toRgba(bg); const fgRgb = over(toRgba(fg), bgRgb);
+  const [x, y] = [lum(fgRgb), lum(bgRgb)].sort((p, q) => q - p);
   return +((x + 0.05) / (y + 0.05)).toFixed(2);
 };
 ratio(getComputedStyle(document.querySelector('p')).color, getComputedStyle(document.body).backgroundColor);
@@ -76,8 +87,8 @@ Static code reading misses handlers that compile cleanly yet undo each other. Fo
 
 Targets (web.dev): **LCP < 2.5s**, **CLS < 0.1**, **INP < 200ms**.
 
-### Always test slow, cold, and at two widths
-Disable cache, throttle to Slow 4G (`562ms` latency, `1.6 Mbps` down, `750 Kbps` up), and test at `390px` and `1440px` — plus **post-interaction shifts**:
+### Always test slow, cold, and across device widths
+Disable cache, throttle to Slow 4G (`562ms` latency, `1.6 Mbps` down, `750 Kbps` up), and test at `360px`/`390px` (mobile), `768px` (tablet), and `1440px`/`1920px` (desktop) — plus **post-interaction shifts**:
 - Form validation errors pushing submit buttons down
 - Label-changing buttons (`Save → Saving…`, `Copy → Copied!`) resizing width
 - Counters/timers/prices updating without `tabular-nums`

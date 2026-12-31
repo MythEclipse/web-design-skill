@@ -84,33 +84,33 @@ The corpus reuses the same section *roles* under different names; pick the ones 
 | pattern | sites | examples | recipe |
 |---|---|---|---|
 | Opening load animation (headline rise, photo settle, panel clip) | 100 | affina, dillys, undertone, overtone | motion-and-interaction.md |
-| Highlight / mark / strike (ink fills a word, marker slides, selection pill) | 96 | overtone (reviews ink), undertone (marker), reflow | §3, §10 |
-| Draw a line (hairline fills, dashed SVG, progress line) | 68 | dillys (seam), arcline (progress), grist | §10 |
-| Image zoom / scale settle (1.1-1.3 → 1) | 59 | affina, dillys, undertone | §3 |
+| Highlight / mark / strike (ink fills a word, marker slides, selection pill) | 96 | overtone (reviews ink), undertone (marker), reflow | motion-and-interaction.md §3 |
+| Draw a line (hairline fills, dashed SVG, progress line) | 68 | dillys (seam), arcline (progress), grist | motion-and-interaction.md §3 |
+| Image zoom / scale settle (1.1-1.3 → 1) | 59 | affina, dillys, undertone | motion-and-interaction.md §3 |
 | Fixed header hides on scroll down, returns on scroll up | 59 | dillys, affina, arcline, bankermark | seo-and-architecture.md |
-| Pile → deal / fan out (cards start stacked or fanned, settle to grid) | 53 | overtone (programs), arcline (sports), undertone (shades), affina (club) | §6 |
-| Split words / letters (per-letter stagger, word ink) | 51 | undertone ("Louder" letters spread), overtone, arcline | §2 |
-| Sticky stage + sideways track (pinned horizontal scroll) | 50 | arcline (week), keylight (switch), grist, dillys | §4 |
-| Cards stack and shrink (each covers the previous) | 49 | farlight (ridges), evenkeel, chewsday | §5 |
-| Wipe / clip-path reveal (photo opens from a slit or edge) | 45 | grist, farlight (horizon slit), affina (cellar) | §7 |
-| Giant word fills screen then shrinks to its place | 10 | undertone ("Late"), isoline, loud-kettle, misprint | §9 |
-| Headline lines rise out of masks | 37 | grist, affina, arcline | §2 |
-| Rotate / quarter turn / flip | 34 | affina (cellar frame turns 90° per step), quarter-turn (tiles) | §8 |
-| Ticking number / live counter | ~2 | tallyhouse, midblock ("time ticks up") | §3 (scrub --p) |
-| Sticky photo frame with rows (photo swaps per row) | 17 | grist, ashlar, dillys, bankermark | §7 |
-| Background colour shift (ground changes over the run) | 10 | binario-tre, farlight (night), kilnfield, furrow | §4 (switch-ground) |
-| Endless CSS loop (pauses off screen; no "marquee" in the corpus) | ~50 | affina, arcline (ring turns 26s), dillys | §10, kit loops |
+| Pile → deal / fan out (cards start stacked or fanned, settle to grid) | 53 | overtone (programs), arcline (sports), undertone (shades), affina (club) | motion-and-interaction.md §3 |
+| Split words / letters (per-letter stagger, word ink) | 51 | undertone ("Louder" letters spread), overtone, arcline | motion-and-interaction.md §3 |
+| Sticky stage + sideways track (pinned horizontal scroll) | 50 | arcline (week), keylight (switch), grist, dillys | motion-and-interaction.md §3 |
+| Cards stack and shrink (each covers the previous) | 49 | farlight (ridges), evenkeel, chewsday | motion-and-interaction.md §3 |
+| Wipe / clip-path reveal (photo opens from a slit or edge) | 45 | grist, farlight (horizon slit), affina (cellar) | motion-and-interaction.md §3 |
+| Giant word fills screen then shrinks to its place | 10 | undertone ("Late"), isoline, loud-kettle, misprint | motion-and-interaction.md §3 |
+| Headline lines rise out of masks | 37 | grist, affina, arcline | motion-and-interaction.md §3 |
+| Rotate / quarter turn / flip | 34 | affina (cellar frame turns 90° per step), quarter-turn (tiles) | motion-and-interaction.md §3 |
+| Ticking number / live counter | ~2 | tallyhouse, midblock ("time ticks up") | motion-and-interaction.md §3 |
+| Sticky photo frame with rows (photo swaps per row) | 17 | grist, ashlar, dillys, bankermark | motion-and-interaction.md §3 |
+| Background colour shift (ground changes over the run) | 10 | binario-tre, farlight (night), kilnfield, furrow | motion-and-interaction.md §3 |
+| Endless CSS loop (pauses off screen; no "marquee" in the corpus) | ~50 | affina, arcline (ring turns 26s), dillys | motion-and-interaction.md §3 |
 
-How to use the counts: they tell you what is *idiomatic* for this kind of page and which example to open. They are not a shopping list — pick **one** idea (see `references/design-process.md`), then use the table to find the closest example and the recipe.
+How to use the counts: they show what is *idiomatic* for this kind of page and which example to open. Combine **multiple distinct, non-colliding mechanics** across chapters (see `references/motion-and-interaction.md` for multi-scene GSAP 3.13+ choreography), then use the table to find the closest study slug.
 
 ## Anti-patterns (seen when the pattern is dropped)
 
-- Hero → features (3 icon cards) → testimonials → pricing → FAQ in that order for every trade (tell #12)
-- Every block fades up on scroll (tell #11); fade-up is not in the corpus's top ideas — only 37 sites use a line rise, and it is for the headline, not every block
-- Cards with identical radius + soft shadow as the default container (tell #8); the corpus uses cards only when the business's own shape is a card/ticket/cell
-- More than 2 typefaces or Inter for everything (tell #3)
-- Accent used across large fields or as a gradient (tells #1, #2)
-- Motion with no gate: no `prefers-reduced-motion`, no `@supports`, content hidden until JS runs
+- Hero → features (3 icon cards) → testimonials → pricing → FAQ in that order for every trade (see `references/design-process.md` §6)
+- Every block fading up on scroll; fade-up is not in the corpus's top ideas — only 37 sites use a line rise, and it is for the headline, not every block
+- Identical radius + soft shadow on every box as the default container; the corpus uses cards purposefully when they fit the object or design system (menu cells, tickets, interactive artifacts)
+- Unmotivated font soup or Inter autopilot (stick to 2–3 intentional voices)
+- Accent used across large fields or as a generic gradient
+- Motion with no gate: no `prefers-reduced-motion`, content hidden until JS runs
 
 ## Synthesizing an Original Design (Using Patterns Without Being Monotonous)
 

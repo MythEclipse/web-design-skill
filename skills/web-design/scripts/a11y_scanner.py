@@ -68,17 +68,101 @@ INLINE_COLOR_RE = re.compile(
 ARIA_ATTR_RE = re.compile(r"\baria-[\w-]+")
 
 
+def _iter_tags(content: str, lines: List[str]):
+    """Yield (tag_lower, attr_str, line_num, snippet) handling quotes and JSX {...} expressions."""
+    n = len(content)
+    i = 0
+    while i < n:
+        ch = content[i]
+        if ch != "<":
+            i += 1
+            continue
+        m = re.match(r"<([a-zA-Z][\w-]*)(?=[\s/>])", content[i:])
+        if not m:
+            i += 1
+            continue
+        tag = m.group(1).lower()
+        attr_start = i + m.end()
+        j = attr_start
+        quote = None
+        brace = 0
+        while j < n:
+            c = content[j]
+            if quote:
+                if c == "\\":
+                    j += 2
+                    continue
+                if c == quote:
+                    quote = None
+            else:
+                if c in ('"', "'", "`"):
+                    quote = c
+                elif c == "{":
+                    brace += 1
+                elif c == "}" and brace > 0:
+                    brace -= 1
+                elif c == ">" and brace == 0:
+                    break
+            j += 1
+        if j >= n:
+            break
+        attr_str = content[attr_start:j]
+        if attr_str.endswith("/"):
+            attr_str = attr_str[:-1]
+        ln = content.count("\n", 0, i) + 1
+        snip = _snippet(lines[ln - 1]) if 0 < ln <= len(lines) else ""
+        yield tag, attr_str, ln, snip
+        i = j + 1
+
+
 def _attrs(attr_str: str) -> dict:
-    """Parse HTML/JSX attribute string into a dict."""
+    """Parse HTML/JSX attribute string (including JSX name={...} expressions) into a dict."""
     result = {}
-    for m in ATTR_RE.finditer(attr_str):
-        result[m.group(1)] = m.group(2) or m.group(3) or m.group(4) or ""
-    # boolean attrs
-    cleaned = ATTR_RE.sub("", attr_str)
-    for m in ATTR_BOOL_RE.finditer(cleaned):
+    cleaned = list(attr_str)
+    n = len(attr_str)
+    i = 0
+    while i < n:
+        m = re.match(r"\s*([\w:.-]+)", attr_str[i:])
+        if not m:
+            i += 1
+            continue
         name = m.group(1)
-        if name not in result and not name.startswith("/"):
+        pos = i + m.end()
+        while pos < n and attr_str[pos].isspace():
+            pos += 1
+        if pos < n and attr_str[pos] == "=":
+            pos += 1
+            while pos < n and attr_str[pos].isspace():
+                pos += 1
+            if pos < n and attr_str[pos] in ('"', "'"):
+                q = attr_str[pos]
+                end = pos + 1
+                while end < n and attr_str[end] != q:
+                    end += 2 if attr_str[end] == "\\" else 1
+                result[name] = attr_str[pos + 1:end]
+                i = end + 1
+                continue
+            if pos < n and attr_str[pos] == "{":
+                depth = 1
+                end = pos + 1
+                while end < n and depth > 0:
+                    if attr_str[end] == "{":
+                        depth += 1
+                    elif attr_str[end] == "}":
+                        depth -= 1
+                    end += 1
+                result[name] = attr_str[pos:end]
+                i = end
+                continue
+            m_val = re.match(r"(\S+)", attr_str[pos:])
+            if m_val:
+                result[name] = m_val.group(1)
+                i = pos + m_val.end()
+                continue
+        if name and not name.startswith("/"):
             result[name] = True
+        i = pos
+    _ = cleaned
     return result
 
 
@@ -145,7 +229,7 @@ def check_orphan_label(lines, fp):
     for ln, line in enumerate(lines, 1):
         for m in re.finditer(r'\bid\s*=\s*["\']([^"\']+)["\']', line):
             ids.add(m.group(1))
-        for m in re.finditer(r'<label[^>]*\bfor\s*=\s*["\']([^"\']+)["\']', line):
+        for m in re.finditer(r'<label[^>]*\b(?:for|htmlFor)\s*=\s*["\']([^"\']+)["\']', line):
             label_fors.append((ln, m.group(1), line))
     for ln, for_val, line in label_fors:
         if for_val not in ids:
@@ -482,13 +566,11 @@ def scan_file(filepath: str) -> List[Finding]:
     except (OSError, IOError):
         return findings
 
-    # Tag-level checks
-    for ln, line in enumerate(lines, 1):
-        for m in TAG_RE.finditer(line):
-            tag = m.group(1).lower()
-            attr_str = m.group(2)
+    # Tag-level checks (quote- and JSX-brace-aware; skip pure .css files)
+    if os.path.splitext(filepath)[1].lower() != ".css":
+        content = "".join(lines)
+        for tag, attr_str, ln, snip in _iter_tags(content, lines):
             attrs = _attrs(attr_str)
-            snip = _snippet(line)
             for check in TAG_LEVEL_CHECKS:
                 result = check(tag, attrs, filepath, ln, snip)
                 if result:

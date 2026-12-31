@@ -53,7 +53,7 @@ When the user asks for a **full UI rebuild** of a multi-page app:
   3. **Bulk-migrate** old classes to semantic tokens **longest-first** (`bg-emerald-100 text-emerald-800` before `bg-emerald-50`). Use negative lookbehind on `bg-white` so translucent overlays and SVG artwork stay intact. Never let an earlier replacement emit a string a later rule matches.
   4. **Rebuild the shell & primitives once:** `AppLayout` (sticky header, mobile drawer closing on Escape and route change, theme toggle), `AuthLayout`, `Form` primitives, scrollable tab strips (`overflow-x-auto`), `overflow-x-auto` tables with explicit column widths (`w-full` on name column, `w-px` on numeric/action columns), and `gap-px bg-line` hairline stat strips.
   5. **Rebuild page by page** in batches; run formatter + typecheck + build after each batch.
-  6. **Verify in a real browser** at `390px` and `1440px` across every reachable route (zero horizontal overflow, screenshots, interaction tests, dark-mode toggle).
+  6. **Verify in a real browser** at `360px`/`390px`, `768px`, and `1440px`/`1920px` across every reachable route (zero horizontal overflow, full-bleed desktop bands, screenshots, interaction tests, dark-mode toggle).
   7. **Finish clean:** `tsc --noEmit`, lint at **0 errors and 0 warnings**, production build green, no orphaned artwork/assets.
 
 ### Bulk-migration pitfalls

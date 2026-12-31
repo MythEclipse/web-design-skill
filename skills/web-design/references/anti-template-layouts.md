@@ -22,8 +22,7 @@ particular component library or brand.
 - Redesigning an existing surface where every panel is a card and every panel is
   a bar chart.
 
-Do NOT use this for marketing pages, editorial sites, or games — those want a
-different kind of expressiveness. This is for tools people read repeatedly.
+The **dashboard form-selection rules** below target data-heavy tools and consoles; the **Complex Spatial Composition Primitives** further down apply across all full-bleed websites (marketing, editorial, portfolios, and apps).
 
 ## Always apply
 
@@ -33,7 +32,7 @@ different kind of expressiveness. This is for tools people read repeatedly.
 - Form follows the question, never the components you happen to have.
 - One accent, with a job. Colour states facts and never decorates; absence is
   never a colour.
-- No decorative motion; reduced motion renders the final state.
+- Purposeful stateful motion only (no gratuitous loops); reduced motion renders the final state.
 
 ## Deep Copy-Paste Catalogs
 
@@ -224,13 +223,11 @@ reader who cannot see the bar should not have to guess.
 
 ## Motion is data
 
-Two jobs only, both triggered by something real:
+Purposeful motion does three jobs on operational surfaces — never gratuitous decorative loops:
 
-1. **Entrance order** — stagger a view's bands on mount so the page reads
-   top-down in the order it is meant to be read. Cap the stagger so twelve bands
-   do not make the reader wait.
-2. **Value change** — count a number to its new value when it changes, so a
-   live update is visible instead of silently swapping digits.
+1. **Entrance choreography** — stagger a view's bands on mount so the page reads top-down in reading order. Cap the stagger so dense pages never delay interaction.
+2. **Value change** — count a number to its new value when it changes, so a live update is visible instead of silently swapping digits.
+3. **Stateful layout morphs** — use GSAP `Flip` or smooth transitions when filters, tabs, or panels reorder/expand so spatial continuity holds.
 
 Nothing loops for decoration. And under `prefers-reduced-motion`, the element
 must render in its **final state** — not a disabled half-state, and not a
