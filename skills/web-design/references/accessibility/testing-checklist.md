@@ -25,7 +25,7 @@ Use this checklist after applying fixes to verify accessibility manually.
 - [ ] Content reflows without horizontal scrolling at 320px width
 - [ ] Text resizable to 200% without loss of content
 - [ ] No information conveyed by color alone
-- [ ] Focus indicators meet 2.4.11 Focus Appearance criteria
+- [ ] Focus indicators meet 2.4.13 Focus Appearance criteria (and 2.4.11 Focus Not Obscured)
 
 ## Motion and Media
 - [ ] Animations respect `prefers-reduced-motion`

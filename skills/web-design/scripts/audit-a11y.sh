@@ -129,20 +129,21 @@ RESULT_EOF
 
 # Parse axe results
 if [ -f "$TEMP_DIR/axe-report.json" ]; then
-  node -e "
-    const fs = require('fs');
-    const result = JSON.parse(fs.readFileSync('$TEMP_DIR/result.json', 'utf8'));
+  node -e '
+    const fs = require("fs");
+    const [resultPath, axePath, scriptName] = process.argv.slice(1);
+    const result = JSON.parse(fs.readFileSync(resultPath, "utf8"));
     try {
-      const axe = JSON.parse(fs.readFileSync('$TEMP_DIR/axe-report.json', 'utf8'));
+      const axe = JSON.parse(fs.readFileSync(axePath, "utf8"));
       // @axe-core/cli saves an array with one result per URL, and no results wrapper.
       for (const run of (Array.isArray(axe) ? axe : [axe])) {
         const violations = run.violations || [];
         result.summary.violations += violations.length;
         for (const v of violations) {
-          const sev = v.impact || 'minor';
+          const sev = v.impact || "minor";
           if (result.summary[sev] !== undefined) result.summary[sev]++;
           result.violations.push({
-            source: 'axe-core',
+            source: "axe-core",
             id: v.id,
             impact: sev,
             description: v.description,
@@ -158,34 +159,31 @@ if [ -f "$TEMP_DIR/axe-report.json" ]; then
         }
       }
     } catch (e) {
-      // An empty report is covered by the guard above; a non-empty one that does
-      // not parse is a tool failure, not a clean result.
-      if (fs.statSync('$TEMP_DIR/axe-report.json').size > 0) {
-        console.error('$SCRIPT_NAME: axe-report.json is not valid JSON: ' + e.message);
+      if (fs.statSync(axePath).size > 0) {
+        console.error(scriptName + ": axe-report.json is not valid JSON: " + e.message);
         process.exit(1);
       }
     }
-    fs.writeFileSync('$TEMP_DIR/result.json', JSON.stringify(result, null, 2));
-  "
+    fs.writeFileSync(resultPath, JSON.stringify(result, null, 2));
+  ' "$RESULT_FILE" "$TEMP_DIR/axe-report.json" "$SCRIPT_NAME"
 fi
 
 # Parse pa11y results
 if [ -f "$TEMP_DIR/pa11y-report.json" ]; then
-  node -e "
-    const fs = require('fs');
-    const result = JSON.parse(fs.readFileSync('$TEMP_DIR/result.json', 'utf8'));
+  node -e '
+    const fs = require("fs");
+    const [resultPath, pa11yPath, scriptName] = process.argv.slice(1);
+    const result = JSON.parse(fs.readFileSync(resultPath, "utf8"));
     try {
-      const pa11y = JSON.parse(fs.readFileSync('$TEMP_DIR/pa11y-report.json', 'utf8'));
+      const pa11y = JSON.parse(fs.readFileSync(pa11yPath, "utf8"));
       const issues = Array.isArray(pa11y) ? pa11y : (pa11y.issues || []);
       result.summary.violations += issues.length;
       for (const issue of issues) {
-        // pa11y has no impact scale: typeCode 1 is "error", and by default pa11y
-        // reports only errors. Mapping that to critical would turn every pa11y
-        // result into a /ship NO-GO, because axe rates the same failure serious.
-        const sev = (issue.typeCode === 1 ? 'serious' : issue.typeCode === 2 ? 'moderate' : 'minor');
+        // pa11y has no impact scale: typeCode 1 is "error" -> map to serious.
+        const sev = (issue.typeCode === 1 ? "serious" : issue.typeCode === 2 ? "moderate" : "minor");
         if (result.summary[sev] !== undefined) result.summary[sev]++;
         result.violations.push({
-          source: 'pa11y',
+          source: "pa11y",
           code: issue.code,
           impact: sev,
           message: issue.message,
@@ -195,39 +193,46 @@ if [ -f "$TEMP_DIR/pa11y-report.json" ]; then
         });
       }
     } catch (e) {
-      // Same as the axe block: an empty report is covered by the guard above.
-      if (fs.statSync('$TEMP_DIR/pa11y-report.json').size > 0) {
-        console.error('$SCRIPT_NAME: pa11y-report.json is not valid JSON: ' + e.message);
+      if (fs.statSync(pa11yPath).size > 0) {
+        console.error(scriptName + ": pa11y-report.json is not valid JSON: " + e.message);
         process.exit(1);
       }
     }
-    fs.writeFileSync('$TEMP_DIR/result.json', JSON.stringify(result, null, 2));
-  "
+    fs.writeFileSync(resultPath, JSON.stringify(result, null, 2));
+  ' "$RESULT_FILE" "$TEMP_DIR/pa11y-report.json" "$SCRIPT_NAME"
 fi
 
 if [ "$FORMAT" = "--json" ]; then
   cat "$RESULT_FILE"
 else
-  node -e "
-    const r = JSON.parse(require('fs').readFileSync('$RESULT_FILE', 'utf8'));
-    console.log('Accessibility Audit Results');
-    console.log('===========================');
-    console.log('Tools:');
+  node -e '
+    const r = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
+    console.log("Accessibility Audit Results");
+    console.log("===========================");
+    console.log("Tools:");
     for (const tool of r.tools) {
-      console.log('  ' + tool.name + '@' + tool.version + ': ' + tool.status + ' (exit ' + tool.exitCode + ')');
+      console.log("  " + tool.name + "@" + tool.version + ": " + tool.status + " (exit " + tool.exitCode + ")");
     }
-    console.log('');
-    console.log('Total violations: ' + r.summary.violations);
-    console.log('  Critical: ' + r.summary.critical);
-    console.log('  Serious:  ' + r.summary.serious);
-    console.log('  Moderate: ' + r.summary.moderate);
-    console.log('  Minor:    ' + r.summary.minor);
-    console.log('');
+    console.log("");
+    console.log("Total violations: " + r.summary.violations);
+    console.log("  Critical: " + r.summary.critical);
+    console.log("  Serious:  " + r.summary.serious);
+    console.log("  Moderate: " + r.summary.moderate);
+    console.log("  Minor:    " + r.summary.minor);
+    console.log("");
     for (const v of r.violations) {
-      console.log('[' + v.impact.toUpperCase() + '] ' + (v.help || v.message || v.id));
-      if (v.nodes && v.nodes[0]) console.log('  → ' + v.nodes[0].target);
-      if (v.selector) console.log('  → ' + v.selector);
-      console.log('');
+      console.log("[" + v.impact.toUpperCase() + "] " + (v.help || v.message || v.id));
+      if (v.nodes && v.nodes[0]) console.log("  → " + v.nodes[0].target);
+      if (v.selector) console.log("  → " + v.selector);
+      console.log("");
     }
-  "
+  ' "$RESULT_FILE"
 fi
+
+# Exit code contract matches a11y_scanner.py:
+#   0 = no violations, 1 = critical/serious found, 2 = moderate/minor only
+node -e '
+  const r = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
+  if (r.summary.critical > 0 || r.summary.serious > 0) process.exit(1);
+  if (r.summary.moderate > 0 || r.summary.minor > 0) process.exit(2);
+' "$RESULT_FILE"
