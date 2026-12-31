@@ -5,7 +5,7 @@ description: "54 real-world site visual systems documented as HTML/CSS token stu
 
 # Reference Design Systems (Code & Token Studies)
 
-54 real-world site visual systems documented as CSS token studies (`templates/reference-design-systems/<site>.md`). Each captures a site's color roles, typography hierarchy, spacing density, borders/shadows, and component proportions.
+54 real-world site visual systems documented as CSS token studies (`../templates/reference-design-systems/<site>.md`). Each captures a site's color roles, typography hierarchy, spacing density, borders/shadows, and component proportions.
 
 ## Study vs. Explicit-Style Rule
 
@@ -14,13 +14,13 @@ description: "54 real-world site visual systems documented as HTML/CSS token stu
 
 ## Related Guides
 
-- `references/design-process.md` — design decisions, visual direction, copy craft, and pre-launch checks.
-- `references/design-tokens.md` — authoring, reconstructing, linting, and exporting formal `DESIGN.md` token specs.
+- `design-process.md` — design decisions, visual direction, copy craft, and pre-launch checks.
+- `design-tokens.md` — authoring, reconstructing, linting, and exporting formal `DESIGN.md` token specs.
 
 ## How to Study a Reference System
 
 1. Pick 2–3 relevant entries from the catalog below to compare proportions, contrast, and token naming.
-2. Read them directly from `templates/reference-design-systems/<site>.md`.
+2. Read them directly from `../templates/reference-design-systems/<site>.md`.
 3. Extract the *principles* (surface-to-ink contrast, scale ratio, border vs shadow discipline), then derive your **own** `:root` tokens for the project.
 4. Serve locally (`python3 -m http.server 8080`) and verify at desktop and phone widths.
 

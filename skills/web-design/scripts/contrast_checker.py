@@ -335,7 +335,7 @@ _COLOR_RE = re.compile(
     r"|oklch\([^)]+\)"
     r"|var\(\s*--[\w-]+(?:\s*,\s*[^)]+)?\))"
 )
-_VAR_DECL_RE = re.compile(r"(--[\w-]+)\s*:\s*([^;]+);")
+_VAR_DECL_RE = re.compile(r"(--[\w-]+)\s*:\s*([^;]+)(?:;|$)")
 _VAR_USE_RE = re.compile(r"^var\(\s*(--[\w-]+)(?:\s*,\s*(.+))?\)$", re.IGNORECASE)
 
 
@@ -344,36 +344,69 @@ def _strip_css_comments(css_text: str) -> str:
 
 
 def _iter_css_blocks(css_text: str):
-    """Yield (at_context, selector, body) for leaf CSS rule blocks, handling @media nesting."""
+    """Yield (at_context, selector, body) for leaf CSS rule blocks, handling @media nesting.
+
+    Quote-aware: { and } inside single/double-quoted CSS strings do not open or
+    close blocks, so e.g. `content: "{"` no longer splits a real rule into a
+    bogus selector and drops its declarations.
+    """
     n = len(css_text)
     i = 0
     stack = []
     buf = []
+    quote = None
     while i < n:
         ch = css_text[i]
-        if ch == "{":
-            header = " ".join("".join(buf).strip().split())
-            buf = []
-            stack.append((header, []))
-        elif ch == "}":
-            if stack:
-                header, body_parts = stack.pop()
-                body = "".join(body_parts) + "".join(buf)
-                buf = []
-                if header and not header.lower().startswith("@media") and not header.lower().startswith("@supports") and not header.lower().startswith("@layer"):
-                    at_ctx = " ".join(h for h, _ in stack).lower()
-                    yield at_ctx, header, body
-                else:
-                    # keep container empty
-                    pass
+        if quote:
+            buf.append(ch)
+            if ch == "\\" and i + 1 < n:
+                buf.append(css_text[i + 1])
+                i += 2
+                continue
+            if ch == quote:
+                quote = None
         else:
-            if stack and ch == ";" and not any(c in "".join(buf) for c in "{}"):
+            if ch in ('"', "'"):
+                quote = ch
+                buf.append(ch)
+            elif ch == "{":
+                header = " ".join("".join(buf).strip().split())
+                buf = []
+                stack.append((header, []))
+            elif ch == "}":
+                if stack:
+                    header, body_parts = stack.pop()
+                    body = "".join(body_parts) + "".join(buf)
+                    buf = []
+                    if header and not header.lower().startswith("@media") and not header.lower().startswith("@supports") and not header.lower().startswith("@layer"):
+                        at_ctx = " ".join(h for h, _ in stack).lower()
+                        yield at_ctx, header, body
+                    else:
+                        # keep container empty
+                        pass
+            elif stack and ch == ";" and not any(c in "".join(buf) for c in "{}"):
                 buf.append(ch)
                 stack[-1][1].append("".join(buf))
                 buf = []
             else:
                 buf.append(ch)
         i += 1
+
+
+_DARK_SEL_RE = re.compile(r"(?:^|[ .>+~:])\.dark(?![\w-])")
+
+
+def _is_dark_selector(sel: str) -> bool:
+    """True only for exact dark-theme tokens: `.dark` class, `[data-theme="dark"]`, `[data-theme='dark']`.
+
+    `[data-theme="light"]`, `[data-theme="system"]` and similar are deliberately
+    not dark contexts.
+    """
+    return (
+        '[data-theme="dark"]' in sel
+        or "[data-theme='dark']" in sel
+        or _DARK_SEL_RE.search(sel) is not None
+    )
 
 
 def _extract_var_maps(css_text: str) -> tuple:
@@ -384,7 +417,7 @@ def _extract_var_maps(css_text: str) -> tuple:
     for at_ctx, header, body in _iter_css_blocks(cleaned):
         sel = header.lower()
         is_dark_ctx = "prefers-color-scheme: dark" in at_ctx or "prefers-color-scheme:dark" in at_ctx
-        if is_dark_ctx or any(tok in sel for tok in (".dark", '[data-theme="dark"]', "[data-theme='dark']")):
+        if is_dark_ctx or _is_dark_selector(sel):
             for k, v in _VAR_DECL_RE.findall(body):
                 dark_vars[k] = v.strip()
         elif sel in (":root", "html") or sel.startswith("@theme"):
@@ -438,8 +471,8 @@ def extract_css_pairs(css_text: str) -> list:
     for at_ctx, selector, body in _iter_css_blocks(cleaned):
         if selector.lower().startswith("@theme"):
             continue
-        fg_match = re.search(r"(?<![-])color\s*:\s*([^;]+);", body, re.IGNORECASE)
-        bg_match = re.search(r"background(?:-color)?\s*:\s*([^;]+);", body, re.IGNORECASE)
+        fg_match = re.search(r"(?<![-])color\s*:\s*([^;]+)(?:;|$)", body, re.IGNORECASE)
+        bg_match = re.search(r"background(?:-color)?\s*:\s*([^;]+)(?:;|$)", body, re.IGNORECASE)
         if not (fg_match and bg_match):
             continue
 
@@ -454,10 +487,17 @@ def extract_css_pairs(css_text: str) -> list:
         is_dark_sel = (
             "prefers-color-scheme: dark" in at_ctx
             or "prefers-color-scheme:dark" in at_ctx
-            or any(t in selector.lower() for t in (".dark", "data-theme"))
+            or _is_dark_selector(selector.lower())
         )
 
-        if not is_dark_sel and (used & dark_vars.keys()):
+        if is_dark_sel:
+            # Rule applies only under a dark theme: emit the dark-resolved pair,
+            # never the light values masquerading as dark.
+            fg_d, _ = _resolve_color_value(fg_tok, merged_dark)
+            bg_d, _ = _resolve_color_value(bg_tok, merged_dark)
+            pairs.append({"selector": selector, "foreground": fg_d, "background": bg_d})
+        elif used & dark_vars.keys():
+            # Same rule applies in both themes: light pair, then dark pair.
             fg_d, _ = _resolve_color_value(fg_tok, merged_dark)
             bg_d, _ = _resolve_color_value(bg_tok, merged_dark)
             pairs.append({"selector": f"{selector} (light)", "foreground": fg_l, "background": bg_l})
@@ -653,7 +693,8 @@ def main() -> int:
         for pair in pairs:
             try:
                 fg_rgba = parse_color_rgba(pair["foreground"])
-                bg_rgb = parse_color(pair["background"])
+                bg_rgba = parse_color_rgba(pair["background"])
+                bg_rgb = bg_rgba[:3]
                 fg_rgb = composite_over(fg_rgba, bg_rgb)
             except ValueError as exc:
                 entry = {
@@ -678,6 +719,8 @@ def main() -> int:
                 "ratio": round(ratio, 2),
                 "results": results,
             }
+            if bg_rgba[3] < 1.0:
+                entry["warning"] = "Background has alpha < 1.0; true contrast depends on the surface behind it."
             all_results.append(entry)
 
         if args.json_output:
@@ -716,26 +759,37 @@ def main() -> int:
         return 1
 
     try:
-        bg_rgb = parse_color(args.background)
+        bg_rgba = parse_color_rgba(args.background)
     except ValueError as exc:
         print(f"Error (background): {exc}", file=sys.stderr)
         return 1
 
+    bg_rgb = bg_rgba[:3]
     fg_rgb = composite_over(fg_rgba, bg_rgb)
     ratio = contrast_ratio(fg_rgb, bg_rgb)
     results = evaluate_contrast(ratio)
+    warning = (
+        "Background has alpha < 1.0; true contrast depends on the surface behind it."
+        if bg_rgba[3] < 1.0
+        else None
+    )
 
     if args.json_output:
-        print(json.dumps({
+        payload = {
             "foreground": args.foreground,
             "background": args.background,
             "foreground_hex": color_to_hex(fg_rgb),
             "background_hex": color_to_hex(bg_rgb),
             "ratio": round(ratio, 2),
             "results": results,
-        }, indent=2))
+        }
+        if warning:
+            payload["warning"] = warning
+        print(json.dumps(payload, indent=2))
     else:
         print(format_result_human(args.foreground, args.background, ratio, results))
+        if warning:
+            print(f"\nWarning: {warning}", file=sys.stderr)
 
     return 0 if results[0]["pass"] else 1
 

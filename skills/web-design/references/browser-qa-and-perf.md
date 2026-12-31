@@ -9,7 +9,7 @@ Verify real rendered output and interactive behavior — never claim a UI works 
 
 Local server helper:
 ```bash
-python3 scripts/with_server.py --server "npm run dev" --port 5173 -- python3 test.py
+python3 ../scripts/with_server.py --server "npm run dev" --port 5173 -- python3 test.py
 ```
 
 ---

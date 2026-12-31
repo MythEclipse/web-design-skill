@@ -40,9 +40,19 @@ def _find_dynamic_prefixes(text: str) -> set:
     for m in re.finditer(r"([a-zA-Z][\w-]*-)\$\{", text):
         prefixes.add(m.group(1))
     # String concatenation like 'status-' + tone
-    for m in re.finditer(r"[\"']([a-zA-Z][\w-]*-)[\"']\s*\+", text):
+    for m in re.finditer(r"[\"']([a-zA-Z][\w-]*)[\"']\s*\+", text):
         prefixes.add(m.group(1))
     return prefixes
+
+
+def _strip_code_comments(text: str) -> str:
+    """Remove block and line comments so comment-only mentions don't count as references.
+
+    Line comments are matched only after whitespace or code punctuation, so
+    `https://` URLs are not split open.
+    """
+    text = re.sub(r"/\*.*?\*/", "", text, flags=re.DOTALL)
+    return re.sub(r"(?<=[\s{(,;])//[^\n]*", "", text)
 
 
 def main() -> int:
@@ -60,6 +70,7 @@ def main() -> int:
     code = _walk_files(src, SOURCE_EXTS)
     blobs = {f: open(f, encoding="utf-8", errors="ignore").read() for f in code}
     alltext = "\n".join(blobs.values())
+    comment_free = _strip_code_comments(alltext)
     app = "\n".join(b for f, b in blobs.items() if f"{os.sep}components{os.sep}ui{os.sep}" not in f)
     css_files = _walk_files(src, (".css",))
 
@@ -81,7 +92,7 @@ def main() -> int:
             if header.strip().startswith("@"):
                 continue
             declared |= set(re.findall(r"\.([a-zA-Z][\w-]*)", header))
-        referenced = {c for c in declared if re.search(r"(?<![\w-])" + re.escape(c) + r"(?![\w-])", alltext)}
+        referenced = {c for c in declared if re.search(r"(?<![\w-])" + re.escape(c) + r"(?![\w-])", comment_free)}
         prefixes = _find_dynamic_prefixes(alltext)
         unmatched = sorted(declared - referenced)
         possibly_dynamic = [c for c in unmatched if any(c.startswith(p) for p in prefixes)]
@@ -111,12 +122,19 @@ def main() -> int:
     # 3. Dependencies
     pkg_path = os.path.join(root, "package.json")
     if os.path.exists(pkg_path):
-        pkg = json.load(open(pkg_path, encoding="utf-8"))
-        deps = {**pkg.get("dependencies", {}), **pkg.get("devDependencies", {})}
-        css_text = "\n".join(open(f, encoding="utf-8", errors="ignore").read() for f in css_files)
-        haystack = alltext + css_text
-        unused = [n for n in sorted(deps) if not re.search(r"[\"']" + re.escape(n) + r"(?:[/\"'])", haystack)]
-        report["dependencies"] = {"declared": len(deps), "unused": unused}
+        try:
+            with open(pkg_path, encoding="utf-8") as fh:
+                pkg = json.load(fh)
+        except (ValueError, OSError) as exc:
+            # Malformed or unreadable package.json must not abort the whole audit.
+            report["dependencies"] = {"declared": 0, "unused": [], "error": f"{pkg_path}: {exc}"}
+            pkg = None
+        if pkg is not None:
+            deps = {**pkg.get("dependencies", {}), **pkg.get("devDependencies", {})}
+            css_text = "\n".join(open(f, encoding="utf-8", errors="ignore").read() for f in css_files)
+            haystack = comment_free + css_text
+            unused = [n for n in sorted(deps) if not re.search(r"[\"]" + re.escape(n) + r"(?:[\"/'])", haystack)]
+            report["dependencies"] = {"declared": len(deps), "unused": unused}
 
     # 4. Declared vs consumed event types
     for f in _walk_files(src, ("types.ts",)):

@@ -8,9 +8,9 @@ description: "Build, audit, and fix web accessibility (WCAG 2.2 / ARIA)."
 Unified guide for building, auditing, and fixing web accessibility across HTML, React, Next.js, Vue, Angular, and Svelte. Grounded in WCAG 2.2 Level A/AA (POUR: Perceivable, Operable, Understandable, Robust).
 
 Includes bundled CLI tools under `scripts/`:
-- `scripts/a11y_scanner.py` — static scanner across `.html`, `.htm`, `.jsx`, `.tsx`, `.vue`, `.svelte`, `.css` (10 rule categories, severity filtering, text/JSON output)
-- `scripts/contrast_checker.py` — WCAG 2.2 AA/AAA contrast checker supporting `#hex`, `rgb()`, `hsl()`, `oklch()`, `--suggest`, and `--batch` CSS custom-property resolution (`:root`/`@theme`/`.dark`)
-- `scripts/audit-a11y.sh` — automated shell wrapper running `@axe-core/cli` and `pa11y` via `npx`
+- `../scripts/a11y_scanner.py` — static scanner across `.html`, `.htm`, `.jsx`, `.tsx`, `.vue`, `.svelte`, `.css` (10 rule categories, severity filtering, text/JSON output)
+- `../scripts/contrast_checker.py` — WCAG 2.2 AA/AAA contrast checker supporting `#hex`, `rgb()`, `hsl()`, `oklch()`, `--suggest`, and `--batch` CSS custom-property resolution (`:root`/`@theme`/`.dark`)
+- `../scripts/audit-a11y.sh` — automated shell wrapper running `@axe-core/cli` and `pa11y` via `npx`
 
 ---
 
@@ -18,18 +18,18 @@ Includes bundled CLI tools under `scripts/`:
 
 ```bash
 # Scan a file or directory (text output by default)
-python3 scripts/a11y_scanner.py /path/to/project
+python3 ../scripts/a11y_scanner.py /path/to/project
 
 # Filter by severity or emit JSON for CI/tooling
-python3 scripts/a11y_scanner.py /path/to/project --severity critical,serious
-python3 scripts/a11y_scanner.py /path/to/project --format json
+python3 ../scripts/a11y_scanner.py /path/to/project --severity critical,serious
+python3 ../scripts/a11y_scanner.py /path/to/project --format json
 
 # Check one foreground/background pair (hex, rgb, hsl, or oklch)
-python3 scripts/contrast_checker.py "#777777" "#ffffff"
-python3 scripts/contrast_checker.py "oklch(0.2 0.02 250)" "oklch(0.97 0.005 250)"
+python3 ../scripts/contrast_checker.py "#777777" "#ffffff"
+python3 ../scripts/contrast_checker.py "oklch(0.2 0.02 250)" "oklch(0.97 0.005 250)"
 
 # Check color pairs extracted from a CSS file (resolves :root/@theme/.dark vars)
-python3 scripts/contrast_checker.py --batch /path/to/styles.css
+python3 ../scripts/contrast_checker.py --batch /path/to/styles.css
 ```
 
 Exit codes for `a11y_scanner.py`: `0` = pass, `1` = critical/serious found, `2` = moderate/minor only.
@@ -45,8 +45,8 @@ Exit codes for `a11y_scanner.py`: `0` = pass, `1` = critical/serious found, `2` 
 ## Three-Phase Audit Workflow
 
 1. **Scan** — Walk the source tree and apply all 10 rule categories (images, forms, headings, landmarks, keyboard, ARIA, color/contrast, links, tables, media).
-2. **Fix** — Apply minimal, targeted fixes using native HTML first. Consult [framework-a11y-patterns.md](references/accessibility/framework-a11y-patterns.md).
-3. **Verify** — Re-run the scanner until exit code is `0`, then complete manual keyboard/focus/screen-reader checks from [testing-checklist.md](references/accessibility/testing-checklist.md).
+2. **Fix** — Apply minimal, targeted fixes using native HTML first. Consult [framework-a11y-patterns.md](accessibility/framework-a11y-patterns.md).
+3. **Verify** — Re-run the scanner until exit code is `0`, then complete manual keyboard/focus/screen-reader checks from [testing-checklist.md](accessibility/testing-checklist.md).
 
 ### Severity Definitions
 
@@ -111,7 +111,7 @@ When reviewing a file, report:
 | Skipping heading levels (`h1` → `h3`) | Heading levels must be sequential |
 | `onClick` without `onKeyDown` | Add keyboard support or prefer native elements |
 | Ignoring `prefers-reduced-motion` | Gate animations with `@media (prefers-reduced-motion: no-preference)` |
-| Inputs whose only focus cue is a 1px border-color shift | Give inputs the same 2px ring as buttons at 2px offset (WCAG 2.4.11 focus appearance) |
+| Inputs whose only focus cue is a 1px border-color shift | Give inputs the same 2px ring as buttons at 2px offset (WCAG 2.4.13 Focus Appearance) |
 | Router auto-marking every active link with `aria-current` | Keep exactly one `aria-current` per page; demote wordmark and `#fragment` links |
 | Horizontally scrollable table wrapper with no keyboard entry | Add `role="region"`, `aria-label`, and `tabindex="0"` to the wrapper |
 | `<th>` with no `scope` | Set `scope="col"`/`scope="row"`, and give each table a `<caption>` |
@@ -123,13 +123,13 @@ When reviewing a file, report:
 
 | Reference | Description |
 |---|---|
-| [wcag-quick-ref.md](references/accessibility/wcag-quick-ref.md) | WCAG 2.2 Level A & AA criteria quick reference |
-| [aria-patterns.md](references/accessibility/aria-patterns.md) | ARIA patterns, keyboard interaction, and live regions |
-| [framework-a11y-patterns.md](references/accessibility/framework-a11y-patterns.md) | Framework-specific fix patterns (React, Vue, Angular, Svelte, HTML) |
-| [testing-checklist.md](references/accessibility/testing-checklist.md) | Manual testing checklist (keyboard, screen reader, visual, forms) |
+| [wcag-quick-ref.md](accessibility/wcag-quick-ref.md) | WCAG 2.2 Level A & AA criteria quick reference |
+| [aria-patterns.md](accessibility/aria-patterns.md) | ARIA patterns, keyboard interaction, and live regions |
+| [framework-a11y-patterns.md](accessibility/framework-a11y-patterns.md) | Framework-specific fix patterns (React, Vue, Angular, Svelte, HTML) |
+| [testing-checklist.md](accessibility/testing-checklist.md) | Manual testing checklist (keyboard, screen reader, visual, forms) |
 
 ## Related References
 
-- `references/browser-qa-and-perf.md` — automated browser checks, DOM contrast verification & CLS
-- `references/motion-and-interaction.md` — reduced-motion gating & animation performance
-- `scripts/audit-a11y.sh` — automated shell audit script (`axe-core` + `pa11y`)
+- `browser-qa-and-perf.md` — automated browser checks, DOM contrast verification & CLS
+- `motion-and-interaction.md` — reduced-motion gating & animation performance
+- `../scripts/audit-a11y.sh` — automated shell audit script (`axe-core` + `pa11y`)

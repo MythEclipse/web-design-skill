@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Verification for web-design-skill (v6.0.0):
+# Verification for web-design-skill (v6.7.1):
 # 1. metadata.json valid JSON and SKILL.md version matches it
 # 2. SKILL.md frontmatter valid (name, description, license)
 # 3. Every local path cited in SKILL.md and references/*.md exists
@@ -14,6 +14,9 @@ skill=skills/web-design
 script_dir="$(cd "$(dirname "$0")" && pwd)"
 cd "$script_dir/.."
 fail=0
+# Literal backtick, built without command substitution: the catalog wraps
+# slugs/filenames in backticks, e.g. `affina`, and we match them fixed-string.
+bt='`'
 bad() { printf 'FAIL: %s\n' "$*" >&2; fail=1; }
 note() { printf '%s\n' "$*"; }
 
@@ -54,7 +57,7 @@ stale_pats = [
     r'motion-patterns\.md', r'design-principles\.md', r'copy-and-prompting\.md',
     r'light-dark-theming\.md', r'(?<!seo-and-)architecture\.md',
     r'scripts/accessibility/', r'scripts/browser-qa/', r'scripts/ui-rebuild/',
-    r'\btells?\s*#\d+',
+    r'\btells?\s*#\d+', r'2\.4\.11\s+[Ff]ocus\s+[Aa]ppearance',
 ]
 docs = [os.path.join(skill, "SKILL.md")]
 docs += [p for p in sorted(glob.glob(os.path.join(skill, "references", "**", "*.md"), recursive=True)) if f"{os.sep}examples{os.sep}" not in p]
@@ -69,7 +72,13 @@ for p in docs:
         if any(x in rel for x in ['<', '>', '*', '...']):
             continue
         if not os.path.exists(os.path.join(skill, rel)):
-            broken.append(f"{p} -> {rel}")
+            # Links written from inside references/ must also resolve relative to
+            # the referencing file; root existence alone masked broken links.
+            refs_prefix = skill + os.sep + "references" + os.sep
+            if p.startswith(refs_prefix) and not os.path.exists(os.path.join(os.path.dirname(p), rel)):
+                broken.append(f"{p} -> {rel} (broken relative to referencing file)")
+            elif not p.startswith(refs_prefix):
+                broken.append(f"{p} -> {rel}")
 if stale:
     for s in stale:
         print(f"stale ref: {s}", file=sys.stderr)
@@ -81,12 +90,14 @@ if stale or broken:
 PY
 
 # 4. Module routing parity and top-level reference frontmatter.
-modules=$(ls "$skill"/references/*.md | xargs -n1 basename | sed 's/\.md$//')
 n=0
-for m in $modules; do
+shopt -s nullglob
+for f in "$skill"/references/*.md; do
+  m=$(basename "$f" .md)
   grep -q "references/$m.md" "$skill/SKILL.md" || bad "module references/$m.md is not in SKILL.md"
   n=$((n + 1))
 done
+shopt -u nullglob
 note "modules: $n"
 meta_modules=$(jq -r .modules "$skill/metadata.json")
 [ "$n" -eq "$meta_modules" ] || bad "metadata.json modules ($meta_modules) != actual ($n)"
@@ -119,7 +130,7 @@ PY
 studies=$(ls "$skill"/references/examples/*.md | wc -l)
 for f in "$skill"/references/examples/*.md; do
   s=$(basename "$f" .md)
-  grep -q "\`$s\`" "$skill/references/examples.md" || bad "study $s missing from examples.md"
+  grep -qF -- "$bt$s$bt" "$skill/references/examples.md" || bad "study $s missing from examples.md"
 done
 meta_studies=$(jq -r .studies "$skill/metadata.json")
 [ "$studies" -eq "$meta_studies" ] || bad "metadata.json studies ($meta_studies) != actual ($studies)"
@@ -156,7 +167,7 @@ PY
 ref_systems=$(ls "$skill"/templates/reference-design-systems/*.md | wc -l)
 for f in "$skill"/templates/reference-design-systems/*.md; do
   s=$(basename "$f")
-  grep -q "\`$s\`" "$skill/references/reference-design-systems.md" || bad "design system $s missing from reference-design-systems.md"
+  grep -qF -- "$bt$s$bt" "$skill/references/reference-design-systems.md" || bad "design system $s missing from reference-design-systems.md"
 done
 meta_refs=$(jq -r .reference_systems "$skill/metadata.json")
 [ "$ref_systems" -eq "$meta_refs" ] || bad "metadata.json reference_systems ($meta_refs) != actual ($ref_systems)"
@@ -182,7 +193,7 @@ if find "$skill" \( -name '__pycache__' -o -name '*.pyc' \) | grep -q .; then
 fi
 
 # 8. Portability & anti-bloat guards.
-if grep -rn 'skill_view(' "$skill/SKILL.md" "$skill"/references/*.md >/dev/null; then
+if grep -rn 'skill_view(' "$skill" --include='*.md' >/dev/null; then
   bad "found Hermes-specific skill_view() call in SKILL.md or references/*.md"
 fi
 [ ! -e "$skill/references/third-party" ] || bad "references/third-party/ must not exist"
@@ -214,9 +225,10 @@ note "skill size: ${size_kb} KB"
 tmpdir=$(mktemp -d)
 trap 'rm -rf "$tmpdir"' EXIT
 
-python3 - "$skill/scripts" "$tmpdir" <<'PY' || bad "functional script self-tests failed"
+python3 - "$skill/scripts" "$tmpdir" "$meta_studies" <<'PY' || bad "functional script self-tests failed"
 import json, os, subprocess, sys
 scripts, tmp = sys.argv[1], sys.argv[2]
+expected_studies = int(sys.argv[3])
 
 def run(cmd):
     return subprocess.run(cmd, capture_output=True, text=True)
@@ -267,8 +279,8 @@ if r.returncode == 0:
 # fetch_example --list returns 106 slugs
 r = run([sys.executable, f"{scripts}/fetch_example.py", "--list"])
 slugs = [l.strip() for l in r.stdout.splitlines() if l.strip()]
-if r.returncode != 0 or len(slugs) != 106:
-    sys.exit(f"fetch_example --list expected 106 slugs, got {len(slugs)} (rc={r.returncode})")
+if r.returncode != 0 or len(slugs) != expected_studies:
+    sys.exit(f"fetch_example --list expected {expected_studies} slugs, got {len(slugs)} (rc={r.returncode})")
 
 # with_server --help
 r = run([sys.executable, f"{scripts}/with_server.py", "--help"])
@@ -321,6 +333,27 @@ r = run([sys.executable, f"{scripts}/deadcode-audit.py", os.path.relpath(proj2),
 d2 = json.loads(r.stdout)
 if d2["css"]["dead"] != ["unused-panel"]:
     sys.exit(f"deadcode-audit multi-selector regression: {d2['css']}")
+
+# contrast_checker: minified CSS without trailing semicolon
+min_css = os.path.join(tmp, "min.css")
+open(min_css, "w").write(".min{color:#111;background:#fff}")
+r = run([sys.executable, f"{scripts}/contrast_checker.py", "--batch", min_css, "--json"])
+mindata = json.loads(r.stdout)
+if len(mindata["pairs"]) != 1 or mindata["pairs"][0]["selector"] != ".min":
+    sys.exit(f"contrast_checker minified CSS regression: {mindata}")
+
+# contrast_checker: warns when background has alpha < 1.0
+r = run([sys.executable, f"{scripts}/contrast_checker.py", "#000000", "rgba(255,255,255,0.5)", "--json"])
+bgdata = json.loads(r.stdout)
+if not bgdata.get("warning"):
+    sys.exit(f"contrast_checker translucent bg warning missing: {bgdata}")
+
+# a11y_scanner: decorative alt="" should not exit 1 (critical/serious)
+dec_path = os.path.join(tmp, "Decor.html")
+open(dec_path, "w").write('<!doctype html><html><body><main><nav><a href="#m">skip to content</a></nav><img src="/pic.png" alt="" /></main></body></html>')
+r = run([sys.executable, f"{scripts}/a11y_scanner.py", dec_path, "--format", "json"])
+if r.returncode == 1:
+    sys.exit(f"a11y_scanner decorative alt='' should not exit 1: {r.stdout}")
 
 print("self-tests: ok")
 PY

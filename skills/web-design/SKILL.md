@@ -3,7 +3,7 @@ name: web-design
 description: Design, build, review, and rebuild complex, high-craft, original web UIs — anti-monotony layouts, GSAP 3.13+ choreography, DESIGN.md tokens, light/dark theming, WCAG 2.2 accessibility, full-app rebuilds, and browser QA.
 license: MIT
 metadata:
-  version: "6.7.0"
+  version: "6.7.1"
   author: asepharyana
 ---
 

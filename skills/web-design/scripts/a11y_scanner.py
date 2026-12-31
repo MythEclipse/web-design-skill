@@ -59,7 +59,7 @@ BAD_LINK_TEXT = re.compile(
     r">\s*(click here|here|read more|more|link|this)\s*<", re.IGNORECASE
 )
 
-TAG_RE = re.compile(r"<(\w[\w-]*)\b([^>]*)(/?)>", re.DOTALL)
+
 ATTR_RE = re.compile(r"""([\w:.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|(\S+))""")
 ATTR_BOOL_RE = re.compile(r"\b([\w:.-]+)(?=\s|/?>|$)")
 INLINE_COLOR_RE = re.compile(
@@ -187,10 +187,12 @@ def check_img_missing_alt(tag, attrs, fp, ln, snip):
 
 def check_img_empty_alt_informative(tag, attrs, fp, ln, snip):
     if tag == "img" and attrs.get("alt") == "" and attrs.get("src", ""):
+        if attrs.get("aria-hidden") == "true" or attrs.get("role") == "presentation":
+            return None
         src = attrs.get("src", "")
-        if not any(kw in src.lower() for kw in ("spacer", "border", "decorat", "bg")):
-            return _find("img-alt-empty-informative", "images", "serious",
-                          "<img> has empty alt but may be informative",
+        if not any(kw in src.lower() for kw in ("spacer", "border", "decor", "bg", "icon", "divider", "pattern")):
+            return _find("img-alt-empty-informative", "images", "minor",
+                          "<img> has empty alt — confirm it is decorative",
                           fp, ln, snip, "1.1.1 Non-text Content",
                           "If image conveys information, add descriptive alt text.")
 
@@ -205,7 +207,7 @@ def check_img_decorative_has_alt(tag, attrs, fp, ln, snip):
 # ---------- Forms -----------------------------------------------------------
 
 def check_input_missing_label(tag, attrs, fp, ln, snip):
-    input_types = {"text", "email", "password", "search", "tel", "url", "number", "date"}
+    input_types = {"text", "email", "password", "search", "tel", "url", "number", "date", "checkbox", "radio"}
     if tag == "input" and attrs.get("type", "text") in input_types:
         if "aria-label" not in attrs and "aria-labelledby" not in attrs and "id" not in attrs:
             return _find("form-input-no-label", "forms", "critical",
@@ -240,15 +242,32 @@ def check_orphan_label(lines, fp):
     return findings
 
 def check_fieldset_legend(lines, fp):
-    """Radio/checkbox groups without fieldset."""
+    """Radio/checkbox groups without an enclosing <fieldset>/<legend>, scoped per group.
+
+    A file-wide fieldset boolean used to clear every group on the page when a
+    single <fieldset> existed anywhere. Now each name-keyed group is checked
+    against the fieldset regions that actually enclose it.
+    """
     findings = []
-    radio_lines = []
-    has_fieldset = any("fieldset" in l.lower() for l in lines)
+    in_fieldset = False
+    groups = {}  # name -> [first_ln, first_line, count] for inputs outside any fieldset
     for ln, line in enumerate(lines, 1):
-        if re.search(r'type\s*=\s*["\'](?:radio|checkbox)["\']', line, re.I):
-            radio_lines.append((ln, line))
-    if radio_lines and not has_fieldset:
-        ln, line = radio_lines[0]
+        low = line.lower()
+        if "<fieldset" in low:
+            in_fieldset = True
+        if re.search(r'type\s*=\s*["\'](?:radio|checkbox)["\']', line, re.I) and not in_fieldset:
+            m = re.search(r'name\s*=\s*["\']([^"\']+)["\']', line, re.I)
+            key = m.group(1) if m else None
+            if key is None:
+                continue  # unnamed inputs are covered by the label rule
+            if key not in groups:
+                groups[key] = [ln, line, 0]
+            groups[key][2] += 1
+        if "</fieldset>" in low:
+            in_fieldset = False
+    for key, (ln, line, count) in groups.items():
+        if count < 2:
+            continue  # a single named checkbox/radio does not require a fieldset
         findings.append(_find("form-missing-fieldset", "forms", "serious",
                               "Radio/checkbox group without <fieldset>/<legend>",
                               fp, ln, _snippet(line), "1.3.1 Info and Relationships",
@@ -413,9 +432,6 @@ def check_text_over_image(lines, fp):
 
 # ---------- Links -----------------------------------------------------------
 
-def check_empty_link(tag, attrs, fp, ln, snip):
-    if tag == "a" and not attrs.get("aria-label") and not attrs.get("aria-labelledby"):
-        return None  # handled by line-level check below
 
 def check_empty_links_line(lines, fp):
     findings = []

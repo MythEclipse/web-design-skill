@@ -5,12 +5,12 @@ description: "What the 106 sites do: layout, type, colour, shape, motion."
 
 # Patterns in the corpus (what 106 sites actually do)
 
-Counts are from the 106 `DESIGN.md` studies in `references/examples/`. They are keyword/token
+Counts are from the 106 `DESIGN.md` studies in `examples/`. They are keyword/token
 frequencies (`colors.surface`, `typography.headline-display.fontSize`, `components.*`, and bullets
 under `## Motion`), not exact audits — treat them as approximate. Each pattern lists example slugs
-that use it — open one with `references/examples/<slug>.md` (motion per section) or fetch the source
-with `scripts/fetch_example.py <slug> <dir>`. Recipes for the motion ones are in
-`references/motion-and-interaction.md`.
+that use it — open one with `examples/<slug>.md` (motion per section) or fetch the source
+with `../scripts/fetch_example.py <slug> <dir>`. Recipes for the motion ones are in
+`motion-and-interaction.md`.
 
 ## Page layout patterns
 
@@ -84,28 +84,28 @@ The corpus reuses the same section *roles* under different names; pick the ones 
 | pattern | sites | examples | recipe |
 |---|---|---|---|
 | Opening load animation (headline rise, photo settle, panel clip) | 100 | affina, dillys, undertone, overtone | motion-and-interaction.md |
-| Highlight / mark / strike (ink fills a word, marker slides, selection pill) | 96 | overtone (reviews ink), undertone (marker), reflow | motion-and-interaction.md §3 |
-| Draw a line (hairline fills, dashed SVG, progress line) | 68 | dillys (seam), arcline (progress), grist | motion-and-interaction.md §3 |
-| Image zoom / scale settle (1.1-1.3 → 1) | 59 | affina, dillys, undertone | motion-and-interaction.md §3 |
+| Highlight / mark / strike (ink fills a word, marker slides, selection pill) | 96 | overtone (reviews ink), undertone (marker), reflow | motion-and-interaction.md §2 |
+| Draw a line (hairline fills, dashed SVG, progress line) | 68 | dillys (seam), arcline (progress), grist | motion-and-interaction.md §2 |
+| Image zoom / scale settle (1.1-1.3 → 1) | 59 | affina, dillys, undertone | motion-and-interaction.md §2 |
 | Fixed header hides on scroll down, returns on scroll up | 59 | dillys, affina, arcline, bankermark | seo-and-architecture.md |
-| Pile → deal / fan out (cards start stacked or fanned, settle to grid) | 53 | overtone (programs), arcline (sports), undertone (shades), affina (club) | motion-and-interaction.md §3 |
-| Split words / letters (per-letter stagger, word ink) | 51 | undertone ("Louder" letters spread), overtone, arcline | motion-and-interaction.md §3 |
+| Pile → deal / fan out (cards start stacked or fanned, settle to grid) | 53 | overtone (programs), arcline (sports), undertone (shades), affina (club) | motion-and-interaction.md §2 |
+| Split words / letters (per-letter stagger, word ink) | 51 | undertone ("Louder" letters spread), overtone, arcline | motion-and-interaction.md §2 |
 | Sticky stage + sideways track (pinned horizontal scroll) | 50 | arcline (week), keylight (switch), grist, dillys | motion-and-interaction.md §3 |
 | Cards stack and shrink (each covers the previous) | 49 | farlight (ridges), evenkeel, chewsday | motion-and-interaction.md §3 |
-| Wipe / clip-path reveal (photo opens from a slit or edge) | 45 | grist, farlight (horizon slit), affina (cellar) | motion-and-interaction.md §3 |
-| Giant word fills screen then shrinks to its place | 10 | undertone ("Late"), isoline, loud-kettle, misprint | motion-and-interaction.md §3 |
+| Wipe / clip-path reveal (photo opens from a slit or edge) | 45 | grist, farlight (horizon slit), affina (cellar) | motion-and-interaction.md §2 |
+| Giant word fills screen then shrinks to its place | 10 | undertone ("Late"), isoline, loud-kettle, misprint | motion-and-interaction.md §2 |
 | Headline lines rise out of masks | 37 | grist, affina, arcline | motion-and-interaction.md §3 |
-| Rotate / quarter turn / flip | 34 | affina (cellar frame turns 90° per step), quarter-turn (tiles) | motion-and-interaction.md §3 |
-| Ticking number / live counter | ~2 | tallyhouse, midblock ("time ticks up") | motion-and-interaction.md §3 |
-| Sticky photo frame with rows (photo swaps per row) | 17 | grist, ashlar, dillys, bankermark | motion-and-interaction.md §3 |
-| Background colour shift (ground changes over the run) | 10 | binario-tre, farlight (night), kilnfield, furrow | motion-and-interaction.md §3 |
+| Rotate / quarter turn / flip | 34 | affina (cellar frame turns 90° per step), quarter-turn (tiles) | motion-and-interaction.md §2 |
+| Ticking number / live counter | ~2 | tallyhouse, midblock ("time ticks up") | motion-and-interaction.md §2 |
+| Sticky photo frame with rows (photo swaps per row) | 17 | grist, ashlar, dillys, bankermark | motion-and-interaction.md §2 |
+| Background colour shift (ground changes over the run) | 10 | binario-tre, farlight (night), kilnfield, furrow | motion-and-interaction.md §2 |
 | Endless CSS loop (pauses off screen; no "marquee" in the corpus) | ~50 | affina, arcline (ring turns 26s), dillys | motion-and-interaction.md §3 |
 
-How to use the counts: they show what is *idiomatic* for this kind of page and which example to open. Combine **multiple distinct, non-colliding mechanics** across chapters (see `references/motion-and-interaction.md` for multi-scene GSAP 3.13+ choreography), then use the table to find the closest study slug.
+How to use the counts: they show what is *idiomatic* for this kind of page and which example to open. Combine **multiple distinct, non-colliding mechanics** across chapters (see `motion-and-interaction.md` for multi-scene GSAP 3.13+ choreography), then use the table to find the closest study slug.
 
 ## Anti-patterns (seen when the pattern is dropped)
 
-- Hero → features (3 icon cards) → testimonials → pricing → FAQ in that order for every trade (see `references/design-process.md` §6)
+- Hero → features (3 icon cards) → testimonials → pricing → FAQ in that order for every trade (see `design-process.md` §6)
 - Every block fading up on scroll; fade-up is not in the corpus's top ideas — only 37 sites use a line rise, and it is for the headline, not every block
 - Identical radius + soft shadow on every box as the default container; the corpus uses cards purposefully when they fit the object or design system (menu cells, tickets, interactive artifacts)
 - Unmotivated font soup or Inter autopilot (stick to 2–3 intentional voices)
@@ -117,14 +117,14 @@ How to use the counts: they show what is *idiomatic* for this kind of page and w
 Corpus frequencies above are **empirical craft references, not a mandatory mold**. Never clone a single same-trade example verbatim, and never fall back to the same "safe" combo (`2 faces + 8–10 sections + pill buttons`) when the user's brief calls for something different.
 
 1. Start from the user's actual subject, surface mode, and primary action — not from a favorite slug.
-2. Pick **2–3 different examples for different jobs**: inspect one for layout/grid math, a second for typography proportion, and a third for a motion mechanism in `references/motion-and-interaction.md`.
-3. Study how the code works (`references/examples/<slug>.md` or `scripts/fetch_example.py <slug> <dir>`), then **close the examples** and write original code tuned to this project.
+2. Pick **2–3 different examples for different jobs**: inspect one for layout/grid math, a second for typography proportion, and a third for a motion mechanism in `motion-and-interaction.md`.
+3. Study how the code works (`examples/<slug>.md` or `../scripts/fetch_example.py <slug> <dir>`), then **close the examples** and write original code tuned to this project.
 4. Vary composition, section rhythm, shape language, and palette across projects so no two builds look stamped from the same mold.
-5. Write the six decisions down (`references/design-process.md` brief), then build static first.
+5. Write the six decisions down (`design-process.md` brief), then build static first.
 
 ## Where each pattern is documented
 
-- Method and rules: `references/design-process.md`
-- Motion recipes (CSS): `references/motion-and-interaction.md`
-- Single-file structure & libraries: `references/seo-and-architecture.md`
-- Catalog of the 106 studies: `references/examples.md`; one file per slug: `references/examples/<slug>.md`
+- Method and rules: `design-process.md`
+- Motion recipes (CSS): `motion-and-interaction.md`
+- Single-file structure & libraries: `seo-and-architecture.md`
+- Catalog of the 106 studies: `examples.md`; one file per slug: `examples/<slug>.md`
