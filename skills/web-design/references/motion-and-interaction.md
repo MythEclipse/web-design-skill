@@ -164,7 +164,16 @@ gsap.ticker.lagSmoothing(0);
 5. **SVG Path Drawing, Morphing & Gesture Slides:** register `DrawSVGPlugin`, `MorphSVGPlugin`, or `Observer` from `gsap/*` for line-draw schematics, organic icon/shape morphs, and full-viewport wheel/swipe chapter transitions.
 6. **Tactile Drag & Throw (`Draggable` + `InertiaPlugin`):** for interactive decks, scrubbers, knobs, and spatial canvases (`Draggable.create(el, { type: "x,y", bounds, inertia: true })`).
 
-### D. GSAP Safety Rules
+### D. Full-Page Multi-Scene Choreography Blueprint
+Complex, high-craft sites orchestrate **distinct, non-repetitive mechanics across the full scroll arc** instead of one repeated fade effect:
+
+1. **Act 1 — Arrival (`0–100vh`):** `SplitText` masked display line rise + overlapping clip-path media reveal + `clearProps: "transform,opacity"`.
+2. **Act 2 — Depth & Scrub (Scroll):** `ScrollTrigger` (`scrub: 1`) parallax layers, image scale settle (`1.12 → 1`), and continuous `DrawSVG` / hairline progress rail.
+3. **Act 3 — Pinned Showcase:** `pin: true` horizontal gallery or stacked stepped storytelling chapters with live scene index (`01 / 05`) and ground-polarity shift.
+4. **Act 4 — Tactile Interaction:** `Flip` layout morphing on filters/tabs/views + `gsap.quickTo` magnetic pointer accents + `Draggable` / `Observer` interactive artifact.
+5. **Global Feel:** `Lenis` smooth inertial wheel synced to `ScrollTrigger` + `gsap.matchMedia()` so `prefers-reduced-motion: reduce` still renders the full complete layout cleanly.
+
+### E. GSAP Safety Rules
 - **Kill or complete intro timelines that write `textContent` before live-data updates run** — otherwise an in-flight intro tween overwrites newer realtime props.
 - Gate every GSAP block on `prefers-reduced-motion: no-preference` via `gsap.matchMedia()`.
 - Call `clearProps: "transform,filter"` after one-shot animations so elements are not locked by inline transforms.

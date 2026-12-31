@@ -34,8 +34,20 @@ Match ambition and layout to what the user is actually doing on the page:
 |---|---|---|
 | **Persuade** | Landing pages, marketing, launches | Expressive, opinionated, bold POV. One unmistakable thesis and primary action. |
 | **Experience** | Portfolios, showcases, interactive stories | High craft ambition, memorable signature interaction, editorial pacing. |
-| **Operate** | Dashboards, admin consoles, tools | Open **straight into usable content** — no 100vh marketing hero. Dense, quiet, scannable, precision over decoration. |
-| **Read** | Docs, articles, specs | Restraint, strong reading rhythm, 60–75ch measure, clear typographic hierarchy. |
+| **Operate** | Dashboards, admin consoles, tools | Open **straight into usable content** — no 100vh marketing hero. Dense, sharp, scannable, built with architectural hierarchy and live stateful craft (`Flip`/count-ups). |
+| **Read** | Docs, articles, specs | Strong reading rhythm, 60–75ch measure, clear typographic contrast, and crisp navigation/progress chrome. |
+
+---
+
+## 2b. Minimum Complexity & Craft Bar (Strictly No Simple/Monotonous Builds)
+
+Avoiding generic AI slop does **not** mean shipping a bare, empty, minimal page. Every build must clear these five complexity floors:
+
+1. **Zero consecutive identical layouts:** adjacent sections must vary column splits, density, and visual form (e.g., full-bleed interactive hero → `1px` architectural rail split → pinned GSAP scroll chapter → hairline data/editorial band → asymmetric footer).
+2. **Visual depth & polarity shifts:** never ship one flat blank ground top-to-bottom. Alternate light ↔ dark or tonal chapters, layer architectural `1px` rails, subtle surface grain/ambient canvas depth, and high-craft visual framing.
+3. **Real embedded interactive artifacts:** include genuinely interactive components wired to real state (clickable live workspace tabs, GSAP `Flip` filter/sort morphs, scrubbed `ScrollTrigger` stages, interactive visualizers/calculators, diegetic controls) — never dead static boxes.
+4. **Dramatic multi-voice typography:** engineer `3.5x–6x` display-to-micro scale contrast, two-tone luminance split headlines, and 2–3 complementary font voices (display + body + tabular mono metadata).
+5. **Zero lazy simplification:** never truncate sections, drop GSAP animations to save lines of code, or substitute 3 generic icon cards for a rich custom composition.
 
 ---
 
@@ -63,7 +75,7 @@ Match ambition and layout to what the user is actually doing on the page:
 - **Font discipline:** 1–2 families for most UIs (3 max with a deliberate accent face). Never default to Inter without a reason. Use `text-wrap: balance` on headings, `text-wrap: pretty` on body, `font-variant-numeric: tabular-nums` on changing numbers.
 
 ### Color & Material Honesty
-- **Flat grounds by default.** Avoid purple-to-blue headline gradients and glowing background blobs.
+- **Intentional grounds with layered depth.** Avoiding generic purple SaaS gradients does *not* mean shipping an empty sterile white/black page — use tonal surface steps, architectural `1px` rails, ground-polarity shifts, and custom visual artifacts.
 - **Contrast floor:** body text `≥ 4.5:1`, large text (`≥ 24px` or `≥ 18.66px` bold) and UI components `≥ 3:1`. Check every pair including buttons and text over photos.
 - **Material honesty:** communicate hierarchy and affordance with scale, weight, spacing, border, and surface contrast — not soft drop shadows on every box.
 - **Shape language:** pick corners intentionally by role (e.g., square rules + pill buttons, or one shared small radius scale). Avoid identical radius + soft shadow on every card.
@@ -84,9 +96,9 @@ Replace "hero + 3 icon cards" with a form shaped like the business: menu board (
 
 ---
 
-## 6. 35 AI Web Slop Anti-Patterns (Spot & Replace)
+## 6. 36 AI Web Slop Anti-Patterns (Spot & Replace)
 
-### A. Layout & Grid Anti-Patterns (9)
+### A. Layout & Grid Anti-Patterns (10)
 | AI Anti-Pattern | Replace With |
 |---|---|
 | 3-column equal icon-card grid (`grid-cols-3` of identical rounded boxes) | Menu board, ruled table, alternating split rows, timeline, or list shaped like the domain |
@@ -98,6 +110,7 @@ Replace "hero + 3 icon cards" with a form shaped like the business: menu board (
 | Cookie-cutter 3-tier pricing cards with glowing/scaled middle "Most Popular" card | Clear comparison table or plain ruled columns sized to the real offer |
 | Fake monochrome logo marquee ("Acme / Nexus / Vertex / Quantum") | Real verifiable customers/partners only — otherwise delete the strip |
 | Forced equal-height grid boxes leaving awkward whitespace or clipped text | Natural content flow, ruled rows, or aligned baselines instead of empty padded boxes |
+| Oversimplified, low-effort monotonous layout (sparse single-column or repeated 2/3-col blocks with zero visual layering, zero interactive depth, and zero choreography) | Enforce the **Minimum Complexity & Craft Bar (§2b)**: varied section cadence, polarity shifts, `3.5x–6x` type scale, embedded interactive artifacts, and multi-scene GSAP choreography |
 
 ### B. Visual, Surface & Color Anti-Patterns (7)
 | AI Anti-Pattern | Replace With |

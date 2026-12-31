@@ -91,7 +91,7 @@ Use this module when building, reviewing, or polishing any interface. Pick the o
 `user-scalable=no` / `maximum-scale=1`, `onPaste` + `preventDefault`, `transition: all`, `outline-none` without a replacement, `<div>`/`<span>` click handlers, images without dimensions, unvirtualized large lists, unlabeled inputs, icon buttons without `aria-label`, hardcoded date/number formats, unjustified `autoFocus`.
 
 **Visual, Grid & AI-Slop:**
-3-column equal icon-card grids, fake bento grids, Matryoshka card-in-card nesting, hover-lift (`hover:-translate-y-1`) on static non-clickable cards, icon-in-a-tinted-squircle filler, gradient-clipped headline spans, eyebrow pills above every section heading, fade-up on every block, bare spinner-on-white loading screens when a structural skeleton or thematic boot state belongs, fake testimonials or logo clouds, and generic buzzword headlines. For concrete replacements, see `references/design-process.md` and `references/anti-template-layouts.md`.
+3-column equal icon-card grids, fake bento grids, Matryoshka card-in-card nesting, oversimplified or monotonous layouts (consecutive sections repeating the same grid, flat single-ground brochure with zero interactive artifacts or GSAP choreography, flat `< 2.5x` type scale, or simplified stubs replacing requested complexity), hover-lift (`hover:-translate-y-1`) on static non-clickable cards, icon-in-a-tinted-squircle filler, gradient-clipped headline spans, eyebrow pills above every section heading, fade-up on every block, bare spinner-on-white loading screens when a structural skeleton or thematic boot state belongs, fake testimonials or logo clouds, and generic buzzword headlines. For concrete replacements, see `references/design-process.md` and `references/anti-template-layouts.md`.
 
 ---
 
@@ -114,8 +114,8 @@ For holistic visual polish passes, evaluate:
 14. **Responsiveness** — fluid across `390px` → `768px` → `1024px` → `1440px`?
 15. **Accessibility** — keyboard, focus, ARIA, contrast?
 
-**4-Question Reduction Filter** (run on every element):
-1. Can it be removed without losing meaning? → Remove it.
-2. Does the user need to be told it exists? → Redesign until obvious.
-3. Does it feel inevitable? → If not, refine it.
-4. Is visual weight proportional to importance? → Fix hierarchy.
+**4-Question Craft Elevation Filter (Cut Slop, Maximize Depth):**
+1. Is this element **generic filler/slop** (redundant card, decorative badge, hollow blurb)? → Cut it and replace with real substance or structure.
+2. Does this section repeat the **same grid, cadence, or motion** as the section above it? → Redesign its spatial form and choreography.
+3. Does the page feel **too simple, flat, or static**? → Elevate it with architectural framing, ground polarity contrast, multi-voice type scale, a live interactive artifact, or GSAP scroll/`Flip` choreography.
+4. Does every interactive detail feel **engineered and inevitable** (focus, contrast, mobile reflow, reduced-motion, 60fps)? → Polish until it does.
