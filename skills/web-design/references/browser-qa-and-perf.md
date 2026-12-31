@@ -31,11 +31,12 @@ python3 scripts/with_server.py --server "npm run dev" --port 5173 -- python3 tes
 
 A vision model reading a screenshot produces **hypotheses, not measurements** — it can claim "low contrast" on 9.2:1 text or miss an element below the fold. Always confirm with DOM numbers:
 
-### Responsive overflow sweep & bisect
+### Responsive overflow & full-screen desktop sweep
+Test across **`360px`, `390px`, `768px`, `1440px`, and `1920px`**:
 ```js
-document.documentElement.scrollWidth - document.documentElement.clientWidth // must be <= 1 at 390 and 1440px
+document.documentElement.scrollWidth - document.documentElement.clientWidth // must be <= 1 at EVERY width
 ```
-If `> 1`, hide top-level sections one by one (`display: none`) to isolate the culprit, then check descendants for `getBoundingClientRect().right > clientWidth`.
+Also confirm primary desktop sections at `1440px`/`1920px` span full viewport width (`width: 100%`) rather than sitting inside an artificially narrow frame. If overflow `> 1`, hide top-level sections one by one (`display: none`) to isolate the culprit, then check descendants for `getBoundingClientRect().right > clientWidth`.
 
 ### Real WCAG contrast ratio from computed styles
 ```js

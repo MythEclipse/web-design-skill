@@ -173,6 +173,29 @@ Complex, high-craft sites orchestrate **distinct, non-repetitive mechanics acros
 4. **Act 4 — Tactile Interaction:** `Flip` layout morphing on filters/tabs/views + `gsap.quickTo` magnetic pointer accents + `Draggable` / `Observer` interactive artifact.
 5. **Global Feel:** `Lenis` smooth inertial wheel synced to `ScrollTrigger` + `gsap.matchMedia()` so `prefers-reduced-motion: reduce` still renders the full complete layout cleanly.
 
+**Minimum bar for flagship Persuade / Experience pages:** combine **at least 3 distinct, non-colliding GSAP mechanics** across the scroll arc (e.g., masked `SplitText` arrival + scrubbed parallax/`DrawSVG` or pinned chapter + `Flip`/`quickTo`/`Draggable`).
+
+```ts
+// Scroll-linked chapter counter + clip-path sticky wipe (inside gsap.matchMedia)
+gsap.utils.toArray<HTMLElement>(".chapter").forEach((ch, i, all) => {
+  const media = ch.querySelector<HTMLElement>(".chapter-media");
+  ScrollTrigger.create({
+    trigger: ch,
+    start: "top 55%",
+    end: "bottom 55%",
+    onEnter: () => { counterEl.textContent = `${String(i + 1).padStart(2, "0")} / ${String(all.length).padStart(2, "0")}`; },
+    onEnterBack: () => { counterEl.textContent = `${String(i + 1).padStart(2, "0")} / ${String(all.length).padStart(2, "0")}`; },
+  });
+  if (media) {
+    gsap.fromTo(media, { clipPath: "inset(100% 0 0 0)" }, {
+      clipPath: "inset(0% 0 0 0)",
+      ease: "none",
+      scrollTrigger: { trigger: ch, start: "top 80%", end: "top 25%", scrub: 1 },
+    });
+  }
+});
+```
+
 ### E. GSAP Safety Rules
 - **Kill or complete intro timelines that write `textContent` before live-data updates run** — otherwise an in-flight intro tween overwrites newer realtime props.
 - Gate every GSAP block on `prefers-reduced-motion: no-preference` via `gsap.matchMedia()`.

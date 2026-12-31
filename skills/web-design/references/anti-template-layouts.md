@@ -153,9 +153,7 @@ box.
 `gap: 1px` over a hairline-coloured background; the gap *is* the divider. Unlike
 a `border-left` on each cell, this stays correct when the grid wraps to two
 columns on a phone.
-- **The test:** if a surface needs a border on all four sides, it is probably the
-wrong shape. Either it is a real object (an image, an embed, a floating panel)
-and may have a box — or it is a region of the page and should have a rule.
+- **The test:** cards are **not** banned — use them when an item is a discrete object or matches the product's design system (products, live interactive embeds, floating panels, media/ticket tiles). When dividing broad page regions, use rules or margin columns so the screen doesn't collapse into identical uniform boxes.
 
 ## One accent, earned
 
@@ -263,6 +261,60 @@ Two rules: it must dissolve before it reaches content (a mask, so it does not
 compete with type), and nothing in the content may repaint it — a region given
 an opaque background punches a hole in the ground, so raised regions use a
 surface colour one step off the canvas instead.
+
+## Complex Spatial Composition Primitives
+
+```css
+/* Full-bleed fluid architectural band with optional 1px inner rails (never box desktop!) */
+.arch-frame {
+  width: 100%;
+  padding-inline: clamp(1rem, 4vw, 4rem);
+}
+.arch-rail {
+  width: 100%;
+  border-inline: 1px solid var(--hairline);
+  padding-inline: clamp(1rem, 2.5vw, 2.5rem);
+}
+
+/* Zero-overflow mobile & fluid multi-device guards */
+html, body { overflow-x: clip; } /* keeps position: sticky working */
+.fluid-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: clamp(1rem, 2.5vw, 2rem);
+}
+.safe-col { min-width: 0; overflow-wrap: anywhere; }
+.scroll-x { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
+
+/* Asymmetric 5:7 split collapsing cleanly to 1 column on mobile */
+.split-asym {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vw, 4rem);
+}
+@media (min-width: 900px) {
+  .split-asym { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .split-asym--margin { grid-template-columns: 14rem minmax(0, 1fr); }
+}
+
+/* Monumental 1px-ruled interactive typographic index row */
+.type-index-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 1rem;
+  padding-block: clamp(1.25rem, 3vw, 2.25rem);
+  border-top: 1px solid var(--hairline);
+}
+.type-index-row:last-child { border-bottom: 1px solid var(--hairline); }
+
+/* Sticky visual stage beside scrolling narrative rows */
+.sticky-stage {
+  position: sticky;
+  top: 10vh;
+  align-self: start;
+}
+```
 
 ## Anti-patterns
 

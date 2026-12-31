@@ -38,6 +38,7 @@ Use this module when building, reviewing, or polishing any interface. Pick the o
 - **Typography floors:** body weight `≥ 400` below `18px` (weights `100–300` only at `28px+`); unitless line-height (`1.1` display, `1.2–1.3` headings, `1.5–1.6` body); measure `60–75ch`; `font-variant-numeric: tabular-nums` on changing numbers; `text-wrap: balance` on headings, `text-wrap: pretty` on body; real ellipsis `…` and curly quotes `“ ”`.
 - **iOS & viewport:** inputs `≥ 16px` to prevent auto-zoom on focus; use `h-dvh` instead of `h-screen`; respect `env(safe-area-inset-*)` on fixed/full-bleed chrome.
 - **Scroll & flex safety:** `overscroll-behavior: contain` on scrollable modals/drawers/sheets; `min-w-0` on flex/grid content children so truncation and `<pre>` `overflow-x-auto` work without blowing out the page width.
+- **Surface & card color calibration:** separate cards from ground with `ΔL ≥ 0.025` (light) / `≥ 0.03` (dark) + `1px` alpha hairlines (`0.08–0.12`), add a dark top-edge specular rim (`inset 0 1px 0 oklch(1 0 0 / 0.08)`), keep muted ink `≥ 4.5:1` (never stack `opacity` on muted text), and protect text over photos with a directional scrim (`references/design-tokens.md`).
 - **Hover gating:** wrap hover-only styles in `@media (hover: hover)`.
 
 ### Copy-Paste Craft Snippets
@@ -91,7 +92,7 @@ Use this module when building, reviewing, or polishing any interface. Pick the o
 `user-scalable=no` / `maximum-scale=1`, `onPaste` + `preventDefault`, `transition: all`, `outline-none` without a replacement, `<div>`/`<span>` click handlers, images without dimensions, unvirtualized large lists, unlabeled inputs, icon buttons without `aria-label`, hardcoded date/number formats, unjustified `autoFocus`.
 
 **Visual, Grid & AI-Slop:**
-3-column equal icon-card grids, fake bento grids, Matryoshka card-in-card nesting, oversimplified or monotonous layouts (consecutive sections repeating the same grid, flat single-ground brochure with zero interactive artifacts or GSAP choreography, flat `< 2.5x` type scale, or simplified stubs replacing requested complexity), hover-lift (`hover:-translate-y-1`) on static non-clickable cards, icon-in-a-tinted-squircle filler, gradient-clipped headline spans, eyebrow pills above every section heading, fade-up on every block, bare spinner-on-white loading screens when a structural skeleton or thematic boot state belongs, fake testimonials or logo clouds, and generic buzzword headlines. For concrete replacements, see `references/design-process.md` and `references/anti-template-layouts.md`.
+3-column equal icon-card grids, fake bento grids, Matryoshka card-in-card nesting, artificially boxed/framed desktop layouts wasting screen width on `1440px+`, any horizontal overflow on `320–430px` mobile, default `slate-900/800/700 + indigo-400` dark autopilot, same-color cards on same-color ground with muddy shadows, muddy mid-lightness card fills, un-scrimmed text over photos, oversimplified or monotonous layouts (consecutive sections repeating the same grid, flat single-ground brochure with zero interactive artifacts or GSAP choreography, flat `< 2.5x` type scale, or simplified stubs replacing requested complexity), hover-lift (`hover:-translate-y-1`) on static non-clickable cards, icon-in-a-tinted-squircle filler, gradient-clipped headline spans, eyebrow pills above every section heading, fade-up on every block, bare spinner-on-white loading screens when a structural skeleton or thematic boot state belongs, fake testimonials or logo clouds, and generic buzzword headlines. For concrete replacements, see `references/design-process.md` and `references/anti-template-layouts.md`.
 
 ---
 
@@ -119,3 +120,11 @@ For holistic visual polish passes, evaluate:
 2. Does this section repeat the **same grid, cadence, or motion** as the section above it? → Redesign its spatial form and choreography.
 3. Does the page feel **too simple, flat, or static**? → Elevate it with architectural framing, ground polarity contrast, multi-voice type scale, a live interactive artifact, or GSAP scroll/`Flip` choreography.
 4. Does every interactive detail feel **engineered and inevitable** (focus, contrast, mobile reflow, reduced-motion, 60fps)? → Polish until it does.
+
+**6-Point Complexity Gate (Pass Before Shipping):**
+- [ ] No two adjacent sections share the same grid/column structure (`≥ 4` distinct layouts total)
+- [ ] At least one intentional ground-polarity or tonal chapter shift + architectural framing (`1px` rails/rules/grain)
+- [ ] Display-to-micro type contrast `≥ 3.5x` with `2–3` distinct font voices (no flat single-sans hierarchy)
+- [ ] At least one real embedded interactive artifact wired to live state (not static mockups/cards)
+- [ ] At least `3` distinct, choreographed motion mechanics (`GSAP 3.13+` + `Lenis` on expressive pages) gated on `prefers-reduced-motion`
+- [ ] Full-screen desktop bands at `1440px`/`1920px` (never boxed/framed), bespoke scroll-aware header + asymmetric footer, and comfortable zero-overflow mobile at `360px`/`390px` (`≥ 44px` tap targets, `≥ 16px` inputs, `100dvh`)

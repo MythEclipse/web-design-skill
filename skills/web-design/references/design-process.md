@@ -39,15 +39,47 @@ Match ambition and layout to what the user is actually doing on the page:
 
 ---
 
-## 2b. Minimum Complexity & Craft Bar (Strictly No Simple/Monotonous Builds)
+## 2b. 18 Complex Design Engineering Rules (Strictly No Simple/Monotonous Builds)
 
-Avoiding generic AI slop does **not** mean shipping a bare, empty, minimal page. Every build must clear these five complexity floors:
+Avoiding generic AI slop does **not** mean shipping a bare, empty, minimal page. Apply these 18 concrete rules across six disciplines to engineer genuinely complex, high-craft websites:
 
-1. **Zero consecutive identical layouts:** adjacent sections must vary column splits, density, and visual form (e.g., full-bleed interactive hero → `1px` architectural rail split → pinned GSAP scroll chapter → hairline data/editorial band → asymmetric footer).
-2. **Visual depth & polarity shifts:** never ship one flat blank ground top-to-bottom. Alternate light ↔ dark or tonal chapters, layer architectural `1px` rails, subtle surface grain/ambient canvas depth, and high-craft visual framing.
-3. **Real embedded interactive artifacts:** include genuinely interactive components wired to real state (clickable live workspace tabs, GSAP `Flip` filter/sort morphs, scrubbed `ScrollTrigger` stages, interactive visualizers/calculators, diegetic controls) — never dead static boxes.
-4. **Dramatic multi-voice typography:** engineer `3.5x–6x` display-to-micro scale contrast, two-tone luminance split headlines, and 2–3 complementary font voices (display + body + tabular mono metadata).
-5. **Zero lazy simplification:** never truncate sections, drop GSAP animations to save lines of code, or substitute 3 generic icon cards for a rich custom composition.
+### A. Spatial & Structural Complexity
+1. **Asymmetric column grammar & rhythm shifting:** never repeat the same grid track ratio in consecutive sections. Alternate `5:7`, `7:5`, `14rem` margin + fluid content, `65/35`, full-bleed `100vw`, `1px`-gap hairline grids, and sticky-media + scrolling-copy rails.
+2. **Continuous architectural framing:** bind full-bleed `100%` desktop bands together with `1px` vertical guide rails inside fluid edge gutters (`clamp(1rem, 4vw, 4rem)`), `2px` section top rules, and real chapter indices (`01 / 06`) — never box the whole site into a narrow desktop frame.
+3. **Z-axis layering & intentional overlap:** break flat X/Y stacking with foreground display type crossing edge-bleeding imagery, sticky pinned visual stages, stacked shrinking cards, or floating telemetry captions with verified contrast.
+
+### B. Surface, Material & Atmospheric Depth
+4. **Multi-chapter ground-polarity shifts:** alternate light ↔ dark or tonal chapters at least once on long pages, flipping ink, hairline, and accent-text tokens cleanly per band.
+5. **Subtle material atmosphere:** anchor the page with one fixed masked atmospheric layer (procedural SVG noise/paper grain, architectural dot matrix, hairline grid, or subtle Canvas/WebGL ambient field) — never a sterile blank void or cheesy neon blobs.
+6. **Layered tonal hierarchy & chromatic tension:** build 3–4 calibrated surface steps (`ground → sunken → surface → elevated`), split accent roles (`--fill`, `--on-fill`, `--signal`), and use deliberate inverted-polarity callout bands.
+
+### C. Editorial Typography & Scale Drama
+7. **Extreme scale contrast (`4x–7x`):** engineer dramatic display-to-micro contrast paired with 2–3 distinct font voices (characterful display + crisp body + tabular mono or editorial serif accent).
+8. **Expressive typographic devices:** use two-tone luminance split headlines, inline visual pills inside display sentences, outlined ghost numerals (`-webkit-text-stroke`) beside filled primary figures, or bilingual/technical lockups.
+9. **Monumental typographic index:** replace thumbnail card grids in at least one major section with `1px`-ruled oversized interactive typographic rows that reveal preview media, shift ground, or expand specs on hover/focus.
+
+### D. Live Embedded Artifacts & Stateful Interactivity
+10. **First-screen live interactive focal artifact:** embed a real working component in or near the first viewport (clickable workspace tabs, interactive Canvas/WebGL/SVG diagram or globe, live configurator/calculator, or morphing showcase) — never a dead static box.
+11. **Stateful accumulation & live feedback loops:** wire GSAP `Flip` filter/sort morphs, scrubbed controls, URL-synced state, or interactive elements whose traces accumulate across the scroll.
+12. **Diegetic chrome & custom visual language:** craft thematic boot/loading states, custom SVG schematics/line-art/stickers, and domain-specific micro-controls instead of generic stock UI.
+
+### E. Multi-Act Kinetic Choreography
+13. **Minimum 3 distinct motion mechanics per flagship page:** combine non-colliding **GSAP 3.13+** mechanics across chapters (masked `SplitText` arrival, scrubbed parallax/`DrawSVG`, pinned horizontal/stepped chapter with counter, `Flip` morphs, or `quickTo` magnetic pointer physics).
+14. **Coordinated overlapping timelines:** sequence beats with negative offsets (`"-=0.45"`, `"<"`) and authoritative easing (`power4.out`, `expo.out`, `CustomEase`) so elements move as one directed system.
+15. **Scroll-linked environmental reactions:** sync live progress rails, chapter counters, `clip-path` sticky wipes, active nav highlights, and ground shifts with `Lenis` and revert cleanly via `gsap.matchMedia()`.
+
+### F. Bespoke Chrome, Navigation & Micro-Craft
+16. **Scroll-aware navigation & utility chrome:** build hide-on-down / show-on-up (or compacting) headers, live section indicators, and keyboard-accessible drawers/command palettes.
+17. **Asymmetric, high-craft closing chapter & footer:** end with a monumental wordmark, interactive CTA stage, live status/coordinates, or a `2:1:1` asymmetric grid — never a generic 4-column SaaS link dump.
+18. **Engineered sub-pixel micro-craft:** enforce nested radius math, `1px` `oklch` image hairlines, matched icon strokes, `:active` scale `0.97`, `@media (hover: hover)`, `tabular-nums`, crisp focus rings, and zero mobile overflow at `390px`.
+
+### Pre-Build Complexity Budget
+Before coding any flagship site or overhaul, commit in writing to:
+- **Layouts:** `≥ 4` distinct section layouts (zero consecutive repeats)
+- **Polarity:** `≥ 1` intentional light ↔ dark or tonal chapter shift
+- **Interactivity:** `≥ 1` live embedded interactive artifact wired to real state
+- **Motion:** `≥ 3` distinct GSAP/motion mechanics (gated on `prefers-reduced-motion`)
+- **Typography:** `≥ 3.5x` display-to-micro scale ratio across `2–3` font voices
 
 ---
 
@@ -75,13 +107,18 @@ Avoiding generic AI slop does **not** mean shipping a bare, empty, minimal page.
 - **Font discipline:** 1–2 families for most UIs (3 max with a deliberate accent face). Never default to Inter without a reason. Use `text-wrap: balance` on headings, `text-wrap: pretty` on body, `font-variant-numeric: tabular-nums` on changing numbers.
 
 ### Color & Material Honesty
-- **Intentional grounds with layered depth.** Avoiding generic purple SaaS gradients does *not* mean shipping an empty sterile white/black page — use tonal surface steps, architectural `1px` rails, ground-polarity shifts, and custom visual artifacts.
+- **Intentional grounds with layered depth.** Avoiding generic purple SaaS gradients does *not* mean shipping an empty sterile white/black page — use tinted neutrals (`C = 0.004–0.015`), a **5-step surface scale** (`sunken → ground → card → elevated → inverted`), architectural `1px` rails, ground-polarity shifts (`60–30–10`), dark top-edge specular rims, and directional photo scrims (`≥ 4.5:1`). Full OKLCH system: `references/design-tokens.md`.
 - **Contrast floor:** body text `≥ 4.5:1`, large text (`≥ 24px` or `≥ 18.66px` bold) and UI components `≥ 3:1`. Check every pair including buttons and text over photos.
 - **Material honesty:** communicate hierarchy and affordance with scale, weight, spacing, border, and surface contrast — not soft drop shadows on every box.
 - **Shape language:** pick corners intentionally by role (e.g., square rules + pill buttons, or one shared small radius scale). Avoid identical radius + soft shadow on every card.
 
 ### Layout Beyond Template Grids
 Replace "hero + 3 icon cards" with a form shaped like the business: menu board (alternating rows), price/spec table, hairline grid, stacked sheets, sticky photo column beside a list, or a ruled timeline. For dashboards and data consoles, load `references/anti-template-layouts.md`.
+
+### Responsive Across Every Device (Full-Screen Desktop + Zero-Overflow Mobile)
+- **Desktop (`1024px`, `1440px`, `1920px+`):** Full-bleed `width: 100%` sections, headers, heroes, dashboards, and footers with fluid gutters (`padding-inline: clamp(1rem, 4vw, 4rem)`). **Never** box the site inside a narrow centered frame or outer wallpaper bezel; constrain only long-form prose paragraphs to `max-width: 65ch–75ch`.
+- **Tablet (`640px–1023px`):** Use fluid CSS Grid (`repeat(auto-fit, minmax(min(100%, 18rem), 1fr))`) and `@container` queries so intermediate widths balance cleanly.
+- **Mobile (`320px–430px`):** Guarantee `scrollWidth <= clientWidth` (`minmax(0, 1fr)`, `min-width: 0`, `max-width: 100%` media, `overflow-x: clip` on outer shells, `overflow-x: auto` on tables/`<pre>`), fluid `clamp()` headings with safe wrapping, `≥ 44×44px` tap targets (`≥ 8px` spacing), `≥ 16px` inputs (no iOS zoom), `100dvh` + `env(safe-area-inset-*)`, clean mobile drawer nav, and vertical collapse of desktop pinned horizontal GSAP tracks.
 
 ---
 
@@ -96,9 +133,9 @@ Replace "hero + 3 icon cards" with a form shaped like the business: menu board (
 
 ---
 
-## 6. 36 AI Web Slop Anti-Patterns (Spot & Replace)
+## 6. 39 AI Web Slop Anti-Patterns (Spot & Replace)
 
-### A. Layout & Grid Anti-Patterns (10)
+### A. Layout & Grid Anti-Patterns (11)
 | AI Anti-Pattern | Replace With |
 |---|---|
 | 3-column equal icon-card grid (`grid-cols-3` of identical rounded boxes) | Menu board, ruled table, alternating split rows, timeline, or list shaped like the domain |
@@ -111,8 +148,9 @@ Replace "hero + 3 icon cards" with a form shaped like the business: menu board (
 | Fake monochrome logo marquee ("Acme / Nexus / Vertex / Quantum") | Real verifiable customers/partners only — otherwise delete the strip |
 | Forced equal-height grid boxes leaving awkward whitespace or clipped text | Natural content flow, ruled rows, or aligned baselines instead of empty padded boxes |
 | Oversimplified, low-effort monotonous layout (sparse single-column or repeated 2/3-col blocks with zero visual layering, zero interactive depth, and zero choreography) | Enforce the **Minimum Complexity & Craft Bar (§2b)**: varied section cadence, polarity shifts, `3.5x–6x` type scale, embedded interactive artifacts, and multi-scene GSAP choreography |
+| Artificially boxed/framed desktop layout (narrow centered container, outer wallpaper bezel, or phone-ratio frame wasting wide screen space on `1440px+`) | Full-bleed `100%` viewport sections with fluid gutters (`clamp(1rem, 4vw, 4rem)`); constrain only reading prose to `65–75ch` |
 
-### B. Visual, Surface & Color Anti-Patterns (7)
+### B. Visual, Surface & Color Anti-Patterns (9)
 | AI Anti-Pattern | Replace With |
 |---|---|
 | Purple-to-blue / cyan-to-magenta gradients & glowing radial blobs | Flat ground drawn from the subject's trade, with one purposeful accent |
@@ -122,6 +160,8 @@ Replace "hero + 3 icon cards" with a form shaped like the business: menu board (
 | Animated glowing / rotating conic-gradient borders on static cards | Static `1px` hairline border using the palette's border token |
 | Pure `#000000` flat void dark mode with glowing cards/borders, or naive light-mode inversion | Layered near-black (e.g., `#08090a` / `oklch(0.11 0.015 250)`) for UI-heavy dark apps; reserve pure `#000000` strictly for studio-lit photography, full-bleed video, or stark editorial contrast |
 | Semantic status colors used as decoration, or "no data" painted green | Status colors reserved strictly for facts; unmeasured/empty = hatched or outline |
+| Default `slate-900` bg + `slate-800` card + `slate-700` border + `indigo-400` autopilot, or `#FFFFFF` card on `#FFFFFF` ground with heavy gray shadow | Trade-tinted OKLCH 5-step surface scale (`ΔL ≥ 0.03` dark / `0.025` light) + `1px` alpha hairlines + dark top specular rim (`references/design-tokens.md`) |
+| Muddy mid-lightness (`L ≈ 0.45–0.60`) colored card fills, saturated status wallpaper cards, or stacked `opacity` breaking text contrast | Soft `8–14%` tinted washes or `≥ 7:1` solid editorial fills, `2–3px` semantic leading bars/triads, and opaque AA-verified ink tokens |
 
 ### C. Typography & Hierarchy Anti-Patterns (6)
 | AI Anti-Pattern | Replace With |
@@ -178,7 +218,7 @@ Distilled from inspecting five complex human-built sites (`teenage.engineering`,
 Distilled from inspecting all **28/28 prize-winning apps** across all 7 editions (2020–2026) of the Hatsune Miku Magical Mirai Programming Contest (`magicalmirai.com`) and the official ProCon pages:
 
 1. **Diegetic UI & in-universe chrome** — Embed controls, navigation, and even legal/system notices *inside* the subject's physical or cultural metaphor (car-navi bezel + punched luggage-tag cards, compass/elevation rulers + tanzaku strips, or an in-universe bot posting license notices inside a social timeline) instead of generic toolbars.
-2. **Custom viewport framing & aspect-ratio staging** — Frame the stage intentionally instead of a plain centered box: octagonal beveled viewports, picture-card bezels over patterned wallpaper, desktop-centered 9:16 portrait stages, 3D gallery-room portals, or hardware bezels.
+2. **Custom viewport framing & aspect-ratio staging** *(standalone interactive games/canvases only — never frame or box normal websites, landing pages, or dashboards on desktop)* — octagonal beveled viewports, picture-card bezels over patterned wallpaper, desktop-centered 9:16 portrait stages, 3D gallery-room portals, or hardware bezels.
 3. **Diegetic boot, loading & visual gesture onboarding** — Avoid bare generic spinners on white. Use paper-grain progress bars, thematic/comic spinners, vector orbit/swipe diagrams, or upfront audio/orientation/capability gates (plus a "hide UI" toggle on stage/creator tools).
 4. **Right-engine-for-the-metaphor compositing** — Pure DOM/CSS + inline SVGs for app/scrapbook metaphors, layered 2D canvases for illustrated parallax, and WebGL/WebGPU paired with a crisp DOM HUD for 3D worlds. Never force heavy 3D where DOM is sharper, or draw blurry canvas text where DOM typography belongs.
 5. **Persistent accumulation & keepsake end-states** — Let interactions leave lasting visual traces (assembling a mosaic, growing a scene, compiling a flippable scrapbook or route map) instead of disposable one-shot fades.
@@ -198,6 +238,7 @@ Surface mode: <Persuade | Experience | Operate | Read>
 Type: <display face> / <text face> / <accent face, optional>
 Color: <ground> <surface> <ink> <action> <accent used only for ...>
 Motion choreography: <entrance timeline, scroll-linked scenes, Flip/pointer interactions>
+Complexity budget: <4+ distinct layouts, polarity shift, live interactive artifact, 3+ motion mechanics, 3.5x+ type scale>
 Sections and counts: <ordered list with item counts>
 Facts from the owner: <prices, hours, names, addresses, policies — list what is missing>
 ```

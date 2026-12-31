@@ -1,6 +1,6 @@
 ---
 name: design-tokens
-description: "Author, extract, lint, and export DESIGN.md specs plus Tailwind v4 light/dark theming."
+description: "Author, extract, lint, and export DESIGN.md specs, OKLCH color/card/bg architecture, and Tailwind v4 light/dark theming."
 ---
 
 # Design Tokens (`DESIGN.md`) & Runtime Light/Dark Theming
@@ -158,3 +158,113 @@ For per-item data-driven `--accent` hues chosen for dark grounds, mix toward ink
 - **SVG token colors belong in `style`** (`style={{ stroke: 'var(--color-border)' }}`), not presentation attributes, so runtime switches apply reliably.
 - **`@tailwindcss/typography` in Tailwind v4:** load via CSS `@plugin "@tailwindcss/typography";` (not CommonJS `require()` in ESM config).
 - **Verify against a static production build:** check both light and dark palettes exist in the compiled CSS, toggle theme, reload (persists), clear storage, flip OS `prefers-color-scheme` (updates live), and measure contrast in **both** themes.
+
+---
+
+## 4. Color, Background & Card Architecture (OKLCH Rules)
+
+### A. Tinted Neutrals (Never Dead Gray)
+Anchor neutral backgrounds, cards, borders, and inks to a subtle brand/trade hue (`C = 0.004–0.015`) instead of sterile `C = 0` gray (unless brutalist monochrome is intentional):
+- Warm editorial paper: `H ≈ 75–90`
+- Technical / engineering slate: `H ≈ 245–265`
+- Botanical / natural: `H ≈ 145–165`
+
+### B. 5-Step Surface & Background Scale (Light vs. Dark)
+In dark mode, **elevation = lighter, never darker**. Keep adjacent layers distinguishable by lightness (`ΔL ≥ 0.025–0.05`):
+
+| Role | Light Mode (`L`) | Dark Mode (`L`) | Use For |
+|---|---|---|---|
+| `--bg-sunken` | `0.92–0.94` | `0.08–0.10` | Wells, code blocks, nested inner panels, table headers |
+| `--bg-ground` | `0.95–0.97` | `0.11–0.13` | Primary page canvas |
+| `--bg-card` | `0.99–1.00` | `0.15–0.18` | Cards, panels, sections lifted off the ground |
+| `--bg-elevated` | `1.00` + tinted shadow | `0.20–0.23` | Popovers, dropdowns, modals, sticky floating bars |
+| `--bg-inverted` | `0.12–0.16` | `0.95–0.98` | Polarity-flip callout bands, high-impact CTAs, active chips |
+
+### C. Six Card Coloring Rules
+*Cards are not banned — use them whenever they fit the design system and represent discrete objects (products, live previews, media/article tiles, interactive modules, or themed artifacts); avoid only lazy default card-wrapping on every page region.*
+
+1. **Calibrated separation over thick borders:** pair `ΔL ≥ 0.025` (light) / `ΔL ≥ 0.03` (dark) with a `1px` alpha hairline (`oklch(0 0 0 / 0.08–0.12)` light; `oklch(1 0 0 / 0.08–0.12)` dark).
+2. **Dark top-edge specular rim:** on elevated dark cards, add `box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.08);` (or a slightly brighter `border-top-color`) to catch ambient top light crisply.
+3. **Featured / colored cards:** use **either** a low-chroma wash (`color-mix(in oklab, var(--accent-fill) 10%, var(--bg-card))` + `25–35%` tinted border) **or** a solid editorial fill whose lightness guarantees `≥ 7:1` ink contrast. **Never** use muddy mid-lightness (`L ≈ 0.45–0.60`) card fills.
+4. **Never stack identical cards inside cards:** step nested wells down to `--bg-sunken`, or divide inside a single surface with `1px` hairlines / `gap-px` grids.
+5. **Interactive card hover:** shift border alpha (`0.08 → 0.20`) and surface step slightly (`ΔL ≈ 0.015–0.02`). Never add neon outer glows or hover-lift on non-clickable cards.
+6. **Status/category cards:** keep semantic color on a `2–3px` leading edge, dot, or badge triad — never flood whole cards in saturated red/amber/green wallpaper.
+
+### D. Background, Section Band & Media Scrim Rules
+- **60–30–10 + polarity cadence:** ~60% primary ground, ~30% secondary tonal bands/cards/sunken wells, ~10% disciplined accent and focal contrast. Alternate `--bg-ground`, `--bg-sunken`, and `--bg-inverted` (or an editorial accent band) across long pages.
+- **Subtle atmospheric depth:** dark hero/stats bands may use a faint top radial sheen (`radial-gradient(ellipse 80% 50% at 50% 0%, oklch(1 0 0 / 0.05), transparent 60%)`) or masked grain (`opacity: 0.03–0.05`), never neon blobs.
+- **Image/photo scrims:** always place text over photography on a directional scrim (`linear-gradient(to top, oklch(0 0 0 / 0.72), transparent 65%)`) and verify `≥ 4.5:1` against the lightest pixel behind the copy.
+
+### E. 4-Level Ink Hierarchy, Alpha Borders & Tinted Shadows
+- `--ink-primary` (`≥ 12:1`), `--ink-secondary` (`≥ 7:1`), `--ink-muted` (`≥ 4.5:1` — must still pass AA), `--ink-faint` (decorative dividers/disabled only). **Never stack `opacity`** on already-muted text.
+- Use **alpha borders** (`oklch(0 0 0 / 0.10)` / `oklch(1 0 0 / 0.10)`) so components adapt cleanly across `--bg-ground`, `--bg-sunken`, and `--bg-card`.
+- Tint floating popover/modal shadows to the surface hue (`0 12px 32px oklch(0.18 0.02 250 / 0.14)`), never muddy pure-black blurs in light mode.
+
+### F. Semantic Status Triads & Perceptual Data Palettes
+- Ship every status (`ok`, `warn`, `danger`, `info`) as a **3-token triad**: `--*-fg` (text, `≥ 4.5:1`), `--*-bg` (10–15% wash), `--*-border` (25–35% hairline).
+- For multi-series charts, pick perceptually equidistant OKLCH hues (`ΔH ≥ 50°`) at matched lightness and moderate chroma (`C = 0.12–0.16`), paired with labels/patterns for color-blind safety.
+
+### G. Copy-Paste OKLCH Dual-Theme Token Architecture (Tailwind v4)
+```css
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* 5-step warm-tinted surfaces */
+  --color-sunken: oklch(0.93 0.008 82);
+  --color-ground: oklch(0.96 0.008 82);
+  --color-card: oklch(0.995 0.003 82);
+  --color-elevated: oklch(1 0 0);
+  --color-inverted: oklch(0.16 0.008 82);
+
+  /* 4-level ink hierarchy (opaque, AA-verified) */
+  --color-ink: oklch(0.18 0.01 82);
+  --color-ink-secondary: oklch(0.32 0.01 82);
+  --color-ink-muted: oklch(0.45 0.01 82);
+  --color-ink-faint: oklch(0.62 0.008 82);
+
+  /* Alpha hairline borders */
+  --color-line: oklch(0 0 0 / 0.10);
+  --color-line-strong: oklch(0 0 0 / 0.20);
+
+  /* 3-role accent split */
+  --color-accent-fill: oklch(0.50 0.16 32);
+  --color-on-accent: oklch(0.99 0 0);
+  --color-accent-signal: oklch(0.46 0.16 32);
+
+  /* Semantic status triads */
+  --color-ok-fg: oklch(0.40 0.11 155);
+  --color-ok-bg: oklch(0.94 0.03 155);
+  --color-warn-fg: oklch(0.44 0.11 72);
+  --color-warn-bg: oklch(0.95 0.04 82);
+  --color-danger-fg: oklch(0.44 0.16 25);
+  --color-danger-bg: oklch(0.94 0.03 25);
+}
+
+.dark {
+  --color-sunken: oklch(0.10 0.008 82);
+  --color-ground: oklch(0.13 0.008 82);
+  --color-card: oklch(0.17 0.008 82);
+  --color-elevated: oklch(0.22 0.008 82);
+  --color-inverted: oklch(0.95 0.008 82);
+
+  --color-ink: oklch(0.94 0.008 82);
+  --color-ink-secondary: oklch(0.80 0.008 82);
+  --color-ink-muted: oklch(0.68 0.008 82);
+  --color-ink-faint: oklch(0.48 0.008 82);
+
+  --color-line: oklch(1 0 0 / 0.10);
+  --color-line-strong: oklch(1 0 0 / 0.22);
+
+  --color-accent-fill: oklch(0.70 0.15 35);
+  --color-on-accent: oklch(0.13 0.01 35);
+  --color-accent-signal: oklch(0.74 0.14 35);
+
+  --color-ok-fg: oklch(0.78 0.12 155);
+  --color-ok-bg: oklch(0.22 0.04 155);
+  --color-warn-fg: oklch(0.82 0.12 80);
+  --color-warn-bg: oklch(0.23 0.04 80);
+  --color-danger-fg: oklch(0.76 0.15 25);
+  --color-danger-bg: oklch(0.23 0.05 25);
+}
+```
